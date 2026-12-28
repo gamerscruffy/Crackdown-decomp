@@ -440,7 +440,7 @@ extern int sub_824E8E60(char* pDest, char* pRecord, float fValue); // retail 824
 int cVOATriggerZone_Slot17_824EA508(char* pThis, char* pObj)
 {
     char* pSub = pObj + 0x34;
-    if (!((char (*)(char*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cDynamicBody))
+    if (!((unsigned char (*)(char*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cDynamicBody))
         return 0;
     float fValue = ((float (*)(char*))(*(void***)pObj)[0x19C / 4])(pObj);
     float aBuf[4];

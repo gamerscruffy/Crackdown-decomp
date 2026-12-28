@@ -183,7 +183,7 @@ struct sAgencyGaragePlatformDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sAgencyGaragePlatformDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sAgencyGaragePlatformDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_8252FFF0() // retail 8252FFF0
 {

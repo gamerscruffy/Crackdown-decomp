@@ -2,6 +2,7 @@
 // StaticInit_Call_* passes the class name and the function's address). PROVISIONAL names: "Create", and every
 // member; the class names are retail's strings. Agents.
 #include <stddef.h>
+#include "ai/cPointLockQuery.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -1687,4 +1688,424 @@ extern "C" bool CShootAgent_Slot12_82A05C38(const char* p)
     if (*(const int*)(p + 0x90) == -1)
         b = false;
     return b;
+}
+
+extern "C" void sub_82A44130(void* pManager, void* pData, float* pPos); // todo callee (retail 82A44130)
+extern "C" void sub_82A09318(void* pThis, float fValue);                // todo callee (retail 82A09318)
+extern "C" void sub_82A09390(void* pThis, float fValue);                // todo callee (retail 82A09390)
+extern "C" void sub_82A092B8(void* pThis);                              // todo callee (retail 82A092B8)
+extern "C" void* sub_82A11B20(void* pObj, unsigned nKey);               // todo callee (retail 82A11B20)
+extern "C" char sub_82A0CFA8(void* pThis);                              // todo callee (retail 82A0CFA8)
+extern "C" void sub_82A0C460(void* pThis);                              // todo callee (retail 82A0C460)
+extern "C" void* sub_82A0C798(void* pOut, void* pThis);                 // todo callee (retail 82A0C798)
+extern "C" char sub_82A12DD8(void* pWorld, void* pArg, void* pData);    // todo callee (retail 82A12DD8)
+
+static float Kynapse_TimeStep()
+{
+    return g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+}
+
+// retail 82A05430 (vtable 82053248 slot 0): CWanderAgent deleting destructor.
+void* CWanderAgent_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    char* p = (char*)pThis;
+    *(unsigned*)p = 0x82053248;
+    *(unsigned*)(p + 0x78) = 0x8207CAEC;
+    *(unsigned*)(p + 0x1C) = 0x8207CAEC;
+    sub_82A1E988(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}
+
+// retail 82A0B140 (vtable 820535C4 slot 0): CFollowAgent deleting destructor.
+void* CFollowAgent_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    char* p = (char*)pThis;
+    *(unsigned*)p = 0x820535C4;
+    *(unsigned*)(p + 0xA0) = 0x8207CAEC;
+    *(unsigned*)(p + 0x44) = 0x8207CAEC;
+    sub_82A1E988(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}
+
+// retail 82A04F30 (vtable 82053248 slot 1) - PROVISIONAL name: CWanderAgent initialisation.
+extern "C" int CWanderAgent_Slot1_82A04F30(char* pThis, int nArg)
+{
+    int* p = (int*)pThis;
+    float* f = (float*)pThis;
+    p[3] = sub_82A1B228(p[2], (void*)0x82D22B08);
+    p[4] = sub_82A15580(g_pKynapseTimer, (void*)0x82D2A0EC);
+    p[5] = 0;
+    p[6] = 0;
+    pThis[0x90] = 0;
+    f[0x25] = 45.0f;
+    f[0x23] = Kynapse_TimeStep() * 45.0f;
+    int nRecord = sub_82A19468(*(int*)(p[2] + 0x14), 0x82D1D5D8);
+    if (!nRecord)
+    {
+        f[0x22] = 1.0f;
+        f[0x22] = Kynapse_TimeStep();
+    }
+    else
+    {
+        f[0x22] = *(float*)(nRecord + 4);
+    }
+    if (!sub_82A1EAA8(pThis, nArg) || !((char (*)(void*))VCALL(pThis, 0x28))(pThis))
+        return 0;
+    ((void (*)(void*))VCALL(pThis, 0xC))(pThis);
+    return 1;
+}
+
+// retail 82A05128 (vtable 82053248 slot 6) - PROVISIONAL name: CWanderAgent update.
+extern "C" int CWanderAgent_Slot6_82A05128(char* pThis)
+{
+    int* p = (int*)pThis;
+    float* f = (float*)pThis;
+    sub_82A1EA10(pThis);
+    if (!p[5])
+        return 0;
+    void* pTarget = (void*)p[3];
+    ((void (*)(void*, float))VCALL(pTarget, 0x2C))(pTarget, f[0x22]);
+    if (p[4])
+    {
+        int nData = *(int*)(p[2] + 0x14);
+        float x = *(float*)(nData + 0x30) - f[8];
+        float y = *(float*)(nData + 0x34) - f[9];
+        float z = *(float*)(nData + 0x38) - f[10];
+        if (z * z + y * y + x * x < 100.0f)
+            sub_82A44E30((void*)p[4], (void*)nData, &f[8], 0.0f);
+    }
+    pTarget = (void*)p[3];
+    if (((char (*)(void*, int*))VCALL(pTarget, 0x24))(pTarget, &p[7]))
+    {
+        void* pOwner = (void*)p[1];
+        ((void (*)(void*, int))VCALL(pOwner, 4))(pOwner, *(int*)(p[3] + 8));
+        pTarget = (void*)p[3];
+        char cReached = ((char (*)(void*))VCALL(pTarget, 0x40))(pTarget);
+        pThis[0x84] = cReached;
+        if (cReached)
+        {
+            if (p[4])
+                sub_82A44130((void*)p[4], *(void**)(p[2] + 0x14), &f[8]);
+            ((void (*)(void*))VCALL(pThis, 0x2C))(pThis);
+        }
+    }
+    else
+    {
+        pTarget = (void*)p[3];
+        if (((int (*)(void*))VCALL(pTarget, 0x48))(pTarget) == 2)
+        {
+            ((void (*)(void*))VCALL(pThis, 0x2C))(pThis);
+            pThis[0x84] = 0;
+        }
+    }
+    return 1;
+}
+
+// retail 82A094B8 (vtable 82053420 slot 1) - PROVISIONAL name: CPathWayAgent initialisation.
+extern "C" bool CPathWayAgent_Slot1_82A094B8(char* pThis, int nArg)
+{
+    int* p = (int*)pThis;
+    p[0x14] = 0;
+    p[0x16] = 0;
+    pThis[0x4F] = 0;
+    p[0x18] = 0;
+    pThis[0x54] = 0;
+    pThis[0x5C] = 0;
+    pThis[0x4E] = 0;
+    if (nArg)
+    {
+        p[3] = sub_82A1B228(p[2], (void*)0x82D22B08);
+        p[4] = sub_82A15580(g_pKynapseTimer, (void*)0x82D1EFB8);
+        p[5] = sub_82A15580(g_pKynapseTimer, (void*)0x82D2A0EC);
+        if (((char (*)(void*))VCALL(pThis, 0x28))(pThis))
+        {
+            p[6] = sub_82A19468(*(int*)(p[2] + 0x14), 0x82D1D5D8);
+            if (p[6])
+                sub_82A09318(pThis, *(float*)(p[6] + 4));
+            if (p[6])
+                sub_82A09390(pThis, *(float*)(p[6] + 4));
+            if (sub_82A1EAA8(pThis, nArg))
+            {
+                sub_82A092B8(pThis);
+                p[0xD] = (int)sub_82A11B20(*(void**)(p[3] + 8), 0x82D1DA28);
+                p[0xE] = (int)sub_82A11B20(*(void**)(p[3] + 8), 0x82D1E604);
+                p[7] = (int)sub_82A11B20((void*)p[1], 0x82D1DA28);
+                p[8] = (int)sub_82A11B20((void*)p[1], 0x82D1E604);
+                p[0xB] = (int)sub_82A11B20((void*)p[1], 0x82D1D800);
+                p[0xC] = (int)sub_82A11B20((void*)p[1], 0x82D1E0A0);
+                p[9] = (int)sub_82A11B20((void*)p[1], 0x82D1E4F0);
+                p[0xA] = (int)sub_82A11B20((void*)p[1], 0x82D1E3DC);
+                return ((char (*)(void*))VCALL(pThis, 0x2C))(pThis) != 0;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 82A0D1D0 (vtable 8205366C slot 6) - PROVISIONAL name: CFleeAgent update.
+extern "C" int CFleeAgent_Slot6_82A0D1D0(char* pThis)
+{
+    int* p = (int*)pThis;
+    sub_82A1EA10(pThis);
+    pThis[0x20] = 1;
+    if (pThis[0xC])
+    {
+        void* pWorld = sub_82A13D68();
+        if (sub_82A12DD8(pWorld, (void*)p[0x21], *(void**)(p[2] + 0x14)))
+        {
+            pThis[0x88] = sub_82A0CFA8(pThis);
+            *(float*)(pThis + 0x8C) = g_fKynapseNow;
+        }
+    }
+    if (!pThis[0xC] || !pThis[0x88])
+    {
+        sub_82A0C460(pThis);
+    }
+    else if (p[0xB])
+    {
+        sub_82A0C160(pThis, 1);
+        *(float*)(pThis + 0x78) = g_fKynapseNow;
+    }
+    if (pThis[0x58] && !pThis[0x88] && !pThis[0x89])
+    {
+        void* pTarget = (void*)p[5];
+        ((void (*)(void*, float))VCALL(pTarget, 0x2C))(pTarget, *(float*)(pThis + 0x90));
+        pTarget = (void*)p[5];
+        float fOldA = *(float*)((char*)pTarget + 0x14);
+        float fOldB = *(float*)((char*)pTarget + 0x18);
+        float fStep = Kynapse_TimeStep();
+        ((void (*)(void*, float, float))VCALL(pTarget, 0x30))(pTarget, fStep, Kynapse_TimeStep() * 2.0f);
+        char aBuffer[0x80];
+        void* pGoal = sub_82A0C798(aBuffer, pThis);
+        pTarget = (void*)p[5];
+        if (((char (*)(void*, void*))VCALL(pTarget, 0x24))(pTarget, pGoal))
+        {
+            void* pOwner = (void*)p[1];
+            ((void (*)(void*, int))VCALL(pOwner, 4))(pOwner, *(int*)(p[5] + 8));
+            pTarget = (void*)p[5];
+            if (((char (*)(void*))VCALL(pTarget, 0x40))(pTarget))
+            {
+                pThis[0x89] = 1;
+                pThis[0x58] = 0;
+            }
+        }
+        pTarget = (void*)p[5];
+        ((void (*)(void*, float, float))VCALL(pTarget, 0x30))(pTarget, fOldA, fOldB);
+        pTarget = (void*)p[5];
+        if (((int (*)(void*))VCALL(pTarget, 0x48))(pTarget) == 2)
+            return 0;
+    }
+    return 1;
+}
+
+// retail 82A0A588 (vtable 820534D4 slot 1) - PROVISIONAL name: CHideAgent initialisation.
+extern "C" int CHideAgent_Slot1_82A0A588(char* pThis, int nArg)
+{
+    int* p = (int*)pThis;
+    p[7] = sub_82A1B228(p[2], (void*)0x82D22B08);
+    p[9] = sub_82A15580(g_pKynapseTimer, (void*)0x82D23DA0);
+    p[10] = sub_82A15580(g_pKynapseTimer, (void*)0x82D2A0EC);
+    p[8] = sub_82A15580(g_pKynapseTimer, (void*)0x82D1F4D8);
+    p[0x1D] = -1;
+    if (p[7] && p[9])
+    {
+        int nRecord = sub_82A19468(*(int*)(p[2] + 0x14), 0x82D1D5D8);
+        int nValue;
+        if (!nRecord)
+            nValue = g_pKynapseTimer ? *(int*)((char*)g_pKynapseTimer + 0xC) : 0;
+        else
+            nValue = *(int*)(nRecord + 4);
+        p[0x1C] = nValue;
+        p[0x12] = -1;
+        if (sub_82A1EAA8(pThis, nArg))
+        {
+            if (p[0x12] == -1)
+                sub_82A0A1B8(pThis, 8, 0);
+            int nObj = (int)sub_82A13D68();
+            p[0x1D] = sub_82A12898(nObj, 0x82053510);
+            p[0xC] = 0;
+            if (((char (*)(void*))VCALL(pThis, 0x28))(pThis) && ((char (*)(void*))VCALL(pThis, 0x2C))(pThis))
+            {
+                ((void (*)(void*))VCALL(pThis, 0xC))(pThis);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern void cPedestrianWanderAgent_NormalizeVec_82185DC0(float* pOut, const float* pIn);
+extern "C" void sub_82A069F8(void* pOut, void* pPath, float* pPos, void* pCallback); // todo callee (retail 82A069F8)
+extern "C" const float unk_82BA2BE4[3];
+extern "C" const char unk_82054D54[];
+
+struct KyShootCallback82054D54
+{
+    const void* m_pVtbl;
+    int         m_nUnknown04;
+};
+
+// PROVISIONAL name: CShootAgent vtable slot 15 (per 820532D0): samples shot positions either side of the line.
+extern "C" int CShootAgent_Slot15_82A073D8(char* p)
+{
+    char* pList = *(char**)(p + 0xC0);
+    while (*(char**)(pList + 8))
+    {
+        *(*(char**)(pList + 8) + 0x18) = 0;
+        char* pNext = *(char**)(*(char**)(pList + 8) + 0x14);
+        *(void**)(*(char**)(pList + 8) + 0x14) = *(void**)(pList + 0x10);
+        char* pNode = *(char**)(pList + 8);
+        *(char**)(pList + 8) = pNext;
+        *(char**)(pList + 0x10) = pNode;
+    }
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pList + 0x14) = 0;
+    *(float*)(p + 0xA8) = *(float*)(p + 0x9C) + g_fKynapseNow;
+    char* pTarget = *(char**)(p + 0x20);
+    float* pPos = (float*)(*(char**)(*(char**)(p + 8) + 0x14) + 0x30);
+    float* pTargetPos = (float*)(pTarget + 0x30);
+    bool bSame = pPos[0] == pTargetPos[0] && pPos[1] == pTargetPos[1] && pPos[2] == pTargetPos[2];
+    if (bSame)
+        return 0;
+    float fDx = pPos[0] - pTargetPos[0];
+    float fDy = pPos[1] - pTargetPos[1];
+    float fDz = pPos[2] - pTargetPos[2];
+    float afCross[3];
+    float afSide[3];
+    afCross[0] = unk_82BA2BE4[2] * fDy - fDz * unk_82BA2BE4[1];
+    afCross[1] = fDz * unk_82BA2BE4[0] - unk_82BA2BE4[2] * fDx;
+    afCross[2] = unk_82BA2BE4[1] * fDx - unk_82BA2BE4[0] * fDy;
+    cPedestrianWanderAgent_NormalizeVec_82185DC0(afSide, afCross);
+    bool bPlus = true;
+    float fDistance = *(float*)(p + 0xBC);
+    if (*(unsigned char*)(p + 0xB8))
+    {
+        float fSideX = afSide[0];
+        float fSideY = afSide[1];
+        float fSideZ = afSide[2];
+        unsigned char i = 0;
+        do
+        {
+            float x = fSideX * fDistance;
+            float y = fSideY * fDistance;
+            float z = fSideZ * fDistance;
+            float* pFrom = (float*)(*(char**)(*(char**)(p + 8) + 0x14) + 0x30);
+            float afTry[3];
+            char aOut[8];
+            KyShootCallback82054D54 callback;
+            if (bPlus)
+            {
+                afTry[0] = x + pFrom[0];
+                afTry[1] = pFrom[1] + y;
+                afTry[2] = pFrom[2] + z;
+                callback.m_pVtbl = unk_82054D54;
+                callback.m_nUnknown04 = 0;
+                sub_82A069F8(aOut, *(void**)(p + 0xC0), afTry, &callback);
+                bPlus = false;
+                *(unsigned*)aOut = 0x8207CAEC;
+            }
+            else
+            {
+                afTry[0] = pFrom[0] - x;
+                afTry[1] = pFrom[1] - y;
+                afTry[2] = pFrom[2] - z;
+                callback.m_pVtbl = unk_82054D54;
+                callback.m_nUnknown04 = 0;
+                sub_82A069F8(aOut, *(void**)(p + 0xC0), afTry, &callback);
+                fDistance = *(float*)(p + 0xBC) + fDistance;
+                bPlus = true;
+                *(unsigned*)aOut = 0x8207CAEC;
+            }
+        } while (++i < *(unsigned char*)(p + 0xB8));
+    }
+    p[0xD4] = 0;
+    p[0xC4] = 1;
+    return 1;
+}
+
+extern float* sub_82A0AF18(float* pOut, void* pAgent); // todo callee (retail 82A0AF18)
+
+struct KyPathState8207CAEC
+{
+    unsigned m_nVtbl;
+    float    m_afPosition[3];
+    int      m_nUnknown10[16];
+    char     m_Unknown50[8];
+    char     m_bUnknown58;
+};
+
+// PROVISIONAL name: CFollowAgent vtable slot 12: repositions the follow goal and relocks points.
+extern "C" void CFollowAgent_Slot12_82A0B670(char* p)
+{
+    char* pState = p + 0x44;
+    if (*(float*)(p + 0x10) != 0.0f)
+    {
+        float* pPos = (float*)(p + 0x48);
+        float afPrevious[3];
+        float afBuffer[4];
+        afPrevious[0] = pPos[0];
+        afPrevious[1] = pPos[1];
+        afPrevious[2] = pPos[2];
+        float* pNew = sub_82A0AF18(afBuffer, p);
+        *(float*)(pState + 4) = pNew[0];
+        *(float*)(pState + 8) = pNew[1];
+        *(float*)(pState + 0xC) = pNew[2];
+        pState[0x58] = 0;
+        float* pFrom = (float*)(*(char**)(*(char**)(p + 8) + 0x14) + 0x30);
+        KyPathState8207CAEC query;
+        query.m_nVtbl = 0x8207CAEC;
+        query.m_afPosition[0] = pFrom[0];
+        query.m_afPosition[1] = pFrom[1];
+        query.m_afPosition[2] = pFrom[2];
+        for (int i = 0; i < 16; ++i)
+            query.m_nUnknown10[i] = 0;
+        query.m_bUnknown58 = 0;
+        char aResult[0x90];
+        sub_82A09850(aResult, pState);
+        typedef char (*TestFn)(void*, void*, void*);
+        void* pTester = *(void**)(p + 0x18);
+        char bFound = (*(TestFn**)pTester)[0x4C / 4](pTester, &query, aResult);
+        void* pLock = *(void**)(p + 0x1C);
+        if (!bFound)
+        {
+            if (pLock)
+                sub_82A44130(pLock, *(void**)(*(char**)(p + 8) + 0x14), afPrevious);
+        }
+        else
+        {
+            if (!pLock)
+                return;
+            sub_82A44130(pLock, *(void**)(*(char**)(p + 8) + 0x14), afPrevious);
+            if (!(*(cPointLockQuery**)(p + 0x1C))->FindFirst(pPos, *(float*)(p + 0x40)))
+            {
+                sub_82A44E30(*(void**)(p + 0x1C), *(void**)(*(char**)(p + 8) + 0x14), pPos, 0.0f);
+                p[0xB2] = 0;
+                return;
+            }
+        }
+        float* pGoal = (float*)(*(char**)(p + 0xC) + 0x30);
+        *(float*)(pState + 4) = pGoal[0];
+        *(float*)(pState + 8) = pGoal[1];
+        *(float*)(pState + 0xC) = pGoal[2];
+        pState[0x58] = 0;
+        sub_82A1E478(pState, p + 0xA0);
+    }
+    else
+    {
+        float* pGoal = (float*)(*(char**)(p + 0xC) + 0x30);
+        KyPathState8207CAEC state;
+        state.m_nVtbl = 0x8207CAEC;
+        state.m_afPosition[0] = pGoal[0];
+        state.m_afPosition[1] = pGoal[1];
+        state.m_afPosition[2] = pGoal[2];
+        for (int i = 0; i < 16; ++i)
+            state.m_nUnknown10[i] = 0;
+        state.m_bUnknown58 = 0;
+        sub_82A0ADF0(p + 0x44, &state);
+    }
+    p[0xB2] = 1;
 }

@@ -75,7 +75,7 @@ extern void sub_823FAC28(void* pHud, double fA, double fB, int n4, int n5, long 
 // retail 8238FC00
 void cTimeTrialGame::Unknown8238FC00()
 {
-    if (m_nUnknown2C4 == 0)
+    if (static_cast<unsigned int>(m_nUnknown2C4) == 0)
         m_nUnknown2C4 = *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pGameTimer) + 0x20);
 }
 

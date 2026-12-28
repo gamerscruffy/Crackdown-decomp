@@ -2913,54 +2913,6 @@ __declspec(noinline) bool cCharacterAnimation::Query8221ADC8(int nId)
            *reinterpret_cast<const short*>(pChannel + 0x210) == nId;
 }
 
-// retail 8221AD48 PROVISIONAL name: finds the channel (stride 0xB0, id at +0x158) holding nId and stores
-// (*channel[i+1].pRate) * fValue at its +0x4C.
-void cCharacterAnimation::Apply8221AD48(int nId, float fValue)
-{
-    for (int i = 0; i < 4; ++i)
-    {
-        if (*reinterpret_cast<const short*>(reinterpret_cast<const char*>(this) + 0x158 + i * 0xB0) == nId)
-        {
-            char* pSlot = reinterpret_cast<char*>(this) + (i + 1) * 0xB0;
-            *reinterpret_cast<float*>(pSlot + 0x4C) = **reinterpret_cast<float**>(pSlot) * fValue;
-            return;
-        }
-    }
-}
-
-// retail 8221AE18 PROVISIONAL name: stores fValue at +0x100 of the channel (stride 0xB0) holding nId.
-void cCharacterAnimation::Apply8221AE18(int nId, float fValue)
-{
-    for (int i = 0; i < 4; ++i)
-    {
-        if (*reinterpret_cast<const short*>(reinterpret_cast<const char*>(this) + 0x158 + i * 0xB0) == nId)
-        {
-            *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + i * 0xB0 + 0x100) = fValue;
-            return;
-        }
-    }
-}
-
-// retail 8221AEA8 PROVISIONAL name: for the fifth/sixth channel (ids at +0x418 / +0x4C8) holding nId, returns the stored value (+0x48 of
-// the following slot) divided by the float its source pointer references, or -1.0 (table 82BADF4C float 1) when no source; 0.0 when nId is on neither.
-extern float g_Table_82BADF4C[]; // retail 82BADF4C: {0,1,2,100} ints then floats 0,1,2,100
-float cCharacterAnimation::Query8221AEA8(int nId)
-{
-    char* p = reinterpret_cast<char*>(this);
-    int nSlot;
-    if (*reinterpret_cast<short*>(p + 0x418) == nId)
-        nSlot = 4;
-    else if (*reinterpret_cast<short*>(p + 0x4C8) == nId)
-        nSlot = 5;
-    else
-        return 0.0f;
-    char* pSlot = p + (nSlot + 1) * 0xB0;
-    float* pSource = *reinterpret_cast<float**>(pSlot);
-    if (pSource == 0)
-        return -g_Table_82BADF4C[5];
-    return *reinterpret_cast<float*>(pSlot + 0x48) / *pSource;
-}
-
 // std::map<int, void*>::find as the retail non-inlined copy (callers: HasLoadedClip, FindClip, FindScale, Find)
 typedef std::_Tree<std::_Tmap_traits<int, void*, std::less<int>, std::allocator<std::pair<const int, void*> >, false> > tAnimClipTree;
 template tAnimClipTree::iterator tAnimClipTree::find(const int&); // retail 82248E08

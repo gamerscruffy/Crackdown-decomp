@@ -470,3 +470,11 @@ extern void* sub_826138B0(void* pThis, unsigned nFlags);
 void* XUIFE_cGameStaticEntity_Thunk_8269ABD8(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x18, nFlags); }
 void* XUIFE_cGameStaticEntity_Thunk_8269AD10(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x20, nFlags); }
 void* XUIFE_cGameStaticEntity_Thunk_8269AD48(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x40, nFlags); }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+
+// retail 8269AA20
+bool XUIFE_G_cGameWorld_Thunk_8269AA20(char* pThis)
+{
+    return sub_82617EC8(); // this is passed through unused
+}

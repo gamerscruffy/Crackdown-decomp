@@ -149,3 +149,11 @@ void* sub_826A4738(char* pThis, unsigned int nFlags)
     }
     return pThis;
 }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+
+// retail 826A5A18
+void* cPopulationZoneContainer_Thunk_826A5A18(char* pThis, unsigned int nFlags)
+{
+    return sub_826A4738(pThis - 8, nFlags);
+}

@@ -310,3 +310,23 @@ int CDistanceFilter_Slot5_82A1FE00(const char* pThis, int nUnused, const char* p
     }
     return 0;
 }
+
+// retail 82A1F768 (vtable 820541B0 slot 0): CFrustumFilter deleting destructor.
+void* CFrustumFilter_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x820541B0;
+    sub_82A1D080(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}
+
+// retail 82A1FD98 (vtable 82054258 slot 0): CDistanceFilter deleting destructor.
+void* CDistanceFilter_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x82054258;
+    sub_82A1D080(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}

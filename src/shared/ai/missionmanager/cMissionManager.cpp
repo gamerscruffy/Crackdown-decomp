@@ -187,7 +187,7 @@ void AI_cMissionManager_Slot13_822028D0(char* pThis)
 void AI_cMissionManager_LoadFloats_82202A80(char* pThis, SaveGame::cLoadStream* pStream, int nIndex)
 {
     char* p = pThis + (nIndex + 5) * 4;
-    for (int i = 26; i != 0; --i)
+    for (unsigned int i = 26; i != 0; --i)
     {
         pStream->Read(p, 4);
         p += 8;
@@ -198,7 +198,7 @@ void AI_cMissionManager_LoadFloats_82202A80(char* pThis, SaveGame::cLoadStream* 
 void AI_cMissionManager_SaveFloats_82202AC8(char* pThis, SaveGame::cSaveStream* pStream, int nIndex)
 {
     char* p = pThis + (nIndex + 5) * 4;
-    for (int i = 26; i != 0; --i)
+    for (unsigned int i = 26; i != 0; --i)
     {
         pStream->WriteValue<float>(*(float*)p);
         p += 8;

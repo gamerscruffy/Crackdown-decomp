@@ -88,7 +88,7 @@ void cTriggerComponent::Unknown82581AC8(SaveGame::cSaveStream& stream)
 // retail 82581ED0: counts updates in state 3 up to the data's word at +8, then latches +0x14.
 void cTriggerComponentB::Unknown82581ED0()
 {
-    if (m_nType != 3)
+    if ((unsigned)m_nType != 3)
         return;
     if (++m_nFlags0 != *(unsigned short*)((char*)m_pUnknown18 + 8))
         return;
@@ -138,19 +138,19 @@ void cTriggerComponentA::Unknown8258AD90(const sTriggerPair* pHit)
 void cTriggerComponentA::Unknown8258AEA8()
 {
     sTriggerComponentData* pData = (sTriggerComponentData*)m_pUnknown1C;
-    int nType = m_nType;
+    unsigned int nType = (unsigned int)m_nType;
     m_nFlags0 = 0;
     m_nFlags1 = 0;
     m_nUnknown18 = pData->m_nActiveFrames;
     m_nUnknown1A = (unsigned short)(pData->m_nRearmSeconds * 60);
-    if (nType == 0)
+    if ((unsigned)nType == 0)
         m_nKind = 3;
 }
 
 // retail 8258AEE8
 void cTriggerComponentA::Unknown8258AEE8()
 {
-    if (m_nType != 5)
+    if ((unsigned)m_nType != 5)
         m_nKind = 5;
 }
 

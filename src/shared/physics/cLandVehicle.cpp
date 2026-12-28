@@ -167,7 +167,7 @@ void sub_824C5580(char* p)
     typedef double (*tTermFn)(void*, void*, unsigned char);
     char* pSub = p + 0x13A0;
     double dTerm = (**reinterpret_cast<tTermFn**>(pSub))(pSub, p - 0x40, g_nByte835AA834);
-    *reinterpret_cast<double*>(p + 0x38) = dTerm + *reinterpret_cast<double*>(p + 0x38);
+    *reinterpret_cast<double*>(p + 0x38) = *reinterpret_cast<double*>(p + 0x38) + dTerm;
     *reinterpret_cast<short*>(p + 0x4A) = static_cast<short>(*reinterpret_cast<short*>(p + 0x4A) + 1);
 }
 
@@ -1946,4 +1946,13 @@ const Fun_Runtime::cClass& cLandVehicle_RetClass_824F1CE0(char* pThis)
 bool cLandVehicle_IsA_824F1EC0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cLandVehicle*>(pThis - 0x16C)->cLandVehicle::IsA(testClass);
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_824C5C78(void* pThis, unsigned nFlags);
+
+// retail 824F1DC0
+void* cLandVehicle_DtorThunk_824F1DC0(char* pThis, unsigned nFlags)
+{
+    return sub_824C5C78(pThis - 0x1a0, nFlags);
 }

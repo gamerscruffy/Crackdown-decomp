@@ -261,7 +261,7 @@ struct sHingedSpawnDoorDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sHingedSpawnDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sHingedSpawnDoorDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_82529790() // retail 82529790
 {
@@ -279,4 +279,13 @@ const Fun_Runtime::cClass& cHingedSpawnDoor_RetClass_8252DF98(char* pThis)
 bool cHingedSpawnDoor_IsA_8252DFE8(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cHingedSpawnDoor*>(pThis - 0x16C)->cHingedSpawnDoor::IsA(testClass);
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_825298D0(void* pThis, unsigned nFlags);
+
+// retail 8252DE98
+void* cHingedSpawnDoor_DtorThunk_8252DE98(char* pThis, unsigned nFlags)
+{
+    return sub_825298D0(pThis - 0x1a0, nFlags);
 }

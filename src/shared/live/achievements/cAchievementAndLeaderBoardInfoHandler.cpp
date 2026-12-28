@@ -31,9 +31,10 @@ RWS::CAttributeHandler* cAchievementAndLeaderBoardInfoHandler::MakeNew(const RWS
 // retail 82424028
 int sub_82424028(void* pUnused, _XOVERLAPPED* pOverlapped)
 {
-    if (XGetOverlappedResult(pOverlapped, 0, 0) == ERROR_IO_INCOMPLETE)
-        return 0;
-    return 1;
+    int nResult = 0;
+    if (XGetOverlappedResult(pOverlapped, 0, 0) != ERROR_IO_INCOMPLETE)
+        nResult = 1;
+    return nResult;
 }
 
 const char* cAchievementAndLeaderBoardInfoHandler::RetName() const

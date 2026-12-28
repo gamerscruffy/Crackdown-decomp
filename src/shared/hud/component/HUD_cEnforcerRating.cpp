@@ -642,8 +642,8 @@ char* HUD_cEnforcerRating_Slot18_823F7B70(char* pThis, unsigned nFlags)
 // retail 823FA8F8 (PROVISIONAL name; vtable slot 9): destroys the three 0x20B0-byte sub-elements (last first) and the three helpers at +0x1A0/+0xF4/+0x48, then the same base teardown as above.
 char* HUD_cEnforcerRating_Slot9_823FA8F8(char* pThis, unsigned nFlags)
 {
-    int i = 2;
     char* pElem = pThis + 0x6460;
+    int i = 2;
     do
     {
         pElem -= 0x20B0;

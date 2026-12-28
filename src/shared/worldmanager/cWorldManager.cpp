@@ -371,7 +371,7 @@ void* sub_826034A0(void* pThis, int flags)
     *reinterpret_cast<void**>(c) = Const_820DB9C4;
     sub_821FF1D0(c + 0x20);
     Dtor_82136558(pThis);
-    if (flags & 1)
+    if (static_cast<unsigned int>(flags & 1))
     {
         Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
         block.Deallocate();
@@ -384,7 +384,7 @@ void cWorldManager_ClearFlagUnlessLoaded_82605EE0(char* pThis, unsigned char* pF
 {
     if (*pFlag == 0)
         return;
-    if (pThis[0xBB] & 1)
+    if ((static_cast<unsigned char>(pThis[0xBB]) & 1) != 0u)
         return;
     *pFlag = 0;
 }

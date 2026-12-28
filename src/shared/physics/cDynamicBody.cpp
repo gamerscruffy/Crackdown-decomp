@@ -631,10 +631,10 @@ sBodyLookupResult_82483FF8* cDynamicBody_LookupSingle_82483F28(sBodyLookupResult
     char* pDef = *(char**)(g_nUnknown82DE2708 * 0x340 + nBase + 0x320);
     unsigned int nIdx = (unsigned char)b;
     unsigned char nKey;
-    if (nIdx < *(unsigned int*)(pDef + 0x2C))
-        nKey = *(unsigned char*)(*(int*)(pDef + 0x34) + nIdx);
-    else
+    if (nIdx >= *(unsigned int*)(pDef + 0x2C))
         nKey = 0xFF;
+    else
+        nKey = *(unsigned char*)(*(int*)(pDef + 0x34) + nIdx);
     if (nKey < 0xFF)
     {
         pOut->nValue = nBase;
@@ -1645,9 +1645,9 @@ void sub_824862A8(void* pThis, float fDt)
 {
     char* p = (char*)pThis;
     *(unsigned char*)(p + 0x3FB) = 0;
-    if ((*(char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
+    if ((*(unsigned char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
         cDynamicBody_CacheCentre_824887B0(pThis);
-    if ((*(char (**)(void*))(*(char**)p + 0x408))(pThis) != 0)
+    if ((*(unsigned char (**)(void*))(*(char**)p + 0x408))(pThis) != 0)
     {
         cDynamicBody_UpdateQueryFlag_82486BF8(pThis);
         SwitchOnToggle486D38((int*)pThis);
@@ -1662,7 +1662,7 @@ void sub_824862A8(void* pThis, float fDt)
         sub_82395678(pThis);
     if ((*(unsigned char*)(p + 0xBB) & 1) != 0)
     {
-        if ((*(char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
+        if ((*(unsigned char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
         {
             cDynamicBody_UpdateRangeFlag_82489298(pThis);
             if (*(int*)(p + 0x358) != 0 && *(unsigned char*)(p + 0x370) != 0)

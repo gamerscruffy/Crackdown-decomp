@@ -58,3 +58,39 @@ void hkMoppBvTreeShape_DtorBody_8295B868(char* pThis)
     }
     sub_8295B768(pThis);
 }
+
+#include "../hkMonitorStream.h"
+
+struct hkMoppRayVm // local ray-cast virtual machine; only the two cleared words are modeled
+{
+    char m_Unknown00[0x40];
+    int m_Unknown40;
+    int m_Unknown44;
+    char m_Unknown48[0x70 - 0x48];
+};
+
+extern void sub_829AADB8(void* pRet, hkMoppRayVm* pVm, void* pCollection, void* pCode, void* pInput, void* pOutput);
+extern void sub_829AAED8(hkMoppRayVm* pVm, void* pCollection, void* pCode, void* pInput, void* pCdBody, void* pCollector);
+
+// retail 8295B9D8 (PROVISIONAL name): castRay
+void* hkMoppBvTreeShape_CastRay_8295B9D8(void* pRet, char* pThis, void* pInput, void* pOutput)
+{
+    hkMonitorStream_AddTimerCommand("TtrcMopp");
+    hkMoppRayVm vm;
+    vm.m_Unknown40 = 0;
+    vm.m_Unknown44 = 0;
+    sub_829AADB8(pRet, &vm, *(void**)(pThis + 0xC), *(void**)(pThis + 0x10), pInput, pOutput);
+    hkMonitorStream_AddTimerCommand("Et");
+    return pRet;
+}
+
+// retail 8295BAC8 (PROVISIONAL name): castRay with collector
+void hkMoppBvTreeShape_CastRayWithCollector_8295BAC8(char* pThis, void* pInput, void* pCdBody, void* pCollector)
+{
+    hkMonitorStream_AddTimerCommand("TtrcMopp");
+    hkMoppRayVm vm;
+    vm.m_Unknown40 = 0;
+    vm.m_Unknown44 = 0;
+    sub_829AAED8(&vm, *(void**)(pThis + 0xC), *(void**)(pThis + 0x10), pInput, pCdBody, pCollector);
+    hkMonitorStream_AddTimerCommand("Et");
+}

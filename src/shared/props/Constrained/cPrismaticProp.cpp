@@ -25,7 +25,7 @@ public:
     void Unknown82523220(void* pOther); // retail 82523220 PROVISIONAL name
     void Unknown82523258(void* pOther); // retail 82523258 PROVISIONAL name
     void Unknown82524240(); // retail 82524240 PROVISIONAL name
-    void Unknown82523218(); // retail 82523218 PROVISIONAL name: empty virtual
+    void Unknown82523218(const RWS::CAttributePacket& attr); // retail 82523218 PROVISIONAL name: empty virtual
     void ReleaseConstraint(); // retail 82524B30 PROVISIONAL name
     void ReleaseConstraintInstance(); // retail 82524F20 PROVISIONAL name
     void CreateConstraintInstance(); // retail 82524BA8 PROVISIONAL name
@@ -457,7 +457,7 @@ void cPrismaticProp::ReleaseConstraintInstance()
     if (pObj != 0)
     {
         void* pHandle = *reinterpret_cast<void**>(pObj + 8);
-        if (pHandle != 0)
+        if (reinterpret_cast<int>(pHandle) != 0)
             sub_82986278(pHandle, pObj);
         pObj = *reinterpret_cast<char**>(pThis + 0x908);
         if (*reinterpret_cast<unsigned short*>(pObj + 4) != 0)
@@ -602,7 +602,7 @@ struct sPrismaticDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sPrismaticDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sPrismaticDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_825238C8() // retail 825238C8
 {
@@ -776,7 +776,7 @@ cNonGameBase* cPrismaticProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
 }
 
 // retail 82523218: empty.
-void cPrismaticProp::Unknown82523218() {}
+void cPrismaticProp::Unknown82523218(const RWS::CAttributePacket& attr) { sub_8251B480(this, attr); }
 
 // retail 82523220 (PROVISIONAL name): when the other object's flag byte (secondary base - 0x840, +0xBB bit 0) is set, forwards to virtual 0xC.
 void cPrismaticProp::Unknown82523220(void* pOther)
@@ -873,4 +873,13 @@ const Fun_Runtime::cClass& cPrismaticProp_RetClass_8252DD18(char* pThis)
 bool cPrismaticProp_IsA_8252DFF0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cPrismaticProp*>(pThis - 0x16C)->cPrismaticProp::IsA(testClass);
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_82523EF0(void* pThis, unsigned nFlags);
+
+// retail 8252DD40
+void* cPrismaticProp_DtorThunk_8252DD40(char* pThis, unsigned nFlags)
+{
+    return sub_82523EF0(pThis - 0x1a0, nFlags);
 }

@@ -106,3 +106,12 @@ void* cCwCharacterWrapper_Slot0_823173A8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_822C1390(pThis - 0x18, nFlags);
 }
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_822C1390(void* pThis, unsigned nFlags);
+
+// retail 823172F8
+void* cCwCharacterWrapper_DtorThunk_823172F8(char* pThis, unsigned nFlags)
+{
+    return sub_822C1390(pThis - 0x1a0, nFlags);
+}

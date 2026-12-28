@@ -1588,7 +1588,7 @@ void cAiPlayer::Virtual_18C()
 // retail 82150CF0: script "FRandMax".
 float cAiPlayer::FRandMax(float fMax)
 {
-    return (float)reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() * fMax * (1.0f / 32767.0f);
+    return (float)reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() * (1.0f / 32767.0f) * fMax;
 }
 
 // retail 8215A4A0 (no .pdata) - PROVISIONAL name: cAiPlayer state-checksum virtual (vtable 8207C368 slot 103). Bumps the
@@ -1657,11 +1657,12 @@ char* cAiPlayer_Slot28_82148F70(char* pThis)
 }
 
 // retail 821E8110 (PROVISIONAL name; vtable 8207C938 slot 30): takes the object at +0x4C of pArg (offset by -0x20, or null) and calls its virtual slot 0x2E with (this, object); returns this.
+struct sCastPad20 { char m_aPad[0x20]; };
+struct sCastBase { char m_c; };
+struct sCastDerived : sCastPad20, sCastBase {};
 char* cAiPlayer_Slot30_821E8110(char* pThis, char* pArg)
 {
-    char* pObj = 0;
-    if (*(char**)(pArg + 0x4C) != 0)
-        pObj = *(char**)(pArg + 0x4C) - 0x20;
+    char* pObj = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(*(char**)(pArg + 0x4C)));
     typedef void (*tFn)(char*, char*);
     (*(tFn**)pObj)[0xB8 / 4](pThis, pObj);
     return pThis;
@@ -1785,4 +1786,16 @@ void cAiPlayer_DtorBody_8214ACE8(char* pThis)
     sub_8213B6D8(pThis + 0xACC, 1, 0);
     *(int*)(pThis + 0xABC) = 0x820E5958;
     cCharacterEntityIF_DtorBody_82154350(pThis);
+}
+
+// retail 821447B0 (PROVISIONAL name): vtable 8207C368 slot 64; advances the 3-way counter at +4
+void cAiPlayer_NextIndex_821447B0(char* pThis)
+{
+    *(int*)(pThis + 4) = (*(int*)(pThis + 4) + 1) % 3;
+}
+
+// retail 821447E0 (PROVISIONAL name): vtable 8207C368 slot 63; steps the counter at +4 back (signed remainder)
+void cAiPlayer_PrevIndex_821447E0(char* pThis)
+{
+    *(int*)(pThis + 4) = (*(int*)(pThis + 4) - 1) % 3;
 }

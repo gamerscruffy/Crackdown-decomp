@@ -40,3 +40,15 @@ void InitLODClumps()
     g_pLODClumpManager = new (eMem_Scene_Graph, __FILE__, 93) cLODClumpManager;
 }
 } // namespace GameRenderer
+
+extern unsigned int g_nUnknown83071034; // retail 83071034
+extern unsigned int g_nUnknown8307100C; // retail 8307100C
+
+// retail 823B2AB0 (PROVISIONAL name): vtable 820A40F4 slot 19; maps the event id to the state at +0xE4
+void cLODClumpManager_OnEvent_823B2AB0(char* pThis, const unsigned int* pEvent)
+{
+    if (*pEvent == g_nUnknown83071034)
+        *(int*)(pThis + 0xE4) = 1;
+    else if (*pEvent == g_nUnknown8307100C)
+        *(int*)(pThis + 0xE4) = 2;
+}

@@ -393,7 +393,7 @@ void* sub_82484228(void* pThis, void** ppNode, unsigned nIndex)
         (*(int (**)(void*))(*(char**)pNode + 8))(pNode);
     }
     void* pRes = *(void**)(pNode + 8);
-    if (pRes == 0)
+    if (reinterpret_cast<int>(pRes) == 0)
         pRes = (void*)0x835D9430;
     return pRes;
 }

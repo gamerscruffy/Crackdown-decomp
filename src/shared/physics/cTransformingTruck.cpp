@@ -469,3 +469,11 @@ void* cTransformingTruck_Slot0_824F2108(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_824BDE30(pThis - 0x37D0, nFlags);
 }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+
+// retail 824F1F20
+void cTransformingTruck_Thunk_824F1F20(char* pThis)
+{
+    sub_824BEC88(pThis - 13872);
+}

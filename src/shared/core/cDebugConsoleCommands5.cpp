@@ -392,7 +392,7 @@ void ConsoleCmd_ToggleInfiniteWorld(void* /*pObject*/, wchar_t* pArgs)
     int nValue = 0;
     if (swscanf(pArgs, L"%d", &nValue) > 0)
     {
-        g_bInfiniteWorld = nValue != 0;
+        g_bInfiniteWorld = nValue > 0;
     }
     else
     {
@@ -443,7 +443,7 @@ void ConsoleCmd_ToggleBertCam(void* /*pObject*/, wchar_t* pArgs)
     int nValue = 0;
     if (swscanf(pArgs, L"%d", &nValue) > 0)
     {
-        g_bBertCam = nValue != 0;
+        g_bBertCam = nValue > 0;
     }
     else
     {

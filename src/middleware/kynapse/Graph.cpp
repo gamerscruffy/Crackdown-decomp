@@ -1,6 +1,7 @@
 // Kynapse (Kynogon) AI middleware: the create functions its metaclass registrars are handed (retail
 // StaticInit_Call_* passes the class name and the function's address). PROVISIONAL names: "Create", and every
 // member; the class names are retail's strings. Graph and A* data.
+#include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
 
@@ -625,6 +626,8 @@ struct KyCallbacks82BA2C08
     void (*m_pfn4C)(void*, int, int, int);
     void* (*m_pfnOpen)(const void*, const char*);
     void (*m_pfnClose)(void*);
+    char m_Unknown58[0x60 - 0x58];
+    unsigned int (*m_pfnWrite)(const void*, unsigned int, unsigned int, void*);
 };
 extern "C" KyCallbacks82BA2C08 g_KyCallbacks82BA2C08; // retail 82BA2C08
 
@@ -715,4 +718,419 @@ extern "C" int CAstarData_Slot1_82A31710(char* p, void* pNode)
         *(void**)(p + 0xC) = 0;
     }
     return 0;
+}
+
+// retail 82A2EC60 (vtable 82054724 slot 5) - PROVISIONAL name: CPathCostData: loads its grid from the file manager.
+extern "C" int CPathCostData_Slot5_82A2EC60(char* pThis, int nHandle)
+{
+    void* pFile = *(void**)((char*)g_pKynapseTimer + 4);
+    void** pVt = *(void***)pFile;
+    if (!((char (*)(void*))pVt[2])(pFile))
+        return 0;
+    char aTag[0x18];
+    unsigned long nVersion;
+    if (((int (*)(void*, int, void*, int))(*(void***)pFile)[3])(pFile, nHandle, aTag, 0x15) == 0x15
+        && ((int (*)(void*, int, void*, int))(*(void***)pFile)[3])(pFile, nHandle, &nVersion, 4) == 4)
+    {
+        nVersion = _byteswap_ulong(nVersion);
+        aTag[0x15] = 0;
+        if (!strcmp((const char*)0x82054708, aTag) && nVersion == 1)
+        {
+            unsigned long* pSize = (unsigned long*)(pThis + 0x10);
+            if (((int (*)(void*, int, void*, int))(*(void***)pFile)[3])(pFile, nHandle, pSize, 4) == 4)
+            {
+                *pSize = _byteswap_ulong(*pSize);
+                int nCells = *(int*)(pThis + 0xC) * *(int*)(pThis + 0xC);
+                if (((int (*)(void*, int, void*, int))(*(void***)pFile)[3])(pFile, nHandle, *(void**)(pThis + 8), nCells)
+                    == *(int*)(pThis + 0xC) * *(int*)(pThis + 0xC))
+                {
+                    ((void (*)(void*, int))(*(void***)pFile)[4])(pFile, nHandle);
+                    return 1;
+                }
+            }
+        }
+    }
+    ((void (*)(void*, int))(*(void***)pFile)[4])(pFile, nHandle);
+    return 0;
+}
+
+extern "C" char sub_82185F18(const float* pFrom, const float* pTo, int nFlags, float fRadius, int nArg); // todo callee (retail 82185F18)
+
+struct KyVertexList82A0F7F8
+{
+    virtual void Unused0() = 0;
+    virtual void Unused1() = 0;
+    virtual unsigned int GetCount() = 0;
+    virtual float* GetPosition(unsigned int nIndex) = 0;
+};
+
+// retail 82A0F7F8 (vtable 82053AC0 slot 10) - PROVISIONAL name: CPointMapper: nearest visible vertex.
+extern "C" int CPointMapper_Slot10_82A0F7F8(char* pThis, int, KyVertexList82A0F7F8* pList, const float* pPos)
+{
+    int nBest = -1;
+    float fBest = 3.4e38f;
+    for (unsigned int i = 0; i < pList->GetCount(); ++i)
+    {
+        float* pVertex = pList->GetPosition(i);
+        float dy = pVertex[1] - pPos[1];
+        if ((dy < 0.0f ? -dy : dy) <= *(float*)(pThis + 4))
+        {
+            float dx = pVertex[0] - pPos[0];
+            float dz = pVertex[2] - pPos[2];
+            float fDist = dz * dz + (dy * dy + dx * dx);
+            if (fDist <= fBest && !sub_82185F18(pPos, pVertex, 2, *(float*)(pThis + 8), 0) && fDist < fBest)
+            {
+                fBest = fDist;
+                nBest = (int)i;
+            }
+        }
+    }
+    return nBest;
+}
+
+// retail 82A2F250 (vtable 82054724 slot 4) - PROVISIONAL name: CPathCostData: saves its grid.
+extern "C" int CPathCostData_Slot4_82A2F250(char* pThis, const void* pPath)
+{
+    if (*(void**)(pThis + 8) && *(int*)(pThis + 0xC) > 0)
+    {
+        void* pFile = g_KyCallbacks82BA2C08.m_pfnOpen(pPath, "wb");
+        if (pFile)
+        {
+            unsigned long nSize = _byteswap_ulong(*(unsigned long*)(pThis + 0x10));
+            unsigned long nVersion = _byteswap_ulong(1);
+            if (g_KyCallbacks82BA2C08.m_pfnWrite((const void*)0x82054708, 1, 0x15, pFile) == 0x15
+                && g_KyCallbacks82BA2C08.m_pfnWrite(&nVersion, 4, 1, pFile) == 1
+                && g_KyCallbacks82BA2C08.m_pfnWrite(&nSize, 4, 1, pFile) == 1
+                && g_KyCallbacks82BA2C08.m_pfnWrite(*(void**)(pThis + 8), 1, *(int*)(pThis + 0xC) * *(int*)(pThis + 0xC), pFile)
+                       == (unsigned int)(*(int*)(pThis + 0xC) * *(int*)(pThis + 0xC)))
+            {
+                g_KyCallbacks82BA2C08.m_pfnClose(pFile);
+                return 1;
+            }
+            g_KyCallbacks82BA2C08.m_pfnClose(pFile);
+        }
+    }
+    return 0;
+}
+
+struct KySegment8205331C
+{
+    float m_aStart[3];
+    float m_aEnd[3];
+    KySegment8205331C()
+    {
+        m_aStart[0] = m_aStart[1] = m_aStart[2] = 0.0f;
+        m_aEnd[0] = m_aEnd[1] = m_aEnd[2] = 0.0f;
+    }
+    virtual ~KySegment8205331C() {}
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A381F8 (vtable 82054C30 slot 15) - PROVISIONAL name: CSeedPathObject: builds its segment list.
+extern "C" KySegment8205331C* CSeedPathObject_Slot15_82A381F8(char* p)
+{
+    if (!*(KySegment8205331C**)(p + 0x188))
+    {
+        char* pData = *(char**)(p + 0x184);
+        int nVertices = *(int*)(pData + 0x14);
+        int nEdges = *(int*)(pData + 0x30);
+        unsigned int nTotal = nVertices + nEdges;
+        *(unsigned int*)(p + 0x18C) = nTotal;
+        *(KySegment8205331C**)(p + 0x188) = new KySegment8205331C[nTotal];
+        int i;
+        for (i = 0; i < nVertices; ++i)
+        {
+            char* pMesh = *(char**)(p + 0x184);
+            int* pVertex = 0;
+            if ((unsigned int)i < *(unsigned int*)(pMesh + 0xC))
+            {
+                pVertex = (int*)(*(char**)(pMesh + 0x18) + i * 0x14);
+                if (*pVertex == -1)
+                    pVertex = 0;
+            }
+            // ORIGINAL BUG: a missing vertex is read through a null pointer
+            KySegment8205331C* pSegments = *(KySegment8205331C**)(p + 0x188);
+            pSegments[i].m_aStart[0] = ((float*)pVertex)[1];
+            pSegments[i].m_aStart[1] = ((float*)pVertex)[2];
+            pSegments[i].m_aStart[2] = ((float*)pVertex)[3];
+            pSegments = *(KySegment8205331C**)(p + 0x188);
+            pSegments[i].m_aEnd[0] = ((float*)pVertex)[1];
+            pSegments[i].m_aEnd[1] = ((float*)pVertex)[2];
+            pSegments[i].m_aEnd[2] = ((float*)pVertex)[3];
+        }
+        for (i = 0; i < nEdges; ++i)
+        {
+            char* pMesh = *(char**)(p + 0x184);
+            int* pEdge = 0;
+            if ((unsigned int)i < *(unsigned int*)(pMesh + 0x28))
+            {
+                pEdge = (int*)(*(char**)(pMesh + 0x34) + i * 8);
+                if (*pEdge == -1)
+                    pEdge = 0;
+            }
+            KySegment8205331C* pSegments = *(KySegment8205331C**)(p + 0x188);
+            char* pGraph = (char*)pEdge[1];
+            float* pFrom = (float*)(*(char**)(pGraph + 0x18) + (*(int**)(pGraph + 0x38))[pEdge[0]] * 0x14);
+            KySegment8205331C& segment = pSegments[nVertices + i];
+            segment.m_aStart[0] = pFrom[1];
+            segment.m_aStart[1] = pFrom[2];
+            segment.m_aStart[2] = pFrom[3];
+            pGraph = (char*)pEdge[1];
+            float* pTo = (float*)(*(char**)(pGraph + 0x18) + (*(int**)(pGraph + 0x3C))[pEdge[0]] * 0x14);
+            KySegment8205331C& segment2 = (*(KySegment8205331C**)(p + 0x188))[nVertices + i];
+            segment2.m_aEnd[0] = pTo[1];
+            segment2.m_aEnd[1] = pTo[2];
+            segment2.m_aEnd[2] = pTo[3];
+        }
+    }
+    return *(KySegment8205331C**)(p + 0x188);
+}
+
+extern int Wrapper_82A34BE8(int p0, int p1, int p2, int p3); // retail 82A34BE8 (really takes (this, writer, float, int))
+extern "C" int sub_82A375D0();                  // todo callee (retail 82A375D0)
+extern "C" void sub_82A2C5E8(void* pWriter);    // todo callee (retail 82A2C5E8)
+extern "C" int sub_82A367D8(void* pThis);       // todo callee (retail 82A367D8)
+extern "C" int sub_82A34EE0(void* pThis);       // todo callee (retail 82A34EE0)
+extern "C" int sub_82A34420(void* pThis);       // todo callee (retail 82A34420)
+extern "C" unsigned char g_nKyGenState82D28320; // retail 82D28320
+extern "C" unsigned char g_bKyGenDirty82BA2E04; // retail 82BA2E04
+
+struct KyWriter82D28300
+{
+    virtual void Unused0() = 0;
+    virtual void Unused1() = 0;
+    virtual bool Exists(const char* pPath) = 0;
+    virtual void Unused3() = 0;
+    virtual void Unused4() = 0;
+    virtual void Unused5() = 0;
+    virtual void Unused6() = 0;
+    virtual void Unused7() = 0;
+    virtual void Unused8() = 0;
+    virtual bool Save(const char* pPath, int nSize) = 0;
+    virtual void Unused10() = 0;
+    virtual void Abort() = 0;
+
+    int m_nUnknown04;
+    float m_fValue;
+};
+
+// retail 82A32E78 (vtable 820548E0 slot 6) - PROVISIONAL name: CGraphGeneratorAgent: advances the generation state machine.
+extern "C" int CGraphGeneratorAgent_Slot6_82A32E78(char* p)
+{
+    int nResult = 0;
+    KyWriter82D28300*& pWriter = *(KyWriter82D28300**)&g_nKy82D28300;
+    if (p[0x74] && g_nKyGenState82D28320 == 1)
+    {
+        nResult = sub_82A375D0();
+        if (p[0x22])
+        {
+            sub_82A2C5E8(pWriter);
+            pWriter->m_fValue = *(float*)(p + 0x78);
+            pWriter->Save((const char*)0x82D27F00, 0x1F);
+            ((void (*)(void*, void*, float, int))Wrapper_82A34BE8)(p, pWriter, 0.0f, 1);
+            pWriter->Save((const char*)0x82D27B00, 0x1F);
+            g_nKyGenState82D28320 = 2;
+            p[0x22] = 0;
+            g_bKyGenDirty82BA2E04 = 1;
+        }
+    }
+    if (p[0x76] && g_nKyGenState82D28320 == 2)
+    {
+        nResult = sub_82A367D8(p);
+        if (p[0x22])
+        {
+            sub_82A2C5E8(pWriter);
+            g_nKyGenState82D28320 = 3;
+            p[0x22] = 0;
+            g_bKyGenDirty82BA2E04 = 1;
+        }
+    }
+    if (p[0x75] && g_nKyGenState82D28320 == 3)
+    {
+        nResult = sub_82A34EE0(p);
+        if (p[0x22])
+        {
+            sub_82A2C5E8(pWriter);
+            pWriter->m_fValue = *(float*)(p + 0xC0);
+            if (!pWriter->Save((const char*)0x82D27700, 0x1F) || !pWriter->Exists((const char*)0x82D27700))
+            {
+                pWriter->Abort();
+                return 0;
+            }
+            g_nKyGenState82D28320 = 5;
+            p[0x22] = 0;
+            g_bKyGenDirty82BA2E04 = 1;
+        }
+    }
+    if (g_nKyGenState82D28320 == 5)
+    {
+        nResult = sub_82A34420(p);
+        if (p[0x22])
+            g_nKyGenState82D28320 = 6;
+    }
+    if (g_nKyGenState82D28320 == 6)
+        nResult = 1;
+    return nResult;
+}
+
+struct KyGenVec3
+{
+    float x, y, z;
+    KyGenVec3() : x(0.0f), y(0.0f), z(0.0f) {}
+};
+
+struct KyGenCell820548C8
+{
+    unsigned char m_b04;
+    unsigned char m_b05;
+    int m_n08;
+    float m_f0C;
+    float m_f10;
+    KyGenVec3 m_aPoint[36];
+    float m_afDistance[36];
+    unsigned char m_abFree[36];
+    KyGenCell820548C8();
+    virtual ~KyGenCell820548C8() {}
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A32670 - PROVISIONAL name: graph generation cell constructor (vtable 820548C8).
+KyGenCell820548C8::KyGenCell820548C8() : m_b04(0), m_b05(0), m_n08(-1), m_f0C(0.0f), m_f10(0.0f)
+{
+    for (int i = 0; i < 36; ++i)
+    {
+        m_aPoint[i].x = m_aPoint[i].y = m_aPoint[i].z = 0.0f;
+        m_afDistance[i] = 0.0f;
+        m_abFree[i] = 1;
+    }
+}
+
+struct KyGenEntry820546AC
+{
+    unsigned char m_b04;
+    unsigned char m_b05;
+    KyGenEntry820546AC() : m_b04(0), m_b05(0) {}
+    virtual ~KyGenEntry820546AC() {}
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A32830 (vtable 820548B4 slot 1) - PROVISIONAL name: CGraphGenData: allocates its arrays.
+extern "C" bool CGraphGenData_Slot1_82A32830(char* p)
+{
+    *(KyGenCell820548C8**)(p + 8) = new KyGenCell820548C8[*(unsigned int*)(p + 0xC)];
+    if (!*(KyGenCell820548C8**)(p + 8))
+        return false;
+    *(KyGenEntry820546AC**)(p + 0x10) = new KyGenEntry820546AC[*(unsigned int*)(p + 0x14)];
+    return *(KyGenEntry820546AC**)(p + 0x10) != 0;
+}
+
+extern "C" int g_nKyFindData82D23EF0; // retail 82D23EF0 (element read by the sort comparators)
+
+typedef int (*tKyCompare)(const void*, const void*);
+
+// retail 82A23898 (vtable 82054358 slot 3) - PROVISIONAL name: CFindNearestData: builds the three sorted index tables.
+extern "C" int CFindNearestData_Slot3_82A23898(char* p)
+{
+    (*(void (**)(void*))(*(char**)p + 0x14))(p);
+    int n = *(int*)(*(char**)(p + 4) + 0x14);
+    *(int*)(p + 8) = n;
+    *(int**)(p + 0xC) = (int*)sub_82185520((unsigned)(n * 3) > 0x3FFFFFFF ? 0xFFFFFFFF : n * 12);
+    *(int**)(p + 0x10) = (int*)sub_82185520((unsigned)(*(int*)(p + 8) * 3) > 0x3FFFFFFF ? 0xFFFFFFFF : *(int*)(p + 8) * 12);
+    *(int**)(p + 0x14) = (int*)sub_82185520((unsigned)*(int*)(p + 8) > 0x3FFFFFFF ? 0xFFFFFFFF : *(int*)(p + 8) * 4);
+    int i;
+    for (i = 0; i < *(int*)(p + 8); ++i)
+    {
+        (*(int**)(p + 0xC))[i] = i;
+        (*(int**)(p + 0xC))[*(int*)(p + 8) + i] = i;
+        (*(int**)(p + 0xC))[*(int*)(p + 8) * 2 + i] = i;
+    }
+    g_nKyFindData82D23EF0 = *(int*)(p + 4);
+    qsort(*(int**)(p + 0xC), *(int*)(p + 8), 4, (tKyCompare)0x82A236D0);
+    qsort(*(int**)(p + 0xC) + *(int*)(p + 8), *(int*)(p + 8), 4, (tKyCompare)0x82A23768);
+    qsort(*(int**)(p + 0xC) + *(int*)(p + 8) * 2, *(int*)(p + 8), 4, (tKyCompare)0x82A23800);
+    int k = 0;
+    for (int nOffset = 0; nOffset < 0x63; nOffset += 0x21, ++k)
+    {
+        for (i = 0; i < *(int*)(p + 8); ++i)
+        {
+            int j;
+            for (j = 0; j < *(int*)(p + 8); ++j)
+            {
+                if ((*(int**)(p + 0xC))[*(int*)(p + 8) * k + i] == j)
+                {
+                    (*(int**)(p + 0x10))[*(int*)(p + 8) * k + j] = i;
+                    break;
+                }
+            }
+            if (*(void (**)(int))(p + 0x18))
+            {
+                int nCount = *(int*)(p + 8);
+                (*(void (**)(int))(p + 0x18))((nCount * i + j) * 0x21 / (nCount * nCount) + nOffset);
+            }
+        }
+    }
+    return 1;
+}
+
+extern "C" void (*g_pKynapseFree)(void* p); // retail 82BA2BFC
+extern void sub_82A25C70(void* pData, void* pVisitor); // todo callee (retail 82A25C70)
+
+struct KyAccessWaysVisitor820547D4
+{
+    unsigned m_nVtbl;
+    unsigned m_nUnknown04;
+    void*    m_pOwner;
+};
+
+// PROVISIONAL name: CAccessWaysData vtable slot 3 (per 820547C0): builds the index tables.
+extern "C" int CAccessWaysData_Slot3_82A30E18(char* p)
+{
+    char* pData = *(char**)(p + 4);
+    unsigned nCount = *(unsigned*)(pData + 0x14);
+    if (!nCount || !*(void**)(pData + 0x30))
+        return 0;
+    *(short*)(p + 0x10) = (short)nCount;
+    int n = *(short*)(p + 0x10);
+    *(void**)(p + 0xC) = sub_82185520((unsigned)n > 0x7FFFFFFF ? 0xFFFFFFFF : n * 2);
+    memset(*(void**)(p + 0xC), 0, *(short*)(p + 0x10) * 2);
+    n = *(short*)(p + 0x10);
+    *(void**)(p + 8) = sub_82185520((unsigned)n > 0x3FFFFFFF ? 0xFFFFFFFF : n * 4);
+    memset(*(void**)(p + 8), 0, *(short*)(p + 0x10) * 4);
+    KyAccessWaysVisitor820547D4 visitor;
+    visitor.m_pOwner = p;
+    visitor.m_nVtbl = 0x820547D4;
+    sub_82A25C70(*(void**)(p + 4), &visitor);
+    return 1;
+}
+
+// PROVISIONAL name: CAstarData vtable slot 4 (per 82054828): writes the byte-swapped table to a file.
+extern "C" int CAstarData_Slot4_82A314A8(char* p, const void* pFileName)
+{
+    if (*(int*)(p + 8) <= 0 || !*(void**)(p + 0xC))
+        return 0;
+    void* pFile = g_KyCallbacks82BA2C08.m_pfnOpen(pFileName, "wb");
+    if (!pFile)
+        return 0;
+    unsigned nVersion = 0x01000000;
+    if (g_KyCallbacks82BA2C08.m_pfnWrite((const void*)0x82054810, 1, 0x12, pFile) != 0x12)
+        return 0;
+    if (g_KyCallbacks82BA2C08.m_pfnWrite(&nVersion, 4, 1, pFile) != 1)
+        return 0;
+    unsigned* pRow = 0;
+    int nCount = *(int*)(p + 8);
+    if (nCount > 0)
+        pRow = (unsigned*)sub_82185520((unsigned)nCount > 0x3FFFFFFF ? 0xFFFFFFFF : nCount * 4);
+    for (int i = 0; i < *(int*)(p + 8); ++i)
+    {
+        for (int j = 0; j < *(int*)(p + 8); ++j)
+        {
+            unsigned v = (*(unsigned***)(p + 0xC))[i][j];
+            pRow[j] = (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
+        }
+        g_KyCallbacks82BA2C08.m_pfnWrite(pRow, 4, *(int*)(p + 8), pFile);
+    }
+    if (pRow)
+        g_pKynapseFree(pRow);
+    g_KyCallbacks82BA2C08.m_pfnClose(pFile);
+    return 1;
 }

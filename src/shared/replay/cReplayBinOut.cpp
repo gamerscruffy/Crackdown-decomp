@@ -15,7 +15,7 @@ void sub_82536FD8(void* pThis)
 {
     int* p = (int*)pThis;
     p[0] = (int)Vtbl_820C6678;
-    if (p[2] > p[1])
+    if (static_cast<unsigned int>(p[2]) > static_cast<unsigned int>(p[1]))
         sub_82537050(pThis);
     sub_825371F8(pThis);
     int* pFile = p + 4;

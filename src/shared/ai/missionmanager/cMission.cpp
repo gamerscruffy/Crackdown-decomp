@@ -168,7 +168,7 @@ public:
 bool cGraphRunner::QueueGraph(sMissionGraph* pGraph)
 {
     cGraphNodeIF* pNode = pGraph->m_pNode;
-    if (pNode && (pNode->RetState() == 7 || pNode->RetState() == 0))
+    if (reinterpret_cast<int>(pNode) && (pNode->RetState() == 7 || pNode->RetState() == 0))
     {
         m_aGraphs.push_back(pGraph);
         pGraph->m_bQueued = 1;

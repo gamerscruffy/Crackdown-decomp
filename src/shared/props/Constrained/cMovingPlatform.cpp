@@ -20,7 +20,7 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82522A10
 public:
     bool EnterPhysicalState(); // retail 82522AC8
-    void Unknown82522AC0(); // retail 82522AC0 PROVISIONAL name: empty (vtable 820C0638, non-virtual here)
+    void Unknown82522AC0(float fTime); // retail 82522AC0 PROVISIONAL name: empty (vtable 820C0638, non-virtual here)
     void Unknown82522B38(); // retail 82522B38 PROVISIONAL name: empty (vtable 820C0648)
 };
 
@@ -187,10 +187,12 @@ const char* cMovingPlatform::RetName() const
 }
 
 // retail 82522AC0: empty.
-void cMovingPlatform::Unknown82522AC0() {}
+extern void sub_825184E8(void* pThis, float fTime); // retail 825184E8
+void cMovingPlatform::Unknown82522AC0(float fTime) { sub_825184E8(this, fTime); }
 
 // retail 82522B38: empty.
-void cMovingPlatform::Unknown82522B38() {}
+extern void sub_825183A8(void* pThis); // retail 825183A8
+void cMovingPlatform::Unknown82522B38() { sub_825183A8(this); }
 
 extern void sub_82517940(char* pThis); // retail 82517940
 

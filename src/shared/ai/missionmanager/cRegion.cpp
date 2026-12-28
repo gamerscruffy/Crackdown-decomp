@@ -84,7 +84,7 @@ void cRegion::Unknown821FF120()
 int cRegion::Unknown821FF140() const
 {
     const int* pList = reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x58);
-    if (pList[1] == 0)
+    if ((unsigned)pList[1] == 0)
         return 0;
     return (pList[2] - pList[1]) >> 2;
 }

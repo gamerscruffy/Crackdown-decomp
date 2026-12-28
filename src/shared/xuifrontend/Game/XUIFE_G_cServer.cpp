@@ -515,3 +515,30 @@ void XUIFE_G_cServer_CreateScreenForRequest_82619348(char* pThis, char* pArg)
     else if (nMode == 1)
         SERVER_CREATE(0x2F0, XUIFE_G_cServer_Construct_82618A00, 0x46D)
 }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+extern void sub_82617520(void* pThis);
+
+// retail 8269AC68
+void XUIFE_G_cServer_Thunk_8269AC68(char* pThis)
+{
+    sub_82617520(pThis - 340);
+}
+
+// retail 8269AD20
+void XUIFE_G_cServer_Thunk_8269AD20(char* pThis)
+{
+    sub_82617520(pThis - 4);
+}
+
+// retail 8269AD50
+void XUIFE_G_cServer_Thunk_8269AD50(char* pThis)
+{
+    sub_82617520(pThis - 284);
+}
+
+// retail 8269AEE8
+void XUIFE_G_cServer_Thunk_8269AEE8(char* pThis)
+{
+    sub_82617520(pThis - 12);
+}

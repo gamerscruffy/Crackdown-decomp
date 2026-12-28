@@ -51,7 +51,7 @@ bool g_bUnknown82DE2927 = false; // retail 82DE2927 PROVISIONAL name
 // retail 8241EB28 - PROVISIONAL: two live objects refer to the same 64-bit id (+0x08)
 char sub_8241EB28(char* pElem, void* pValue)
 {
-    if (*(__int64*)(pElem + 8) == *(__int64*)((char*)pValue + 8))
+    if (*(unsigned __int64*)(pElem + 8) == *(unsigned __int64*)((char*)pValue + 8))
         return 1;
     return 0;
 }
@@ -1666,4 +1666,20 @@ void XL_cSession_RunStateMachine_8241D908(char* pThis)
             XL_cSession_AdvanceTeardownState_8241DD68(pBase);
         return;
     }
+}
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+extern void sub_8241C8F0(void* pThis);
+extern void sub_8241CB10(void* pThis);
+
+// retail 8260F2A0
+void XL_cSession_Thunk_8260F2A0(char* pThis)
+{
+    sub_8241C8F0(pThis - 8);
+}
+
+// retail 8260F470
+void XL_cSession_Thunk_8260F470(char* pThis)
+{
+    sub_8241CB10(pThis - 8);
 }

@@ -27,3 +27,36 @@ void hkConvexPieceMeshShape_Accept_8295A0C0(char* pThis, char* pVisitor)
     ((void (*)(void*, const char*, int, int))(*(void***)pVisitor)[2])(pVisitor, Glob_82047978, 1, *(int*)(pThis + 0x14));
     ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
 }
+
+extern void* g_vtbl_820E5958[]; // hkBaseObject vtable
+
+struct hkRefCounted
+{
+    virtual void DeleteThis(int nFlags);
+    unsigned short m_memSizeAndFlags;
+    short m_referenceCount;
+
+    __forceinline void removeReference()
+    {
+        if (m_memSizeAndFlags != 0)
+        {
+            --m_referenceCount;
+            if (m_referenceCount == 0)
+                DeleteThis(1);
+        }
+    }
+};
+
+extern void* g_vtbl_82047948[];
+
+// retail 82959C28 (PROVISIONAL name): destructor
+void hkConvexPieceMeshShape_Dtor_82959C28(char* pThis)
+{
+    *(void**)pThis = g_vtbl_82047948;
+    char* p14 = *(char**)(pThis + 0x14);
+    if (p14)
+        ((hkRefCounted*)p14)->removeReference();
+    char* p10 = *(char**)(pThis + 0x10);
+    ((hkRefCounted*)p10)->removeReference();
+    *(void**)pThis = g_vtbl_820E5958;
+}

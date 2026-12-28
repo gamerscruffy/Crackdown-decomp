@@ -150,10 +150,10 @@ void cSkillSet::Load(SaveGame::cLoadStream* pStream)
     for (int i = 0; i < 5; i++)
     {
         signed char c;
-        if (pStream->Read(&c, 1) && c > 0 && c < 6)
+        if (pStream->Read(&c, 1) && !(c < 1) && !(c > 5))
             m_Unknown0C[i] = c;
         signed char d;
-        if (pStream->Read(&d, 1) && d > 0 && d < 6)
+        if (pStream->Read(&d, 1) && !(d < 1) && !(d > 5))
             m_Level[i] = d;
         pStream->Read(&m_Progress[i], 4);
         pStream->Read(&m_Unknown30[i], 4);

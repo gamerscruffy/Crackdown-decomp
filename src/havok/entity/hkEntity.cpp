@@ -62,15 +62,65 @@ void hkEntity_AddListener_8298B508(char* pThis, void* pListener)
 {
     char* pArray = pThis + 0xAC;
     int nSize = *(int*)(pArray + 4);
-    int iFree = -1;
-    for (int i = 0; i < nSize; i++)
+    int iFree = 0;
+    while (iFree < nSize)
     {
-        if ((*(void***)pArray)[i] == 0)
-        {
-            iFree = i;
-            break;
-        }
+        if ((*(void***)pArray)[iFree] == 0)
+            goto found;
+        iFree++;
     }
+    iFree = -1;
+found:
+    if (iFree >= 0)
+    {
+        (*(void***)pArray)[iFree] = pListener;
+        return;
+    }
+    if (*(int*)(pArray + 4) == (int)(*(unsigned int*)(pArray + 8) & 0x3FFFFFFF))
+        sub_8294EB50(pArray, 4);
+    (*(void***)pArray)[*(int*)(pArray + 4)] = pListener;
+    *(int*)(pArray + 4) = *(int*)(pArray + 4) + 1;
+}
+
+// retail 8298B5C8 (PROVISIONAL name): same as 8298B508 for the listener array at +0xA0.
+void hkEntity_AddListener_8298B5C8(char* pThis, void* pListener)
+{
+    char* pArray = pThis + 0xA0;
+    int nSize = *(int*)(pArray + 4);
+    int iFree = 0;
+    while (iFree < nSize)
+    {
+        if ((*(void***)pArray)[iFree] == 0)
+            goto found;
+        iFree++;
+    }
+    iFree = -1;
+found:
+    if (iFree >= 0)
+    {
+        (*(void***)pArray)[iFree] = pListener;
+        return;
+    }
+    if (*(int*)(pArray + 4) == (int)(*(unsigned int*)(pArray + 8) & 0x3FFFFFFF))
+        sub_8294EB50(pArray, 4);
+    (*(void***)pArray)[*(int*)(pArray + 4)] = pListener;
+    *(int*)(pArray + 4) = *(int*)(pArray + 4) + 1;
+}
+
+// retail 8298B688 (PROVISIONAL name): same as 8298B508 for the collision-listener array at +0x94.
+void hkEntity_AddCollisionListener_8298B688(char* pThis, void* pListener)
+{
+    char* pArray = pThis + 0x94;
+    int nSize = *(int*)(pArray + 4);
+    int iFree = 0;
+    while (iFree < nSize)
+    {
+        if ((*(void***)pArray)[iFree] == 0)
+            goto found;
+        iFree++;
+    }
+    iFree = -1;
+found:
     if (iFree >= 0)
     {
         (*(void***)pArray)[iFree] = pListener;

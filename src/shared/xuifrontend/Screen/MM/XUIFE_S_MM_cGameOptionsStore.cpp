@@ -143,3 +143,12 @@ void XUIFE_S_MM_cGameOptionsStore_Slot24_82434B70(char* pThis, char* pOut)
     pOut[0] = 2;
     *(__int64*)(pOut + 8) = *(__int64*)(pThis - 8);
 }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+extern void sub_82434A70(void* pThis);
+
+// retail 8245D708
+void XUIFE_S_MM_cGameOptionsStore_Thunk_8245D708(char* pThis)
+{
+    sub_82434A70(pThis - 4);
+}

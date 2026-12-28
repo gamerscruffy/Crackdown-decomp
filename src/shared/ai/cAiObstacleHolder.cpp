@@ -91,7 +91,7 @@ void cAiObstacleHolder::Unknown82162110()
     cAiKynapseHandle* pHandle = pManager->m_pHandle;
     if (pHandle == 0)
         return;
-    if (*(int*)((char*)pObject + 0x28) == 0)
+    if (*(unsigned int*)((char*)pObject + 0x28) == 0)
         return;
     --pManager->m_nNumObstacles;
     *((unsigned char*)pObject + 0x88) = 0;

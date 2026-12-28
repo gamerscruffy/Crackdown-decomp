@@ -164,7 +164,7 @@ void sub_823C4F70(void* pThis)
     *reinterpret_cast<int*>(p + 0xC0) = 0;
     for (int i = 0; i < 16; i++)
     {
-        if (*reinterpret_cast<int*>(p + 0x418 + i * 4) != 0)
+        if (*reinterpret_cast<unsigned int*>(p + 0x418 + i * 4) != 0)
             p[0x4E4 + i] = 1;
         *reinterpret_cast<int*>(p + 0x498 + i * 4) = 0;
         *reinterpret_cast<int*>(p + 0x458 + i * 4) = 0;
@@ -360,7 +360,7 @@ extern void sub_824F6098(int p, int n);    // retail 824F6098
 void cGameSessionManager_RemovePlayer(char* pThis, char* pPlayer)
 {
     int i;
-    if (g_n82DE3F3C)
+    if ((unsigned int)g_n82DE3F3C != 0)
     {
         for (i = 0; i < 0x10; ++i)
             if (*(char**)(pThis + 0x418 + i * 4) == pPlayer)
@@ -659,7 +659,7 @@ void sub_823C5830(char* pMgr, char* pPlayer)
     int* pSlot = (int*)(pMgr + 0x418);
     do
     {
-        if (*pSlot == 0)
+        if (*(unsigned int*)pSlot == 0)
         {
             *(char**)(pMgr + (i + 0x106) * 4) = pPlayer;
             pPlayer[0x138] = (char)i;
@@ -775,7 +775,7 @@ void cGameSessionManager_Reset(char* pThis)
     pThis[0x2fe] = 0; pThis[0x2ff] = 0;
     for (int i = 0; i < 0x10; ++i)
     {
-        if (*(int*)(pThis + 0x418 + i * 4))
+        if (*(unsigned int*)(pThis + 0x418 + i * 4))
             pThis[0x4e4 + i] = 1;
         *(int*)(pThis + 0x498 + i * 4) = 0;
         *(int*)(pThis + 0x458 + i * 4) = 0;

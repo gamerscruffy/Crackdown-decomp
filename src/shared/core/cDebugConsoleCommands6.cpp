@@ -53,7 +53,7 @@ void ConsoleCmd_ToggleBertMovement(void* /*pObject*/, wchar_t* pArgs)
     int nValue = 0;
     if (swscanf(pArgs, L"%d", &nValue) > 0)
     {
-        g_bBertMovement = nValue != 0;
+        g_bBertMovement = nValue > 0;
     }
     else
     {

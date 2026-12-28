@@ -370,3 +370,12 @@ void cCharacterMotion_GetWorldBounds_822BBAA0(char* p, float* pOut, int nArg)
     memcpy(pOut, aMin, 16);
     memcpy(pOut + 4, aMax, 16);
 }
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_822B7D78(void* pThis, unsigned nFlags);
+
+// retail 82317368
+void* cCharacterMotion_DtorThunk_82317368(char* pThis, unsigned nFlags)
+{
+    return sub_822B7D78(pThis - 0x1a0, nFlags);
+}

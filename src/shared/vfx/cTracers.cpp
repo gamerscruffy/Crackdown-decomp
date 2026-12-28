@@ -443,3 +443,12 @@ const Fun_Runtime::cClass& cTracers_RetClass_82601110(char* pThis)
 {
     return reinterpret_cast<const cTracers*>(pThis - 0xCC)->cTracers::RetClass();
 }
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_825B6D30(void* pThis, unsigned nFlags);
+
+// retail 826010D8
+void* cTracers_DtorThunk_826010D8(char* pThis, unsigned nFlags)
+{
+    return sub_825B6D30(pThis - 0x100, nFlags);
+}

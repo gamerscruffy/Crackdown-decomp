@@ -1071,3 +1071,56 @@ void VehicleDamageManager_Slot2_823482D0(char* pThis)
     (*reinterpret_cast<void (***)(char*, float)>(pThis))[3](pThis, g_f82BAF160);
 }
 
+
+extern void sub_8234B4E0(char* pThis);                          // retail 8234B4E0, declared only
+extern int sub_8234BBC0(char* pEntry);                          // retail 8234BBC0, declared only
+extern void sub_82257E20(int nA, int nB, float fA, int nC);     // retail 82257E20 (plays a UI sound/effect)
+
+// retail 8234BB48 (PROVISIONAL name): per-frame update (vtable 82096EB4 slot 31); when 8234BBC0 reports it, runs virtual
+// slot 2 and plays sound 0x11 for the owner (+0x18, +0x184)
+void cVehicleDamageManager_Update_8234BB48(char* pThis, float fTime)
+{
+    sub_8234B4E0(pThis);
+    if ((unsigned char)sub_8234BBC0(pThis))
+    {
+        ((void (*)(void*))(*(void***)pThis)[2])(pThis);
+        sub_82257E20(*(int*)(*(char**)(pThis + 0x18) + 0x184), 0x11, fTime, 0);
+    }
+}
+
+extern void* g_pUnknown82D1AEE8;             // retail 82D1AEE8 (allocator object; virtual slot 4 allocates a chunk)
+extern char g_Vtbl82096EF0[];                // vtable of the cloned object
+extern void sub_8234B350(void* pThis, void* pEntity, const void* pVec, float fA, float fB); // retail 8234B350 (constructor)
+
+// retail 8234D440 (PROVISIONAL name): clone for new entities (vtable 82096EB4 slot 21)
+char* cVehicleDamageManager_Clone_8234D440(char* pThis, void*** pNewEntities)
+{
+    void* pMem = g_pUnknown82D1AEE8;
+    char* pNew = (char*)((void* (*)(void*, int, int))(*(void***)pMem)[4])(pMem, 0x50, 0x26);
+    *(unsigned short*)(pNew + 4) = 0x50;
+    int n40 = *(int*)(pThis + 0x40);
+    sub_8234B350(pNew, **pNewEntities, pThis + 0x20, *(float*)(pThis + 0x30), *(float*)(pThis + 0x34));
+    *(int*)(pNew + 0x40) = n40;
+    *(char**)pNew = g_Vtbl82096EF0;
+    return pNew;
+}
+
+extern char g_Unknown82BAF150[];        // retail 82BAF150 (settings block; float at +0x14)
+extern void sub_8234BDC0(char* pThis);  // retail 8234BDC0, declared only
+
+// retail 8234C058 (PROVISIONAL name): vtable 82096EB4 slot 22; acts once fTime reaches the threshold
+void cVehicleDamageManager_TimeCheck_8234C058(char* pThis, float fTime)
+{
+    if (fTime < *(float*)(g_Unknown82BAF150 + 0x14))
+        return;
+    sub_8234BDC0(pThis);
+}
+
+// retail 82348B90 (PROVISIONAL name): vtable 82096EB4 slot 6; stores the owner and resets the sub-object at +8
+void cVehicleDamageManager_Attach_82348B90(char* pThis, void* pOwner)
+{
+    *(void**)(pThis + 4) = pOwner;
+    pThis[0xD8] = 0;
+    char* pSub = pThis + 8;
+    ((void (*)(void*))(*(void***)pSub)[1])(pSub);
+}

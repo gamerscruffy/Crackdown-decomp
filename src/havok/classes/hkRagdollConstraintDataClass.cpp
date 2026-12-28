@@ -51,3 +51,34 @@ const hkClass hkRagdollConstraintDataClass(
     HK_COUNT_OF(hkRagdollConstraintDataClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkRagdollConstraintData (retail 82B4C4A8)
+struct sFinishFlag_829A5250 { int m_finishing; };
+struct sVtblBytes_829A5250 { unsigned char b[4]; };
+extern void* hkRagdollConstraintData_FinishCtor_829A5250(void* pObj, sFinishFlag_829A5250 flag);
+extern void hkRagdollConstraintData_Destroy_829A52E0(unsigned* pObj);
+extern unsigned g_HkClassReg_82D1BF80[3];
+void hkRagdollConstraintData_RegisterClass_82B4C4A8()
+{
+    sFinishFlag_829A5250 flag;
+    flag.m_finishing = 0;
+    __declspec(align(16)) unsigned char tmp[0x90];
+    hkRagdollConstraintData_FinishCtor_829A5250(tmp, flag);
+    sVtblBytes_829A5250 vtbl;
+    vtbl.b[0] = tmp[0];
+    vtbl.b[1] = tmp[1];
+    vtbl.b[2] = tmp[2];
+    vtbl.b[3] = tmp[3];
+    g_HkClassReg_82D1BF80[0] = (unsigned)"hkRagdollConstraintData";
+    g_HkClassReg_82D1BF80[1] = (unsigned)hkRagdollConstraintData_Destroy_829A52E0;
+    g_HkClassReg_82D1BF80[2] = *(unsigned*)&vtbl;
+}
+
+// retail 829A52E0 (PROVISIONAL name): class-registration destroy callback
+void hkRagdollConstraintData_Destroy_829A52E0(unsigned* pObj)
+{
+    sFinishFlag_829A5250 flag;
+    flag.m_finishing = 1;
+    if (pObj)
+        hkRagdollConstraintData_FinishCtor_829A5250(pObj, flag);
+}

@@ -203,7 +203,7 @@ void cCommonAnimProfile::HandleAttributes(const RWS::CAttributePacket& attr) // 
 // retail 82225738
 cProfileDataJump::cProfileDataJump(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x5DD].m_nUnknown00 = 0x4e26;
     m[0x5DE].m_nUnknown00 = 0x4e22;
     m[0x5DF].m_nUnknown00 = 0x4e26;
@@ -298,7 +298,7 @@ void cProfileDataJump::HandleAttributes(cAnimationProfile& profile, const RWS::C
 // retail 82226570
 cProfileDataJumpLand::cProfileDataJumpLand(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x641].m_nUnknown00 = 0x1b5f;
     m[0x642].m_nUnknown00 = 0x4e3a;
     m[0x643].m_nUnknown00 = 0x4e3b;
@@ -506,7 +506,7 @@ void cProfileDataJumpLandFast::HandleAttributes(cAnimationProfile& profile, cons
 // retail 82227868
 cProfileDataJumpLaunch::cProfileDataJumpLaunch(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x579].m_nUnknown00 = 0x4e25;
     m[0x57A].m_nUnknown00 = 0x4e21;
     m[0x57B].m_nUnknown00 = 0x4e25;
@@ -559,7 +559,7 @@ void cProfileDataJumpLaunch::HandleAttributes(cAnimationProfile& profile, const 
 // retail 82232190
 cProfileDataLedgeLaunch::cProfileDataLedgeLaunch(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x515].m_nUnknown00 = 0x6591;
     m[0x516].m_nUnknown00 = 0x6592;
     m[0x517].m_nUnknown00 = 0x6593;
@@ -948,7 +948,7 @@ void cProfileDataPropPickUp::HandleAttributes(cAnimationProfile& profile, const 
 // retail 8223BD38
 cProfileDataPropPickUpFull::cProfileDataPropPickUpFull(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x709].m_nUnknown00 = 0x7d8;
     m[0x70A].m_nUnknown00 = -0x1;
     m[0x70B].m_nUnknown00 = 0x30d5;
@@ -1821,7 +1821,7 @@ void cProfileDataStand::HandleAttributes(cAnimationProfile& profile, const RWS::
 // retail 822457D8
 cProfileDataStandTurn::cProfileDataStandTurn(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0xC1D].m_nUnknown00 = 0x7de;
     m[0xC1E].m_nUnknown00 = 0x7e0;
     m[0xC1F].m_nUnknown00 = 0x7df;
@@ -2370,7 +2370,7 @@ void cProfileDataEquipmentReload::HandleAttributes(cAnimationProfile& profile, c
 // retail 822462D0
 cProfileDataHand2HandFull::cProfileDataHand2HandFull(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0xB55].m_nUnknown00 = 0x11171;
     m[0xB56].m_nUnknown00 = 0x11172;
     m[0xB57].m_nUnknown00 = 0x11173;
@@ -3740,7 +3740,7 @@ void cLandVehicleProfileData::HandleAttributes(cAnimationProfile& profile, const
 // retail 82233B90
 cLedgeProfileData::cLedgeProfileData(cAnimationProfile& profile) : cProfileData(profile)
 {
-    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
     m[0x385].m_nUnknown00 = 0x4a41;
     m[0x386].m_nUnknown00 = 0x4a5d;
     m[0x387].m_nUnknown00 = 0x4a40;

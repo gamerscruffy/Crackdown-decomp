@@ -571,7 +571,7 @@ extern int g_82DE3EA8; // retail 82DE3EA8 (nonzero when a second player is prese
 cPlayer* cPlayer::RetFirstPlayer()
 {
     char* pSlot = *(char**)(g_82DE27E4 + 0x418);
-    if (pSlot)
+    if (reinterpret_cast<int>(pSlot))
         return *(cPlayer**)(pSlot + 0x1DC);
     return 0;
 }

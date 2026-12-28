@@ -723,7 +723,8 @@ unsigned char cGangInfo::GetAllBossesDead() const
 {
     if ((unsigned)(*(int*)(g_pUnknown82DE27E4 + 0x304) - 3) > 1)
         return 0;
-    return *(reinterpret_cast<const unsigned char*>(this) + 0xC7);
+        return *(reinterpret_cast<const unsigned char*>(this) + 0xC7);
+    return 0;
 }
 
 // retail 823CA510

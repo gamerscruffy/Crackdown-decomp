@@ -620,7 +620,7 @@ struct sHingedPropDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sHingedPropDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sHingedPropDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_82520718() // retail 82520718
 {
@@ -666,7 +666,7 @@ void cHingedProp_Slot0_82529FE8(void* pThis, char* pField)
     cProp* pProp = reinterpret_cast<cProp*>(pField ? pField - 0x840 : 0);
     pProp->SetMotionType(2);
     char* pBase = pField ? pField - 0x840 : 0;
-    if ((pBase[0xbb] & 1) != 0)
+    if (static_cast<unsigned int>(pBase[0xbb] & 1) != 0)
     {
         typedef void (*tVirtualC)(void* pThis, char* pField);
         (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
@@ -735,4 +735,13 @@ cNonGameBase* sub_825208F8(void* pMem, GOM::cObjectPrototype* pProto)
     ((__int64*)(p + 0x8C0))[0] = g_aZero_8306F480[0];
     ((__int64*)(p + 0x8C0))[1] = g_aZero_8306F480[1];
     return (cNonGameBase*)pMem;
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_82520A48(void* pThis, unsigned nFlags);
+
+// retail 8252DBE8
+void* cHingedProp_DtorThunk_8252DBE8(char* pThis, unsigned nFlags)
+{
+    return sub_82520A48(pThis - 0x1a0, nFlags);
 }

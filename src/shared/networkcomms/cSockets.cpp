@@ -1948,7 +1948,7 @@ int* CWNet_SendType8_824669C0(int* pResult, char* pThis)
 void CWNet_LockedCreate_82467DE0(char* pThis, int* pOut, int nC, int nA, int nB)
 {
     sub_82B672C4(pThis + 0x2C8);
-    int nRes = ((int(*)(char*, int, int, int))((int*)*(int*)pThis)[0x18])(pThis, nA, nB, nC);
+    unsigned int nRes = ((unsigned int(*)(char*, int, int, int))((int*)*(int*)pThis)[0x18])(pThis, nA, nB, nC);
     if (nRes != 0 && pOut != 0)
         *pOut = nRes;
     sub_82B672D4(pThis + 0x2C8);

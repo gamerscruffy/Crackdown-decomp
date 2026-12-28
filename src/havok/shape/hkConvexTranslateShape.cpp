@@ -142,3 +142,26 @@ void hkConvexTranslateShape_Slot11_8295A628(char* pThis, __vector4* pOut)
     ((void (*)(void*, __vector4*))(*(void***)pChild)[11])(pChild, pOut);
     *pOut = XMVectorAdd(*pOut, *(const __vector4*)(pThis + 0x20));
 }
+
+#include "../hkMonitorStream.h"
+
+struct hkShapeRayCastInput
+{
+    __vector4 m_from;          // +0x0
+    __vector4 m_to;            // +0x10
+    unsigned long long m_rest[2]; // +0x20
+};
+
+// retail 8295A438 (PROVISIONAL name): castRay; the input is moved into child space (minus the translation at +0x20)
+void* hkConvexTranslateShape_CastRay_8295A438(void* pRet, char* pThis, const hkShapeRayCastInput* pInput, void* pOutput)
+{
+    hkMonitorStream_AddTimerCommand("TtrcConvTransl");
+    hkShapeRayCastInput local = *pInput;
+    __vector4 vT = *(const __vector4*)(pThis + 0x20);
+    local.m_from = __vsubfp(pInput->m_from, vT);
+    local.m_to = __vsubfp(pInput->m_to, vT);
+    void* pChild = *(void**)(pThis + 0x10);
+    ((void (*)(void*, void*, void*, void*))(*(void***)pChild)[0x14 / 4])(pRet, pChild, &local, pOutput);
+    hkMonitorStream_AddTimerCommand("Et");
+    return pRet;
+}

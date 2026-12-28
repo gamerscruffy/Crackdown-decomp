@@ -397,7 +397,7 @@ void cDebugPlayer::Unknown8250D1C8()
     char* p = (char*)this;
     int* pIds = (int*)(p + 0x14);
     char* pOut = p + 0x2C;
-    for (int i = 6; i != 0; --i)
+    for (unsigned int i = 6; i != 0; --i)
     {
         sub_8250CFB8(g_p82DE267C, *pIds, pOut);
         ++pIds;

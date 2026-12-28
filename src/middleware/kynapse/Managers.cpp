@@ -450,3 +450,68 @@ extern "C" void CEntityInfoManager_Slot3_82A166C8(char* p)
     }
     *(float*)(p + 0xB4) = 0.0f;
 }
+
+extern "C" int* g_pKySoundManager;            // retail 82D2ADDC
+extern "C" bool sub_82A49088(void* pThis); // todo callee (retail 82A49088)
+
+struct KySoundSlot8205571C
+{
+    float m_fA;
+    float m_fB;
+    float m_fC;
+    int m_nD;
+    char m_Unknown14[0x24 - 0x14];
+    KySoundSlot8205571C() : m_fA(0.0f), m_fB(0.0f), m_fC(0.0f), m_nD(0) {}
+    virtual void Unused() {}
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A49200 (vtable 82055720 slot 1) - PROVISIONAL name: CSoundManager initialisation.
+extern "C" bool CSoundManager_Slot1_82A49200(int* p, const char* pNode)
+{
+    p[3] = 1;
+    p[4] = 1;
+    p[5] = 1;
+    p[6] = 1;
+    p[7] = 1;
+    p[8] = 1;
+    p[9] = 1;
+    p[2] = 0x40;
+    *(float*)&p[0x13] = g_fKynapseNow;
+    if (pNode && kyAgent_ReadChildren_82A271F0(p, pNode) && ((bool (*)(void*))(*(void***)p)[6])(p))
+    {
+        p[1] = (int)new KySoundSlot8205571C[(unsigned)p[2]];
+        if (sub_82A49088(p))
+        {
+            g_pKySoundManager = p;
+            return true;
+        }
+    }
+    return false;
+}
+
+extern "C" void* sub_82A2FAD8(void* pMemory, int nArg); // todo callee (retail 82A2FAD8)
+extern "C" void* g_pKynapseTimer;
+extern "C" int sub_82A15580(void* pManager, void* pKey); // retail 82A15580
+
+struct KyPathObjectSlot82054774
+{
+    void* m_pObject;
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A2FF58 (vtable 82054774 slot 1) - PROVISIONAL name: CPathObjectManager initialisation.
+extern "C" int CPathObjectManager_Slot1_82A2FF58(char* p, const char* pNode)
+{
+    *(unsigned int*)(p + 0x10) = 0x14;
+    *(int*)(p + 0x1C) = *(int*)((char*)g_pKynapseTimer + 0x10);
+    *(int*)(p + 0xC) = sub_82A15580(g_pKynapseTimer, (void*)0x82D23DA0);
+    if (!kyAgent_ReadChildren_82A271F0(p, pNode))
+        return 0;
+    *(KyPathObjectSlot82054774**)(p + 4) = new KyPathObjectSlot82054774[*(unsigned int*)(p + 0x10)];
+    for (unsigned int i = 0; i < *(unsigned int*)(p + 0x10); ++i)
+        (*(void***)(p + 4))[i] = 0;
+    void* pMemory = sub_82185520(0x1C);
+    *(void**)(p + 0x20) = pMemory ? sub_82A2FAD8(pMemory, *(int*)(p + 0x1C)) : 0;
+    return 1;
+}

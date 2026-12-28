@@ -200,7 +200,7 @@ unsigned RwStreamSkipInflate_8254AA38(unsigned nBytes)
     unsigned nLeft = nBytes;
     while (nLeft > 0x4000)
     {
-        if (*(int*)(Glob_82D990B0 + 4) != 0)
+        if (*(unsigned int*)(Glob_82D990B0 + 4) != 0)
         {
             *(int*)(Glob_82D990B0 + 0x10) = 0x4000;
             *(char**)(Glob_82D990B0 + 0xC) = aScratch;
@@ -208,7 +208,7 @@ unsigned RwStreamSkipInflate_8254AA38(unsigned nBytes)
         }
         nLeft -= 0x4000;
     }
-    if (nLeft != 0 && *(int*)(Glob_82D990B0 + 4) != 0)
+    if (nLeft != 0 && *(unsigned int*)(Glob_82D990B0 + 4) != 0)
     {
         *(char**)(Glob_82D990B0 + 0xC) = aScratch;
         *(int*)(Glob_82D990B0 + 0x10) = (int)nLeft;

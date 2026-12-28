@@ -173,3 +173,21 @@ void cCWNetManager_Slot3_82463D08(int* pResult, char* pBlock)
     *(int*)(pBlock + 0x408) = 1;
     *pResult = g_n8308DEBC;
 }
+
+extern int g_nUnknown8308DE8C;              // retail 8308DE8C
+struct cCWNetHandle_82460C48 { int m_nValue; };
+
+// retail 82460C48 (PROVISIONAL name): vtable 820ADEB4 slot 12; flags and drops the object held at +0x78, returns the
+// current value of 8308DE8C
+cCWNetHandle_82460C48 cCWNetManager_Release_82460C48(char* pEntry)
+{
+    char* pObject = *(char**)(pEntry + 0x78);
+    if (pObject != 0)
+    {
+        pObject[0x258] = 1;
+        *(char**)(pEntry + 0x78) = 0;
+    }
+    cCWNetHandle_82460C48 h;
+    h.m_nValue = g_nUnknown8308DE8C;
+    return h;
+}

@@ -660,10 +660,10 @@ extern void sub_82297B80(void* pThis); // retail 82297B80 (base destructor)
 void cRagdollProfile_DtorBody_82297F10(char* pThis)
 {
     unsigned nCap = *(unsigned*)(pThis + 0x1B4);
-    if (!(nCap & 0x80000000))
+    if (!(int)(nCap & 0x80000000))
         sub_8294E7F0(t_pThreadPool, *(void**)(pThis + 0x1AC), nCap << 5, 0x14);
     nCap = *(unsigned*)(pThis + 0x1A8);
-    if (!(nCap & 0x80000000))
+    if (!(int)(nCap & 0x80000000))
         sub_8294E7F0(t_pThreadPool, *(void**)(pThis + 0x1A0), nCap << 2, 0x14);
     sub_82297B80(pThis);
 }

@@ -467,13 +467,14 @@ char sub_822A2688(char* p)
 
 // retail 822A2FA8 (PROVISIONAL name): counterpart of 822A3058; runs when flag 0x80 of +0x234D is set or this is the local
 // player (the object linked at +0x141C, base -0x20), resetting the +0x1430 member and clearing the per-game slot flag.
+struct sCastPad20 { char m_aPad[0x20]; };
+struct sCastBase { char m_c; };
+struct sCastDerived : sCastPad20, sCastBase {};
 void sub_822A2FA8(char* p)
 {
     if ((p[0x234D] & 0x80) == 0)
     {
-        char* pLinked = (char*)(*(int*)(p + 0x141C) - 0x20);
-        if (*(int*)(p + 0x141C) == 0)
-            pLinked = 0;
+        char* pLinked = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(*(int*)(p + 0x141C)));
         if ((char*)g_pUnknown82DE3F3C != pLinked)
             return;
     }
@@ -576,7 +577,7 @@ void sub_82298218(char* p, float fTime, int nArg)
         return;
     char* pState = *(char**)(p + 0x934);
     char* pList = *(char**)(*(char**)pState + 0x18);
-    if (pList == 0)
+    if (reinterpret_cast<int>(pList) == 0)
         return;
     for (int i = 0; i < *(int*)(*(char**)(pList + 0x20) + 0xC); i++)
     {
@@ -609,7 +610,7 @@ extern float g_f8207047C; // retail 8207047C
 // retail 82298380 (PROVISIONAL name): float getter; vslot 0xC4 false -> constant 8207047C, flag 0x80 of +0x92B -> +0x6D8, flag 0x40 -> +0x6D0, else +0x6CC.
 float sub_82298380(char* p)
 {
-    if (!((char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
+    if (!((unsigned char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
         return g_f8207047C;
     unsigned char fl = *(unsigned char*)(p + 0x92B);
     if ((fl & 0x80) != 0)
@@ -775,7 +776,7 @@ void sub_82298C48(char* p)
 // retail 82298430 (PROVISIONAL name): float getter; vslot 0xC4 false -> constant 8207047C, else +0x6CC.
 float sub_82298430(char* p)
 {
-    if (!((char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
+    if (!((unsigned char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
         return g_f8207047C;
     return *(float*)(p + 0x6CC);
 }
@@ -933,9 +934,9 @@ void sub_822A0138(char* p, unsigned int v)
 
 char* sub_822A1E18(char* p, unsigned int i)
 {
-    if (i > 5)
-        return 0;
-    return *(char**)(p + 0x1424) + (i << 5) + 0x10;
+    if (i <= 5)
+        return *(char**)(p + 0x1424) + (i << 5) + 0x10;
+    return 0;
 }
 
 int sub_822A1E40(int n)
@@ -1013,7 +1014,7 @@ extern float g_f820722DC;
 float sub_822A4848(char* p)
 {
     char* q = *(char**)(p + 0x204);
-    if (q)
+    if (reinterpret_cast<int>(q))
         return *(float*)(q + 0x368);
     return g_f820722DC;
 }
@@ -2722,7 +2723,7 @@ int cCharacter_Forward1424_822A1E70(char* p)
 // retail 822A2558 (PROVISIONAL name): non-zero nValue is set on the +0x19A0 member; otherwise virtual 0x4B0 runs
 void cCharacter_SetOrVirt4B0_822A2558(char* p, int nValue)
 {
-    if (nValue)
+    if (static_cast<unsigned int>(nValue))
         sub_82215F90(p + 0x19A0, nValue);
     else
         ((void(*)(char*))(*(void***)p)[0x4B0 / 4])(p);
@@ -4214,4 +4215,13 @@ void cCharacter_Slot87_82397B10(char* pThis, __vector4* pOut)
     char* p = *(char**)(pThis + 0x98) + 0x50;
     pOut[0] = *(__vector4*)p;
     pOut[1] = *(__vector4*)(p + 0x10);
+}
+
+// retail 82316328 (PROVISIONAL name): vtable 8208B82C slot 25; accumulates the pending counts (+0x70 unsigned, +0x71
+// signed) into the double at +0x38 and bumps the 16-bit counter at +0x4A by 2
+void cCharacter_Accumulate_82316328(char* pThis)
+{
+    *(unsigned short*)(pThis + 0x4A) += 2;
+    *(double*)(pThis + 0x38) += (double)(__int64)*(signed char*)(pThis + 0x71)
+        + (double)(__int64)*(unsigned char*)(pThis + 0x70);
 }

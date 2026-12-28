@@ -205,3 +205,14 @@ unsigned int* cNetExplosion_AssignPeer_82474F40(unsigned int* pOut, int nUnused,
     *pOut = g_nSessionOk_8309153C;
     return pOut;
 }
+
+// retail 824748B0: vtable 820AE9F8 slot 7 (PROVISIONAL name): default replication channel settings.
+unsigned int* cNetExplosion_Slot7_824748B0(unsigned int* pOut, char* pRec)
+{
+    *(int*)(pRec + 0x60) = 1;
+    *(short*)(pRec + 0x5C) = 0;
+    *(int*)(pRec + 0x58) = 2;
+    pRec[0x25] += 1;
+    *pOut = g_nSessionOk_8309153C;
+    return pOut;
+}

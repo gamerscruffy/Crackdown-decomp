@@ -390,7 +390,7 @@ extern int Glob_82D336BC[]; // retail 82D336BC, per-bus volume table (8 bytes pe
 
 void AudioPlatform_ResetVoiceEffect_8225A908(char* pThis)
 {
-    if (*(int*)(pThis + 0x29C) == 0)
+    if (*(unsigned int*)(pThis + 0x29C) == 0)
         return;
     int nBus = *(int*)(*(char**)(pThis + 0x230) + 0x34);
     XAudioVoice_SetVoiceOutputVolume(*(void**)(pThis + 0x2A4), (char*)Glob_82D336BC + nBus * 8 - 8);
@@ -451,7 +451,7 @@ int AudioPlatform_ThreadProc_82255ED0()
     {
         do
         {
-            char bRun;
+            unsigned char bRun;
             if (*(int*)(Glob_82BAE0C0 + 4) != -1)
             {
                 WaitForSingleObject(*(HANDLE*)(Glob_82BAE0C0 + 4), (DWORD)-1);

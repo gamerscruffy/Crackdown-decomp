@@ -167,7 +167,7 @@ float cActionManager_GetCarryFraction_822D7600(char* pThis)
 // retail 822D8D28 - PROVISIONAL name: equips pItem when it passes the 8306BC78 class test.
 void cActionManager_EquipItem_822D8D28(char* pThis, char* pItem)
 {
-    if (((char(*)(void*, int))(*(void***)(pItem + 0x34))[1])(pItem + 0x34, Glob_8306BC78)) {
+    if (((unsigned char(*)(void*, int))(*(void***)(pItem + 0x34))[1])(pItem + 0x34, Glob_8306BC78)) {
         sub_822D9730(pThis);
         unsigned char b = *(unsigned char*)(pThis + 0x120);
         if ((b & 0x80) || (b & 0x40)) {
@@ -459,8 +459,8 @@ void cActionManager_TrySendBodyRequest_822DBD88(char* pThis, char* pTarget, int 
 void cActionManager_SendBodyRequest_822DBE70(char* pThis, char* pTarget, int nArg1, int nArg2)
 {
     sBodyRequest822DBE70 req;
-    req.m_n04 = nArg1;
     req.m_n08 = nArg2;
+    req.m_n04 = nArg1;
     req.m_f10 = Glob_820722DC;
     req.m_f14 = Glob_820722DC;
     req.m_f18 = Glob_820722DC;
@@ -479,7 +479,7 @@ void cActionManager_ReplaceAttachedObject_822DCC50(char* pThis, cNonGameBase* pO
 {
     cNonGameBase* pOld = *(cNonGameBase**)(pThis + 0x8C);
     if (pOld) {
-        if (sub_823577A0(pThis + 0xA0, pOld) == 0) {
+        if ((unsigned char)sub_823577A0(pThis + 0xA0, pOld) == 0) {
             cNonGameBase* pCur = *(cNonGameBase**)(pThis + 0x8C);
             ((void(*)(void*, void*))(*(void***)pCur)[0x21C / 4])(pCur, 0);
             (*(cNonGameBase**)(pThis + 0x8C))->SetOwner(0);

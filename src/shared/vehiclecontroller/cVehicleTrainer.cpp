@@ -440,11 +440,12 @@ void sub_824E96A0(char* pThis, char* pArg)
 
 // retail 824E9D88 (PROVISIONAL name; vtable 820B7F20 slot 20): calls virtual 0x19C of the linked object (+0x2A0, stored 0x20
 // past its start) and returns the result, but at least 0.5.
+struct sCastPad20 { char m_aPad[0x20]; };
+struct sCastBase { char m_c; };
+struct sCastDerived : sCastPad20, sCastBase {};
 float sub_824E9D88(char* pThis)
 {
-    char* pObj = (char*)(*(int*)(pThis + 0x2A0) - 0x20);
-    if (*(int*)(pThis + 0x2A0) == 0)
-        pObj = 0;
+    char* pObj = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(*(int*)(pThis + 0x2A0)));
     float f = ((float (*)(char*))(*(void***)pObj)[0x19C / 4])(pObj);
     if (f < 0.5f)
         f = 0.5f;
@@ -455,9 +456,7 @@ float sub_824E9D88(char* pThis)
 float cVehicleTrainer_Slot20_824EB520(char* pThis)
 {
     int nSub = *(int*)(pThis + 0x2A0);
-    char* pObj = (char*)(nSub - 0x20);
-    if (nSub == 0)
-        pObj = 0;
+    char* pObj = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(nSub));
     char* pRec = *(char**)(pObj + 0x98);
     return (*(float*)(pRec + 0x60) - *(float*)(pRec + 0x50)) * *(float*)(pThis + 0x2B4);
 }
@@ -466,9 +465,7 @@ float cVehicleTrainer_Slot20_824EB520(char* pThis)
 char* cVehicleTrainer_Slot22_824E9750(char* pThis, char* pOther)
 {
     int nSub = *(int*)(pOther + 0x2A0);
-    char* pObj = (char*)(nSub - 0x20);
-    if (nSub == 0)
-        pObj = 0;
+    char* pObj = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(nSub));
     ((void (*)(char*))(*(void***)pObj)[0xB8 / 4])(pThis);
     return pThis;
 }
@@ -478,14 +475,14 @@ extern int sub_824EA508(char* pThis, char* pObj); // retail 824EA508 (cVOATrigge
 int cVehicleTrainer_Slot17_824EB550(char* pThis, char* pArg)
 {
     char* pLinked = *(char**)(pThis + 0x2A0);
-    pLinked = pLinked ? pLinked - 0x20 : 0;
+    pLinked = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(pLinked));
     if (pLinked == pArg)
         return 0;
     char* pSub = pArg + 0x34;
-    if (((char (*)(char*, int))(*(void***)pSub)[1])(pSub, g_82E523F0))
+    if (((unsigned char (*)(char*, int))(*(void***)pSub)[1])(pSub, g_82E523F0))
     {
         char* pLinked2 = *(char**)(pThis + 0x2A0);
-        pLinked2 = pLinked2 ? pLinked2 - 0x20 : 0;
+        pLinked2 = (char*)static_cast<sCastDerived*>(reinterpret_cast<sCastBase*>(pLinked2));
         if (*(char**)(pArg + 0x15CC) == pLinked2)
             return 0;
     }

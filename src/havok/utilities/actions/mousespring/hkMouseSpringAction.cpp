@@ -1,0 +1,70 @@
+// hkutilities/actions/mousespring/hkMouseSpringAction.cpp (Havok SDK layout; owner evidenced by the class-registration
+// destroy callback 829DB6C8 constructing through 829DB658, which installs vtable 8204ECF8).
+#include <ppcintrinsics.h>
+#include <vectorintrinsics.h>
+
+extern void sub_8298C6C8(void* pThis, void* pEntity, int nPriority); // retail 8298C6C8: hkUnaryAction constructor
+extern void* g_vtbl_8204ECF8[];
+extern const float g_f820ED650;
+extern const float g_f82000BAC;
+extern const float g_f8200197C;
+extern const float g_f820EE188;
+extern const float g_f82001C08;
+
+__forceinline void hkMouseSpringAction_FillVector(float* pV, float f) // hkVector4 default fill
+{
+    pV[0] = f;
+    pV[1] = f;
+    pV[2] = f;
+    pV[3] = f;
+}
+
+struct sFinishFlag_829DB658 { int m_finishing; };
+
+// retail 829DB658 (PROVISIONAL name): finish-loaded-object constructor
+__declspec(noinline) void* hkMouseSpringAction_FinishCtor_829DB658(void* pMem, sFinishFlag_829DB658 flag)
+{
+    char* pThis = (char*)pMem;
+    sub_8298C6C8(pThis, 0, 0);
+    float f = g_f820ED650;
+    *(void**)pThis = g_vtbl_8204ECF8;
+    hkMouseSpringAction_FillVector((float*)(pThis + 0x20), f);
+    hkMouseSpringAction_FillVector((float*)(pThis + 0x30), f);
+    return pThis;
+}
+
+// retail 829DB6E0 (PROVISIONAL name): constructor with default spring parameters
+__declspec(noinline) void* hkMouseSpringAction_Ctor_829DB6E0(char* pThis, void* pEntity)
+{
+    sub_8298C6C8(pThis, pEntity, 0);
+    float f = g_f820ED650;
+    *(void**)pThis = g_vtbl_8204ECF8;
+    float* pPos = (float*)(pThis + 0x20);
+    float* pMouse = (float*)(pThis + 0x30);
+    hkMouseSpringAction_FillVector(pPos, f);
+    hkMouseSpringAction_FillVector(pMouse, f);
+    *(float*)(pThis + 0x40) = g_f82000BAC;
+    *(float*)(pThis + 0x44) = g_f8200197C;
+    *(float*)(pThis + 0x48) = g_f820EE188;
+    *(float*)(pThis + 0x4C) = g_f82001C08;
+    __vector4 v = __lvx(pPos, 0);
+    __stvx(__vxor(v, v), pPos, 0);
+    __vector4 w = __lvx(pMouse, 0);
+    __stvx(__vxor(w, w), pMouse, 0);
+    return pThis;
+}
+
+// retail 829DB798 (PROVISIONAL name): constructor from the grab point, mouse position and spring parameters
+__declspec(noinline) void* hkMouseSpringAction_Ctor_829DB798(char* pThis, const float* pPositionInRbLocal, const float* pMousePosition,
+    float fSpringDamping, float fSpringElasticity, float fObjectMaxForce, void* pEntity)
+{
+    sub_8298C6C8(pThis, pEntity, 0);
+    *(void**)pThis = g_vtbl_8204ECF8;
+    __stvx(__lvx(pPositionInRbLocal, 0), pThis + 0x20, 0);
+    __stvx(__lvx(pMousePosition, 0), pThis + 0x30, 0);
+    *(float*)(pThis + 0x40) = fSpringDamping;
+    *(float*)(pThis + 0x44) = fSpringElasticity;
+    *(float*)(pThis + 0x4C) = fObjectMaxForce;
+    *(float*)(pThis + 0x48) = g_f820EE188;
+    return pThis;
+}

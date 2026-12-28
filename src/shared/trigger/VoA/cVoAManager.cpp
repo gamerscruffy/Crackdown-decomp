@@ -140,7 +140,7 @@ void Dtor_82582BC0(void* pThis)
     *(void**)(p + 0x4C44) = Vtbl_820D32F0;
     sub_8253EFC8(pList);
     char* pSlot = p + 0x4C48;
-    int n = 0x10E;
+    unsigned int n = 0x10E;
     do
     {
         if (*(void**)pSlot != 0)

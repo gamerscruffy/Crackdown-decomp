@@ -396,7 +396,7 @@ void cBossInfo::LoadFlags(SaveGame::cLoadStream& stream)
     bOk = stream.Read(p + 0x76, 1) & bOk;
     bOk = stream.Read(p + 0x77, 1) & bOk;
     bOk = stream.Read(p + 0x78, 1) & bOk;
-    if (!bOk)
+    if (!(bOk & 1))
     {
         p[0x75] = 0;
         p[0x78] = 0;

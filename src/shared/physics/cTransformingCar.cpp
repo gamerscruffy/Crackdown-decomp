@@ -695,7 +695,7 @@ extern void sub_824D6B30(void* pThis); // retail 824D6B30 (cVehicle.cpp)
 void sub_824B7898(char* pThis)
 {
     sub_824D6B30(pThis + 0x3630);
-    if (*(int*)(pThis + 0x51D0) != 0)
+    if (*(unsigned int*)(pThis + 0x51D0) != 0)
         (*(void (**)(char*))(*(char**)pThis + 0x4C))(pThis);
 }
 
@@ -3996,4 +3996,25 @@ void cTransformingCar_UpdateSlotEffects_824BEF58(char* pT, float fDt)
         TcOrphanKill(ppEff);
     }
     *(float*)(pT + 0x1EA0) = g_af82C626B0[4];
+}
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+extern void sub_824B5530(void* pThis);
+
+// retail 824F1D28
+void cTransformingCar_Thunk_824F1D28(char* pThis)
+{
+    sub_824B7898(pThis - 13872);
+}
+
+// retail 824F1D98
+void cTransformingCar_Thunk_824F1D98(char* pThis)
+{
+    sub_824BE130(pThis - 13872);
+}
+
+// retail 824F1E60
+void cTransformingCar_Thunk_824F1E60(char* pThis)
+{
+    sub_824B5530(pThis - 13872);
 }

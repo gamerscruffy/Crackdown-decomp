@@ -346,3 +346,33 @@ void cNetCommManager_Slot34_82468840(char* pThis)
     }
     *(unsigned char*)(pThis + 0x31C) = 0;
 }
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_824630F8(void* pThis, unsigned nFlags);
+extern void* sub_824647F8(void* pThis, unsigned nFlags);
+extern void* sub_82468A40(void* pThis, unsigned nFlags);
+extern void* sub_82471118(void* pThis, unsigned nFlags);
+
+// retail 824707D0
+void* cNetCommManager_DtorThunk_824707D0(char* pThis, unsigned nFlags)
+{
+    return sub_824630F8(pThis - 0x84, nFlags);
+}
+
+// retail 824707C0
+void* cNetCommManager_DtorThunk_824707C0(char* pThis, unsigned nFlags)
+{
+    return sub_82468A40(pThis - 0x84, nFlags);
+}
+
+// retail 824707B0
+void* cNetCommManager_DtorThunk_824707B0(char* pThis, unsigned nFlags)
+{
+    return sub_824647F8(pThis - 0x84, nFlags);
+}
+
+// retail 82471300
+void* cNetCommManager_DtorThunk_82471300(char* pThis, unsigned nFlags)
+{
+    return sub_82471118(pThis - 0x84, nFlags);
+}

@@ -47,7 +47,7 @@ void cSpeedTreeBodySlots::Reset()
         m_nRowCounts[i] = 0;
     }
     char* p = (char*)this + 0x1491;
-    for (int n = 0x1000; n != 0; --n)
+    for (unsigned int n = 0x1000; n != 0; --n)
     {
         *p = (char)-1;
         p += 0x20;

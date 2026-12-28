@@ -217,7 +217,7 @@ void cTrafficLight::DestroyLights()
     if (g_pLightSlots != 0)
     {
         unsigned int i = 0;
-        if (*reinterpret_cast<unsigned int*>(pProto + 0x2B0) != 0)
+        if (*reinterpret_cast<unsigned int*>(pProto + 0x2B0) > 0)
         {
             cGlobalLight** pp = reinterpret_cast<cGlobalLight**>(p + 0x854);
             do
@@ -374,14 +374,14 @@ void cTrafficLight::Unknown8252B450()
     {
         char* pInfo = *(char**)(p + 0x98);
         unsigned int i = 0;
-        if (*(int*)(pInfo + 0x2b0) != 0)
+        if (*(unsigned int*)(pInfo + 0x2b0) > 0)
         {
             int* pLight = (int*)(p + 0x854);
             do
             {
                 int aOut[2];
                 cTrafficLight_FindLight(this, i, *(unsigned int*)(p + 0x848), aOut);
-                if (*pLight != 0)
+                if ((unsigned int)*pLight != 0)
                     sub_825B90F8(*pLight, 0);
                 ++i;
                 ++pLight;
@@ -463,7 +463,8 @@ cNonGameBase* cTrafficLight::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
 }
 
 // retail 8252AF38: empty.
-void cTrafficLight::Unknown8252AF38() {}
+extern void sub_82517940(char* pThis); // retail 82517940
+void cTrafficLight::Unknown8252AF38() { sub_82517940(reinterpret_cast<char*>(this)); }
 
 // retail 8252DC70 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTrafficLight::RetClass
 const Fun_Runtime::cClass& cTrafficLight_RetClass_8252DC70(char* pThis)

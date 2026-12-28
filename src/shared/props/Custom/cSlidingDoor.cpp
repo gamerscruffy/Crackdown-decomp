@@ -167,7 +167,7 @@ struct sSlidingDoorDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sSlidingDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sSlidingDoorDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_8252A628() // retail 8252A628
 {
@@ -191,4 +191,13 @@ const Fun_Runtime::cClass& cSlidingDoor_RetClass_8252DE48(char* pThis)
 bool cSlidingDoor_IsA_8252DE88(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cSlidingDoor*>(pThis - 0x16C)->cSlidingDoor::IsA(testClass);
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_8252A7B0(void* pThis, unsigned nFlags);
+
+// retail 8252DC30
+void* cSlidingDoor_DtorThunk_8252DC30(char* pThis, unsigned nFlags)
+{
+    return sub_8252A7B0(pThis - 0x1a0, nFlags);
 }

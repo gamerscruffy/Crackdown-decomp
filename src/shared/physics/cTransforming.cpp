@@ -307,3 +307,11 @@ void cTransforming_Slot3_824840F8(int* pResult)
 {
     *pResult = g_n83098208;
 }
+
+// ---- adjustor thunks in secondary vtables (PROVISIONAL names): adjust this, tail-call ----
+
+// retail 824F1D90
+void cTransforming_Thunk_824F1D90(char* pThis, int nValue)
+{
+    sub_824B2DE8(pThis - 13872, nValue);
+}

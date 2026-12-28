@@ -370,13 +370,13 @@ void cTriggerManager_Activate_8258D4E8(char* pThis)
 // retail 8258D5C8 PROVISIONAL name: event handler on the secondary base (this+4); event 831A4688 resets and ticks the timer, 831A46B0 resets with mode 1.
 void cTriggerManager_HandleEvent_8258D5C8(char* pSecondary, int* pEventId)
 {
-    if (*pEventId == g_831A4688)
+    if ((unsigned int)*pEventId == (unsigned int)g_831A4688)
     {
         cTriggerManager_RefreshLists_8258D180(pSecondary - 4, 0);
         cTriggerManager_UpdateTimer_8258D408(pSecondary - 4);
         return;
     }
-    if (*pEventId == g_831A46B0)
+    if ((unsigned int)*pEventId == (unsigned int)g_831A46B0)
         cTriggerManager_RefreshLists_8258D180(pSecondary - 4, 1);
 }
 

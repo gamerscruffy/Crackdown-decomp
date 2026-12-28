@@ -202,7 +202,7 @@ extern char g_b82DE25C7;  // retail 82DE25C7
 // or 82DE25D8 is set; on event 830B3914 stops the replay (825366C8).
 void cReplay::Unknown82535D18(const int* pEvent)
 {
-    if (*pEvent == g_n831A4678)
+    if ((unsigned int)*pEvent == (unsigned int)g_n831A4678)
     {
         if (g_n82DE3F90 != 0)
             return;
@@ -215,7 +215,7 @@ void cReplay::Unknown82535D18(const int* pEvent)
         g_b82DE25C7 = 0;
         return;
     }
-    if (*pEvent != g_n830B3914)
+    if ((unsigned int)*pEvent != (unsigned int)g_n830B3914)
         return;
     Unknown825366C8();
 }

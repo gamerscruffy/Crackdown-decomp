@@ -357,7 +357,7 @@ bool cEquipmentInventory::Unknown82356F38(char* pItem)
         if (reinterpret_cast<char*>(this)[0x2BE] == 0)
         {
             char* pNew = sub_823578E8(this);
-            if (pNew != 0 && (*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pNew) + 0x480))(pNew) != 0)
+            if (pNew != 0 && (*reinterpret_cast<unsigned char (**)(char*)>(*reinterpret_cast<char**>(pNew) + 0x480))(pNew) != 0)
                 Unknown82357D38(pNew);
         }
     }
@@ -474,7 +474,7 @@ char* cEquipmentInventory::Unknown823578E8()
                 if (pNode == 0)
                     pNode = *reinterpret_cast<char**>(pThis + 0x18);
                 char* pItem = *reinterpret_cast<char**>(pNode + 8);
-                if (pItem != 0 && (*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
+                if (pItem != 0 && (*reinterpret_cast<unsigned char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
                     return pItem;
                 nTries++;
             } while (nTries < *reinterpret_cast<unsigned int*>(pThis + 0x20));
@@ -511,7 +511,7 @@ char* sub_82357B10(cEquipmentInventory* pThis)
             char* pItem = *reinterpret_cast<char**>(pNode + 8);
             if (pItem != 0)
             {
-                if ((*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
+                if ((*reinterpret_cast<unsigned char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
                     return pItem;
             }
             ++i;

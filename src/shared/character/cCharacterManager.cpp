@@ -254,7 +254,7 @@ void AI_cCharacterManager_TickCharacters_82299C00(char* pThis, float fTime)
 // retail 82299CE0 - PROVISIONAL name: tick that runs the three character update passes with the time and its double.
 void AI_cCharacterManager_Tick_82299CE0(char* pThis, float fTime)
 {
-    float fDouble = fTime * g_f82072F40;
+    float fDouble = g_f82072F40 * fTime;
     AI_cCharacterManager_UpdatePass2_8229A600(pThis, fTime, fDouble);
     AI_cCharacterManager_UpdatePass3_8229AB58(pThis, fTime, fDouble);
     AI_cCharacterManager_UpdateActive_8229A738(pThis, fTime, fDouble);

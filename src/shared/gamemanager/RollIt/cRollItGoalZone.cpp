@@ -143,7 +143,7 @@ void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)
 {
     if (*(int*)(g_p82DE27E4 + 0x304) != 7)
         return;
-    if (*pMsg == g_831A4680)
+    if ((unsigned)*pMsg == (unsigned)g_831A4680)
         sub_8238F298(pHandler - 0x18);
 }
 

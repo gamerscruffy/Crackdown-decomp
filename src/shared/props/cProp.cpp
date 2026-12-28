@@ -757,7 +757,7 @@ void cProp::Unknown82518490()
         return;
     *reinterpret_cast<int*>(pNode + 4) = 0;
     pNode = *reinterpret_cast<char**>(pThis + 0x670);
-    pNode[0xC] = static_cast<char>(pNode[0xC] - 1);
+    pNode[0xC] = static_cast<char>(static_cast<unsigned char>(pNode[0xC]) + 0xFF);
     *reinterpret_cast<int*>(pThis + 0x670) = 0;
 }
 

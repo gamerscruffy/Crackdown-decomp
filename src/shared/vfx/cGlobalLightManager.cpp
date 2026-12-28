@@ -156,20 +156,20 @@ void cGlobalLightFactory::Free(cGlobalLight* pLight)
 void cGlobalLightFactory_FreeAllInUse_82376350(cGlobalLightFactory* pThis)
 {
     char* p = reinterpret_cast<char*>(pThis);
-    if (pThis->m_nAllocated > 0)
+    if (pThis->m_nAllocated != 0)
     {
         unsigned char aInUse[250];
         memset(aInUse, 1, sizeof(aInUse));
         for (int i = 0; i < 250; i++)
         {
             int pEntry = *reinterpret_cast<int*>(p + 0x20 + i * 4);
-            if (pEntry != 0)
+            if ((unsigned int)pEntry != 0)
                 aInUse[(pEntry - *reinterpret_cast<int*>(p + 0x18)) / 0xE0] = 0;
         }
         char* pLight = p + 0x410;
         for (unsigned int i = 0; i < 250; i++)
         {
-            if (aInUse[i] != 0)
+            if ((unsigned int)aInUse[i] != 0)
                 pThis->Free(reinterpret_cast<cGlobalLight*>(pLight));
             pLight += 0xE0;
         }
@@ -890,4 +890,13 @@ void* cGlobalLightManager_Slot0_826010C8(char* pThis, unsigned nFlags)
 void* cGlobalLightManager_Slot0_826011A8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_825B98E0(pThis - 0x18, nFlags);
+}
+
+extern D3DDevice* g_pUnknown82DE2774;            // retail 82DE2774 (D3D device)
+extern float g_Unknown83078100[];            // retail 83078100 (four light constant registers)
+
+// retail 825BF8C0 (PROVISIONAL name): vtable 820D9544 slot 49; uploads vertex shader constants c16-c19
+void cGlobalLightManager_SetShaderConstants_825BF8C0()
+{
+    D3DDevice_SetVertexShaderConstantFN(g_pUnknown82DE2774, 0x10, g_Unknown83078100, 4, 1ui64 << 59);
 }

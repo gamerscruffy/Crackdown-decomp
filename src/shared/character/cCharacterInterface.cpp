@@ -204,7 +204,7 @@ void sub_822B6990(void* pThis)
     *reinterpret_cast<void**>(c + 0x34) = g_vtbl_8208A564;
     *reinterpret_cast<void**>(c + 0x40) = g_vtbl_8208A56C;
     char* pItem = c + 0x118;
-    int bLinked = *reinterpret_cast<int*>(pItem + 0xC);
+    unsigned int bLinked = *reinterpret_cast<unsigned int*>(pItem + 0xC);
     *reinterpret_cast<void**>(pItem) = g_vtbl_8207B734;
     if (bLinked)
     {

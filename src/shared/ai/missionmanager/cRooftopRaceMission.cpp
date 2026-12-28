@@ -707,10 +707,10 @@ void RooftopRace_ResetCountdown_8220B2B0(char* pThis)
 // retail 8220B320 - PROVISIONAL name: shows the localised string 0x54A to the local player, hides the countdown and resets +0xF8
 void RooftopRace_ShowMessage54A_8220B320(char* pThis)
 {
-    if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+    if ((unsigned char)RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
     {
         const wchar_t* pText = sub_82381F28(0x54A);
-        if (g_i_82DE28F0 != 0)
+        if ((unsigned int)g_i_82DE28F0 != 0)
             sub_823FD6A8((void*)g_i_82DE28F0, pText);
     }
     char* pHud = (char*)g_i_82DE28F4;
@@ -725,10 +725,10 @@ void RooftopRace_ShowMessage54A_8220B320(char* pThis)
 // retail 8220B3C0 - PROVISIONAL name: shows the localised string 0x555 on the HUD and hides the countdown
 void RooftopRace_ShowGoMessage_8220B3C0(char* pThis)
 {
-    if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+    if ((unsigned char)RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
     {
         const wchar_t* pText = sub_82381F28(0x555);
-        if (g_i_82DE28F0 != 0)
+        if ((unsigned int)g_i_82DE28F0 != 0)
             sub_823FD6A8((void*)g_i_82DE28F0, pText);
         RooftopRace_HideCountdown_8220B260(*(char**)(pThis + 0x100));
     }

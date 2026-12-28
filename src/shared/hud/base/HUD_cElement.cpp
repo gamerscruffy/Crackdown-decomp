@@ -1079,18 +1079,6 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
     return pThis;
 }
 
-// retail 823E5C40 (PROVISIONAL name): clears the manager's visible flag (+0x15) and calls its vtable slot 1
-void HUD_cManager_ClearVisible_823E5C40()
-{
-    char* pMgr = (char*)HUD_cManager_GetInstance();
-    if (pMgr[0x15] != 0)
-    {
-        void (*pFunc)(char*) = *(void (**)(char*))(*(int*)pMgr + 4);
-        pMgr[0x15] = 0;
-        pFunc(pMgr);
-    }
-}
-
 extern const float Glob_82C626C0;                                    // retail 82C626C0
 
 // retail 823E88E0 (PROVISIONAL name): value from vtable slot 9 of the tracked vehicle's sub-object at +0x146C

@@ -98,7 +98,7 @@ Fun_Runtime::RetVal* cNetPlayer_SendNameRecord_82476700(Fun_Runtime::RetVal* pOu
 unsigned int* cNetPlayer_DispatchSend_82476798(unsigned int* pOut, char* pThis, int nUnused, char* pArg, char* pComm)
 {
     unsigned int nOk = g_NetPlayerOk_8309153C;
-    if ((*(NetPlayerVfnB_t*)(*(char**)pComm + 0x10))(pComm) != 0 && (unsigned char)pThis[0x23] == (unsigned char)pComm[0x50]) {
+    if ((*(NetPlayerVfnB_t*)(*(char**)pComm + 0x10))(pComm) != 0 && (unsigned char)pComm[0x50] == (unsigned char)pThis[0x23]) {
         *pOut = g_NetPlayerOk_8309153C;
         return pOut;
     }

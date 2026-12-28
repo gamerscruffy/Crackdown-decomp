@@ -131,7 +131,7 @@ void cJammerZone_Slot5_8238E470(char* pSub, int* pMsgId)
 {
     if (*(int*)(g_p82DE27E4 + 0x304) != 6)
         return;
-    if (*pMsgId != g_831A4680)
+    if ((unsigned)*pMsgId != (unsigned)g_831A4680)
         return;
     sub_8238E4A8(pSub - 0x18);
 }

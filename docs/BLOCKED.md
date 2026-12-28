@@ -2299,3 +2299,8 @@ S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner
 - 822D0180 (248 B, VMX axis-abs/lvlx scale), 822D0278, 822D1250, 822D1378, 822D14E0: free/unknown-class geometry helpers; owner unevidenced, left todo.
 - 822D03A0 (912 B), 822D0730 (1032 B), 822D0E20 (928 B): >600 B, caller 822CAF48 class unevidenced; deferred.
 - 822D34B8..822D5EB0 (822D34B8, 3538, 36F0, 3828, 39C0, 3B50, 4178, 5C38, 5EB0): skeleton/pose matrix helpers (caller 822CECB8); owner class unevidenced, left todo.
+- 8248C180/1D8/230/290 (64x64 uint64 mask at +0xD0, vtable 820B4AB8 slots 40-43): class behind the table not evidenced (vt_owned's cTransforming guess is doubtful for a mask matrix).
+- 829785E0 (TtRayCstCached), 82962630 (DebugTable calcStatistics): owner class not named by any string/vtable yet.
+- 82981298 (TtPendingOps), 82980AE0, 829BE628 (TtSimulate): timer strings only; owning class (hkWorld/hkSimulation variant) not evidenced.
+- 82488158, 824880A8 (vtable 8209C090 slots 9/10), 82187930 (STL streambuf body), 823FC6B8: owner class not evidenced.
+- 822E5270, 82390110 (vector<64B>::push_back), 821CDD80: single caller is in an owned file but `this` is an unmodelled type; owner not evidenced.

@@ -435,7 +435,7 @@ struct sSpinningDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sSpinningDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sSpinningDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_825269E8() // retail 825269E8
 {

@@ -956,3 +956,12 @@ const Fun_Runtime::cClass& cParticleEffectManager_RetClass_826011D8(char* pThis)
 }
 
 } // namespace VFX
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_825E0608(void* pThis, unsigned nFlags);
+
+// retail 826010F8
+void* cParticleEffectManager_DtorThunk_826010F8(char* pThis, unsigned nFlags)
+{
+    return sub_825E0608(pThis - 0x100, nFlags);
+}

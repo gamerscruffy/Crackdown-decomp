@@ -138,3 +138,12 @@ bool cTransVehicleDamageProp_IsA_8252DEF0(char* pThis, const Fun_Runtime::cClass
 {
     return reinterpret_cast<const cTransVehicleDamageProp*>(pThis - 0x16C)->cTransVehicleDamageProp::IsA(testClass);
 }
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_8251CE98(void* pThis, unsigned nFlags);
+
+// retail 8252DC88
+void* cTransVehicleDamageProp_DtorThunk_8252DC88(char* pThis, unsigned nFlags)
+{
+    return sub_8251CE98(pThis - 0x1a0, nFlags);
+}

@@ -431,16 +431,16 @@ bool cNonGameBase::Unknown823997C8() const
 // retail 823998D8
 unsigned char cNonGameBase::Unknown823998D8()
 {
-    if (g_pNetSession == 0)
-        return 0;
-    return *(*reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(g_pNetSession) + 0x328) + 0x50);
+    if (g_pNetSession != 0)
+        return *(*reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(g_pNetSession) + 0x328) + 0x50);
+    return 0;
 }
 
 // retail 823999E0
 void cNonGameBase::Unknown823999E0()
 {
     void* pObj = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(this) + 0xA0);
-    if (pObj == 0)
+    if (reinterpret_cast<int>(pObj) == 0)
         return;
     typedef void (*tSlot)(void*);
     (*reinterpret_cast<tSlot**>(pObj))[0x6C / 4](pObj);
@@ -689,7 +689,7 @@ const char* cNonGameBase::RetProtoTypeName()
 {
     if (m_pPrototype != 0)
     {
-        return m_pPrototype->m_pName;
+        return *reinterpret_cast<const char**>(reinterpret_cast<char*>(m_pPrototype) + 0x2C);
     }
     return RetName();
 }

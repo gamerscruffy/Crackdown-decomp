@@ -316,3 +316,12 @@ const Fun_Runtime::cClass& cSkidMarks_RetClass_82601098(char* pThis)
 }
 
 } // namespace VFX
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_825B0DB0(void* pThis, unsigned nFlags);
+
+// retail 82601188
+void* cSkidMarks_DtorThunk_82601188(char* pThis, unsigned nFlags)
+{
+    return sub_825B0DB0(pThis - 0x100, nFlags);
+}

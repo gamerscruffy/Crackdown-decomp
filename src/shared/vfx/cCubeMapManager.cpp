@@ -103,15 +103,15 @@ void cCubeMapManager::CreateShaders()
 void cCubeMapManager_CreateTextures_825DBD10(char* pThis)
 {
     int* pSlot = (int*)(pThis + 0x24);
-    if (*pSlot == 0)
+    if (*(unsigned int*)pSlot == 0)
     {
         int* pIndex = (int*)(pThis + 0xB4);
-        int i = 0;
+        unsigned int i = 0;
         do
         {
             pSlot[-1] = 0;
             *pSlot = (int)D3DDevice_CreateTexture(0x100, 0x100, 6, 1, 0, (D3DFORMAT)0x18280186, 0, (D3DRESOURCETYPE)0x12);
-            int n = i;
+            int n = (int)i;
             ++i;
             pSlot += 4;
             *pIndex = n;

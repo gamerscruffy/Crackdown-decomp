@@ -192,7 +192,7 @@ void sub_82536A10(void* pThis)
 {
     int* p = (int*)pThis;
     p[0] = (int)Vtbl_820C6674;
-    if (p[1] != 0)
+    if (static_cast<unsigned int>(p[1]) != 0)
     {
         Fun_Runtime::cMemoryBlock block((void*)p[1], (Fun_Runtime::eMemCtorType)1);
         block.Deallocate();

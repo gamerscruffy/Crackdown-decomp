@@ -172,14 +172,14 @@ void ConsoleCmd_SetExplosivesLevel(void* /*pObject*/, wchar_t* pArgs, char* pCha
 void ConsoleCmd_SetFightingLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
 {
     char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
-    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 3, L"Fighting");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 4, L"Fighting");
 }
 
 // retail 82508B00
 void ConsoleCmd_SetFireArmsLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
 {
     char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
-    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 4, L"FireArms");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 3, L"FireArms");
 }
 
 // retail 82508B28: PROVISIONAL console command (sets all five skills to the level in pArgs).

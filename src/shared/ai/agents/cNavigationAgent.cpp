@@ -1,4 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cNavigationAgent.cpp (part)
+#include <xtl.h>
+#include <xboxmath.h>
 #include <string.h>
 #include "fundamental/Vector.h"
 using namespace Fun_Runtime;
@@ -127,7 +129,7 @@ int AI_cNavigationAgent_RunPreservingCallback_821955A0(char* pThis, int nArg)
 }
 
 // retail 823BEDD0 - PROVISIONAL name: erases the first nCount ints of a fixed vector whose storage starts at nData and end pointer is *pEnd.
-void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount)
+__declspec(noinline) void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount)
 {
     int* pDst = (int*)nData;
     int* pSrc = pDst + nCount;
@@ -141,12 +143,64 @@ void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount)
 void AI_cNavigationAgent_CompactLists_82195DD0(char* pThis)
 {
     int* pList = (int*)(pThis + 0xF0);
-    FixedVector_ErasePrefix_823BEDD0(pList, (int)(pThis + 0x100), (*pList - (int)(pThis + 0x100)) >> 2);
+    int nData = (int)(pList + 4);
+    FixedVector_ErasePrefix_823BEDD0(pList, nData, (*pList - nData) >> 2);
     pList = (int*)(pThis + 0x110);
-    FixedVector_ErasePrefix_823BEDD0(pList, (int)(pThis + 0x120), (*pList - (int)(pThis + 0x120)) >> 2);
+    nData = (int)(pList + 4);
+    FixedVector_ErasePrefix_823BEDD0(pList, nData, (*pList - nData) >> 2);
 }
 
 extern void AI_cMoveAgent_Reset_82190820(char* pThis);
+
+// retail 82196188 - PROVISIONAL name (cNavigationAgent family, vtable slot 49): publishes the data block's +0x134 to the
+// brain, runs vslot 18 and, unless bKeepLists, shrinks the two pointer lists.
+void AI_cNavigationAgent_Restart_82196188(char* pThis, bool bKeepLists)
+{
+    int nValue = *(int*)(*(char**)(pThis + 0x68) + 0x134);
+    *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = nValue;
+    pThis[0x9A] = 1;
+    typedef void (*tSelf)(void*);
+    (*(tSelf**)pThis)[0x48 / 4](pThis);
+    if (!bKeepLists)
+    {
+        int* pList = (int*)(pThis + 0xF0);
+        int nData = (int)(pList + 4);
+        FixedVector_ErasePrefix_823BEDD0(pList, nData, (*pList - nData) >> 2);
+        pList = (int*)(pThis + 0x110);
+        nData = (int)(pList + 4);
+        FixedVector_ErasePrefix_823BEDD0(pList, nData, (*pList - nData) >> 2);
+    }
+}
+
+// retail 82196228 - PROVISIONAL name: empty range query
+int AI_cNavigationAgent_GetNothing_82196228(char* pThis, int* pOutA, int* pOutB)
+{
+    *pOutA = 0;
+    *pOutB = 0;
+    return 0;
+}
+
+// retail 82196240 - PROVISIONAL name: whether the node is acceptable: with a restricting sphere (+0x140, radius +0x150)
+// it must lie inside it, otherwise it must not be in the pointer list at +0xF0.
+bool AI_cNavigationAgent_AcceptsNode_82196240(char* pThis, char* pNode)
+{
+    if (pThis[0x154])
+    {
+        __declspec(align(16)) float vPos[4];
+        vPos[0] = *(float*)(pNode + 4);
+        vPos[1] = *(float*)(pNode + 8);
+        vPos[2] = *(float*)(pNode + 0xC);
+        float fRadius = *(float*)(pThis + 0x150);
+        XMVECTOR vDelta = __vsubfp(__lvx(vPos, 0), *(XMVECTOR*)(pThis + 0x140));
+        __declspec(align(16)) XMVECTOR vDist = __vmsum3fp(vDelta, vDelta);
+        return !(vDist.x > fRadius * fRadius);
+    }
+    char** pEnd = *(char***)(pThis + 0xF0);
+    char** pIt = (char**)(pThis + 0x100);
+    while (pIt != pEnd && *pIt != pNode)
+        ++pIt;
+    return pEnd == pIt;
+}
 
 // retail 82195D18 - PROVISIONAL name: cNavigationAgent reset
 void sub_82195D18(void* pThis)

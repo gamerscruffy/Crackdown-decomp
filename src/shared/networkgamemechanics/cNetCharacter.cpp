@@ -87,3 +87,45 @@ int* cNetCharacter_BuildSnapshot_82471518(int* pOut, char* pSrc, unsigned char* 
     *pOut = g_nSessionOk_8309153C;
     return pOut;
 }
+
+// retail 82471460: vtable 820AE7B0 slot 7 (PROVISIONAL name): default replication channel settings, returns the
+// session-ok status (hidden return buffer).
+unsigned int* cNetCharacter_Slot7_82471460(unsigned int* pOut, char* pRec)
+{
+    *(int*)(pRec + 0x60) = 0;
+    *(char*)(pRec + 0x65) = 0;
+    *(int*)(pRec + 0x70) = 0;
+    *(int*)(pRec + 0x78) = 0;
+    *(short*)(pRec + 0x7C) = 0;
+    *(int*)(pRec + 0x88) = 0;
+    *(short*)(pRec + 0x8C) = 0;
+    *(char*)(pRec + 0x95) = 0;
+    *(int*)(pRec + 0x98) = 0;
+    *(short*)(pRec + 0x9C) = 0;
+    *(char*)(pRec + 0xA5) = 0;
+    *(int*)(pRec + 0xA8) = 0;
+    *(short*)(pRec + 0xAC) = 0;
+    *(char*)(pRec + 0xB5) = 0;
+    *(int*)(pRec + 0xB8) = 0;
+    *(short*)(pRec + 0xBC) = 0;
+    *(char*)(pRec + 0xC5) = 0;
+    *(int*)(pRec + 0xD0) = 0;
+    *(int*)(pRec + 0xD8) = 0;
+    *(short*)(pRec + 0xDC) = 0;
+    *(int*)(pRec + 0x58) = 1;
+    *(short*)(pRec + 0x5C) = 200;
+    *(char*)(pRec + 0x64) = 1;
+    *(int*)(pRec + 0x68) = 1;
+    *(short*)(pRec + 0x6C) = 500;
+    *(int*)(pRec + 0x80) = 1;
+    *(int*)(pRec + 0x90) = 1;
+    *(int*)(pRec + 0xA0) = 1;
+    *(int*)(pRec + 0xB0) = 1;
+    *(int*)(pRec + 0xC0) = 1;
+    *(int*)(pRec + 0xC8) = 1;
+    *(short*)(pRec + 0xCC) = 1000;
+    *(int*)(pRec + 0xE0) = 1;
+    pRec[0x25] += 9;
+    *pOut = g_nSessionOk_8309153C;
+    return pOut;
+}

@@ -689,7 +689,7 @@ void cPhysicsUniverse_ShutdownHavok_8248EF70(cPhysicsUniverse* pThis)
     sub_822C8F20();
     sub_82987B38(g_nUnknown82DE3EB0);
     g_nUnknown82DE3EB0 = 0;
-    if (g_nUnknown82DE3EE8 != 0)
+    if ((unsigned int)g_nUnknown82DE3EE8 != 0)
     {
         PuRelease((char*)g_nUnknown82DE3EE8);
         g_nUnknown82DE3EE8 = 0;
@@ -714,12 +714,12 @@ void cPhysicsUniverse_ShutdownHavok_8248EF70(cPhysicsUniverse* pThis)
         PuRelease((char*)g_nUnknown82DE3EEC);
         g_nUnknown82DE3EEC = 0;
     }
-    if (g_nUnknown82DE3EBC != 0)
+    if ((unsigned int)g_nUnknown82DE3EBC != 0)
     {
         PuRelease((char*)g_nUnknown82DE3EBC);
         g_nUnknown82DE3EBC = 0;
     }
-    if (g_nUnknown82DE3EC0 != 0)
+    if ((unsigned int)g_nUnknown82DE3EC0 != 0)
     {
         PuRelease((char*)g_nUnknown82DE3EC0);
         g_nUnknown82DE3EC0 = 0;

@@ -912,3 +912,515 @@ extern "C" void CNearestReachableVertexEntityInfo_Slot25_82A471A0(char* p, void*
             sub_82A1C558(p + 0x10);
     }
 }
+
+extern "C" char sub_82A1C9F0(void* pThis, void* pNode);       // todo callee: entity-info base XML load (retail 82A1C9F0)
+extern "C" void sub_821796C8(void* pVector, void* pItem);     // todo callee: pointer vector push_back (retail 821796C8)
+extern "C" void sub_82A45828(void* pCursor, void** ppFirst, void** ppSecond); // todo callee (retail 82A45828)
+extern "C" void sub_82A45B98(void* pCursor);                  // todo callee: cursor step (retail 82A45B98)
+extern "C" void sub_82A45A68(void* pCursor, int nArg);        // todo callee (retail 82A45A68)
+extern "C" void sub_82A45DD8(void* pCursor);                  // todo callee: cursor rewind (retail 82A45DD8)
+extern "C" void* sub_82A06B00(void* pThis, void* pFirst, void* pSecond); // todo callee (retail 82A06B00)
+extern "C" int sub_82A1D8C0(void* pTable, void* pKey);        // todo callee: pair index (retail 82A1D8C0)
+extern "C" float sub_82A165E0(void* pManager, int nIndex);    // todo callee: stamp of a pair (retail 82A165E0)
+extern "C" float g_fKynapseNow;                               // retail 82D1FF14
+extern int sub_82ABD120(const char* a, const char* b);      // retail 82ABD120 (string compare, 0 when equal)
+
+// retail 82A46640 (vtable 82055384 slot 2) - PROVISIONAL name: CDistanceEntityInfo: XML loader ("ComputeWith").
+extern "C" int CDistanceEntityInfo_Slot2_82A46640(char* p, void* pNode)
+{
+    if (sub_82A1C9F0(p, pNode) == 1)
+        return 1;
+    const char* pName = sub_82690BC0(pNode);
+    if (sub_82ABD120("ComputeWith", pName) == 0)
+    {
+        const char* pValue = sub_8290FF18(pNode);
+        if (pValue)
+        {
+            char* pList = *(char**)(p + 4) + 0x50;
+            for (unsigned i = 0; i < *(unsigned*)(pList + 0xC); ++i)
+            {
+                if (sub_82ABD120(*(const char**)((*(char***)(pList + 4))[i] + 0x1C), pValue) == 0)
+                {
+                    char* pFound = (*(char***)(pList + 4))[i];
+                    if (pFound)
+                    {
+                        sub_821796C8(p + 0x6C, &pFound);
+                        *(int*)(p + 0x68) += *(int*)(pFound + 0x20);
+                        return 1;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// retail 82A46730 (vtable 82055384 slot 6) - PROVISIONAL name: CDistanceEntityInfo: ages out stale pairs.
+extern "C" int CDistanceEntityInfo_Slot6_82A46730(char* p, int* pBudget)
+{
+    if (!*(unsigned char*)(p + 0x44))
+    {
+        float fNow = g_fKynapseNow;
+        int nNoValue = *(int*)(*(char**)(p + 4) + 0xA4);
+        while (!*(unsigned char*)(p + 0xC0))
+        {
+            if (!*pBudget)
+                return 0;
+            --*pBudget;
+            void* pFirst = 0;
+            void* pSecond = 0;
+            sub_82A45828(p + 0xA4, &pFirst, &pSecond);
+            void* pKey = sub_82A06B00(p, pFirst, pSecond);
+            int nIndex = sub_82A1D8C0(*(void**)(p + 0x64), pKey);
+            float fStamp = sub_82A165E0(*(void**)(p + 4), nIndex);
+            if (fStamp != 3.4e38f)
+            {
+                float fAge = fNow - fStamp;
+                if (fAge >= *(float*)(p + 0x40) || fAge >= *(float*)(*(char**)(p + 4) + 0x98))
+                    sub_82A1D938(*(void**)(p + 0x64), *(unsigned*)(p + 0xC4), &nNoValue);
+            }
+            sub_82A45B98(p + 0xA4);
+        }
+        sub_82A45DD8(p + 0xA4);
+    }
+    return 1;
+}
+
+static void CDistanceEntityInfo_ForgetInCursor(char* p, int nDone, int nFirst, int nSecond, int nCursor, void* pEntity)
+{
+    do
+    {
+        if (!*(unsigned char*)(p + nDone))
+        {
+            char* pItem = *(char**)(p + nFirst);
+            if (pItem && *(void**)(pItem + 4) == pEntity)
+                sub_82A45A68(p + nCursor, 0);
+            pItem = *(char**)(p + nSecond);
+            if (pItem && *(void**)(pItem + 4) == pEntity)
+                sub_82A45B98(p + nCursor);
+        }
+    } while (!*(unsigned char*)(p + nDone)
+             && (*(void**)(*(char**)(p + nFirst) + 4) == pEntity || *(void**)(*(char**)(p + nSecond) + 4) == pEntity));
+}
+
+// retail 82A461D0 (vtable 82055384 slot 11) - PROVISIONAL name: CDistanceEntityInfo: forgets an entity.
+extern "C" void CDistanceEntityInfo_Slot11_82A461D0(char* p, void* pEntity)
+{
+    CDistanceEntityInfo_ForgetInCursor(p, 0x98, 0x80, 0x94, 0x7C, pEntity);
+    CDistanceEntityInfo_ForgetInCursor(p, 0xC0, 0xA8, 0xBC, 0xA4, pEntity);
+    if (*(int*)(p + 0x1C) != -1)
+    {
+        char* pItem = *(char**)(p + 0x24);
+        if (pItem && *(void**)(pItem + 4) == pEntity)
+            sub_82A1C558(p + 0x10);
+    }
+}
+
+// retail 82A46378 (vtable 82055384 slot 9) - PROVISIONAL name: CDistanceEntityInfo: resets the pairs of an entity.
+extern "C" void CDistanceEntityInfo_Slot9_82A46378(char* p, char* pEntity)
+{
+    if (*(unsigned char*)(p + 0x44))
+        return;
+    float fNoValue;
+    int nStride = *(int*)(p + 0x68);
+    if (*(char**)(pEntity + 0x60) == *(char**)(p + 8))
+    {
+        fNoValue = 0.0f;
+        int nOffset = 0;
+        unsigned nElement = (*(unsigned*)(pEntity + 0x68) - *(unsigned*)(*(char**)(*(char**)(pEntity + 0x60) + 8) + 4)) / 0x14;
+        for (unsigned i = 0; i < *(unsigned*)(p + 0x78); ++i)
+        {
+            char* pSet = (*(char***)(p + 0x70))[i];
+            char* pList = *(char**)(pSet + 8);
+            for (char* pItem = *(char**)(pList + 8); pItem; pItem = *(char**)(pItem + 0xC))
+            {
+                int nIndex = (unsigned)(pItem - *(char**)(pList + 4)) / 0x14 + nOffset + nElement * nStride;
+                sub_82A1D938(*(void**)(p + 0x64), (unsigned)nIndex, (const int*)&fNoValue);
+            }
+            nOffset += *(int*)(pSet + 0x20);
+        }
+    }
+    int nOffset = 0;
+    for (unsigned i = 0; i < *(unsigned*)(p + 0x78); ++i)
+    {
+        char* pSet = (*(char***)(p + 0x70))[i];
+        if (pSet)
+        {
+            if (pSet == *(char**)(pEntity + 0x60))
+            {
+                unsigned nElement = (*(unsigned*)(pEntity + 0x68)
+                                     - *(unsigned*)(*(char**)(*(char**)(pEntity + 0x60) + 8) + 4)) / 0x14;
+                char* pList = *(char**)(*(char**)(p + 8) + 8);
+                for (char* pItem = *(char**)(pList + 8); pItem; pItem = *(char**)(pItem + 0xC))
+                {
+                    int nIndex = (unsigned)(pItem - *(char**)(pList + 4)) / 0x14 * *(int*)(p + 0x68) + nElement + nOffset;
+                    sub_82A1D938(*(void**)(p + 0x64), (unsigned)nIndex, (const int*)&fNoValue);
+                }
+                return;
+            }
+            nOffset += *(int*)(pSet + 0x20);
+        }
+    }
+}
+
+// retail 82A45F08 (vtable 82055384 slot 5) - PROVISIONAL name: CDistanceEntityInfo: budgeted update of the pairs.
+extern "C" int CDistanceEntityInfo_Slot5_82A45F08(char* p, int* pBudget)
+{
+    if (*(unsigned char*)(p + 0x44))
+        return 1;
+    for (char* pNode = *(char**)(*(char**)(p + 0x50) + 8); pNode; pNode = *(char**)(pNode + 0xC))
+    {
+        void* pFilter = *(void**)(pNode + 4);
+        if ((*(char (**)(void*, void*))(*(char**)pFilter + 0x18))(pFilter, p))
+            return 1;
+    }
+    float fNow = sub_82A165E0(*(void**)(p + 4), *(int*)(*(char**)(p + 4) + 0xA8));
+    if (*(unsigned char*)(p + 0x98))
+        sub_82A45DD8(p + 0x7C);
+    int nStale = *(int*)(*(char**)(p + 4) + 0xA4);
+    while (!*(unsigned char*)(p + 0x98))
+    {
+        if (!*pBudget)
+            return 0;
+        --*pBudget;
+        void* pFirst;
+        void* pSecond;
+        sub_82A45828(p + 0x7C, &pFirst, &pSecond);
+        bool bRejected = false;
+        for (char* pNode = *(char**)(*(char**)(p + 0x50) + 8); pNode; pNode = *(char**)(pNode + 0xC))
+        {
+            void* pFilter = *(void**)(pNode + 4);
+            if ((*(char (**)(void*, void*, int, int))(*(char**)pFilter + 0x10))(pFilter, p, 0, 0))
+            {
+                bRejected = true;
+                break;
+            }
+        }
+        if (!bRejected)
+        {
+            void* pKey = *(void**)(p + 0x9C);
+            int nIndex = sub_82A1D8C0(*(void**)(p + 0x64), pKey);
+            if (nIndex == nStale || fNow - sub_82A165E0(*(void**)(p + 4), nIndex) >= *(float*)(p + 0x3C))
+            {
+                float fOut;
+                sub_82A458D0(p, 0, 0, pKey, &fOut);
+            }
+        }
+        sub_82A45B98(p + 0x7C);
+    }
+    return 1;
+}
+
+extern int sub_82182FD8(void* pCtx, void* pEntity, void* pTarget); // todo callee (retail 82182FD8)
+extern "C" void sub_82179CD8(void* pList);                         // todo callee (retail 82179CD8)
+extern "C" void sub_82179F40(void* pList);                         // todo callee (retail 82179F40)
+
+// retail 82185020 (vtable 820556CC slot 6) - PROVISIONAL name: CSightEntityInfo: processes queued pairs within a budget.
+extern "C" int CSightEntityInfo_Slot6_82185020(char* p, int* pBudget)
+{
+    if (!p[0x44])
+    {
+        float fNow = g_fKynapseNow;
+        int nArg = *(int*)(*(char**)(p + 4) + 0xA4);
+        while (!p[0xC8])
+        {
+            if (!*pBudget)
+                return 0;
+            --*pBudget;
+            void* pEntity = 0;
+            void* pTarget = 0;
+            if (*(void**)(p + 0xB0) && *(void**)(p + 0xC4))
+            {
+                pEntity = *(void**)(*(char**)(p + 0xB0) + 4);
+                pTarget = *(void**)(*(char**)(p + 0xC4) + 4);
+            }
+            int nPair = sub_82182FD8(p, pEntity, pTarget);
+            nPair = sub_82A1D8C0(*(void**)(p + 0x6C), (void*)nPair);
+            float fStamp = sub_82A165E0(*(void**)(p + 4), nPair);
+            if (fStamp != 3.4e38f
+                && (fNow - fStamp >= *(float*)(p + 0x40) || fNow - fStamp >= *(float*)(*(char**)(p + 4) + 0x98)))
+                sub_82A1D938(*(void**)(p + 0x6C), *(unsigned int*)(p + 0xCC), &nArg);
+            sub_82179CD8(p + 0xAC);
+        }
+        sub_82179F40(p + 0xAC);
+    }
+    return 1;
+}
+
+// retail 82A47508 (vtable 820554B4 slot 13) - PROVISIONAL name: CNearestSeenEntityEntityInfo: finds the nearest visible entity.
+extern "C" int CNearestSeenEntityEntityInfo_Slot13_82A47508(char* p, void* pSelf, void** ppOut, char* pDone)
+{
+    char* pIt = p + 0x10;
+    if (pIt[0x18])
+    {
+        *(float*)(p + 0x84) = 3.4e38f;
+        *(void**)(p + 0x80) = 0;
+    }
+    for (unsigned short i = 0; *(int*)(pIt + 0xC) != -1 && i < *(unsigned int*)(p + 0x88); ++i)
+    {
+        if (sub_82A1C488(pIt) != pSelf)
+        {
+            void* pOther = sub_82A1C488(pIt);
+            if (pOther)
+            {
+                float fDistance = 3.4e38f;
+                if (!sub_82A07990(*(void**)(p + 0x78), pSelf, pOther, &fDistance, 1, 0))
+                {
+                    *pDone = 1;
+                    return 0;
+                }
+                if (fDistance < *(float*)(p + 0x84))
+                {
+                    unsigned char bVisible = 0;
+                    if (!sub_821797B8(*(void**)(p + 0x7C), pSelf, pOther, &bVisible, 1, 0))
+                    {
+                        *pDone = 1;
+                        return 0;
+                    }
+                    if (bVisible)
+                    {
+                        *(void**)(p + 0x80) = pOther;
+                        *(float*)(p + 0x84) = fDistance;
+                    }
+                }
+            }
+        }
+        sub_82A1C558(pIt);
+    }
+    if (*(int*)(pIt + 0xC) != -1)
+    {
+        *pDone = 0;
+        return 1;
+    }
+    *ppOut = *(void**)(p + 0x80);
+    *pDone = 1;
+    return 1;
+}
+
+// retail 82184BF8 (vtable 820556CC slot 9) - PROVISIONAL name: CSightEntityInfo: queues the pairs touching a changed vertex.
+extern "C" void CSightEntityInfo_Slot9_82184BF8(char* p, char* pChange)
+{
+    if (p[0x44])
+        return;
+    char* pGraph = *(char**)(pChange + 0x60);
+    if (pGraph == *(char**)(p + 8))
+    {
+        unsigned int nFirst = 0;
+        int nColumn = (int)((unsigned int)(*(char**)(pChange + 0x68) - *(char**)(*(char**)(pGraph + 8) + 4)) / 0x14)
+                    * *(int*)(p + 0x70);
+        int nArg = *(int*)(*(char**)(p + 4) + 0xA4);
+        for (unsigned int i = 0; i < *(unsigned int*)(p + 0x80); ++i)
+        {
+            char* pItem = (*(char***)(p + 0x78))[i];
+            char* pList = *(char**)(pItem + 8);
+            for (char* pNode = *(char**)(pList + 8); pNode; pNode = *(char**)(pNode + 0xC))
+                sub_82A1D938(*(void**)(p + 0x6C),
+                             (unsigned int)(pNode - *(char**)(pList + 4)) / 0x14 + nFirst + nColumn, &nArg);
+            nFirst += *(int*)(pItem + 0x20);
+        }
+    }
+    int nArg2 = *(int*)(*(char**)(p + 4) + 0xA4);
+    int nBase = 0;
+    for (unsigned int j = 0; j < *(unsigned int*)(p + 0x80); ++j)
+    {
+        char* pItem = (*(char***)(p + 0x78))[j];
+        if (!pItem)
+            continue;
+        if (pItem == *(char**)(pChange + 0x60))
+        {
+            int nRow = (unsigned int)(*(char**)(pChange + 0x68) - *(char**)(*(char**)(pItem + 8) + 4)) / 0x14 + nBase;
+            for (char* pNode = *(char**)(*(char**)(*(char**)(p + 8) + 8) + 8); pNode; pNode = *(char**)(pNode + 0xC))
+                sub_82A1D938(*(void**)(p + 0x6C),
+                             (int)((unsigned int)(pNode - *(char**)(*(char**)(*(char**)(p + 8) + 8) + 4)) / 0x14)
+                                 * *(int*)(p + 0x70) + nRow,
+                             &nArg2);
+            return;
+        }
+        nBase += *(int*)(pItem + 0x20);
+    }
+}
+
+extern "C" void sub_82179B98(void* pList, int nArg); // todo callee (retail 82179B98)
+
+// retail 82184A40 (vtable 820556CC slot 11) - PROVISIONAL name: CSightEntityInfo: drops an entity from the pair queues.
+extern "C" void CSightEntityInfo_Slot11_82184A40(char* p, void* pEntity)
+{
+    // ORIGINAL BUG: the loop conditions read both queue heads without null checks
+    do
+    {
+        if (!p[0xA0])
+        {
+            if (*(char**)(p + 0x88) && *(void**)(*(char**)(p + 0x88) + 4) == pEntity)
+                sub_82179B98(p + 0x84, 0);
+            if (*(char**)(p + 0x9C) && *(void**)(*(char**)(p + 0x9C) + 4) == pEntity)
+                sub_82179CD8(p + 0x84);
+        }
+    } while (!p[0xA0] && (*(void**)(*(char**)(p + 0x88) + 4) == pEntity || *(void**)(*(char**)(p + 0x9C) + 4) == pEntity));
+    do
+    {
+        if (!p[0xC8])
+        {
+            if (*(char**)(p + 0xB0) && *(void**)(*(char**)(p + 0xB0) + 4) == pEntity)
+                sub_82179B98(p + 0xAC, 0);
+            if (*(char**)(p + 0xC4) && *(void**)(*(char**)(p + 0xC4) + 4) == pEntity)
+                sub_82179CD8(p + 0xAC);
+        }
+    } while (!p[0xC8] && (*(void**)(*(char**)(p + 0xB0) + 4) == pEntity || *(void**)(*(char**)(p + 0xC4) + 4) == pEntity));
+    if (*(int*)(p + 0x1C) != -1 && *(char**)(p + 0x24) && *(void**)(*(char**)(p + 0x24) + 4) == pEntity)
+        sub_82A1C558(p + 0x10);
+}
+
+extern "C" void sub_82A1E478(void* pState, void* pExtra); // todo callee (retail 82A1E478)
+extern void* sub_82A1B228(void* pObj, const void* pKey);
+extern "C" char unk_82D22B08[];
+
+struct KyVertexResult8205323C
+{
+    const void* m_pVtbl;
+    void*       m_pResult;
+    int         m_nIndex;
+};
+
+struct KyVertexQuery8207CAEC
+{
+    const void* m_pVtbl;
+    float       m_fUnknown04[3];
+    int         m_nUnknown10[16];
+    char        m_Unknown50[8];
+    char        m_bUnknown58;
+};
+
+extern "C" const char unk_8205323C[];
+extern "C" const char unk_8207CAEC[];
+
+// PROVISIONAL name: CNearestReachableVertexEntityInfo vtable slot 13
+int CNearestReachableVertexEntityInfo_Slot13_82A469C0(char* pThis, char* pSelf, void** ppOut, char* pDone)
+{
+    void* pObj = 0;
+    if (*(void**)(pSelf + 0x18))
+        pObj = sub_82A1B228(*(void**)(pSelf + 0x18), unk_82D22B08);
+    if (pObj)
+    {
+        KyVertexResult8205323C result;
+        result.m_pVtbl = unk_8205323C;
+        result.m_pResult = 0;
+        result.m_nIndex = -1;
+        KyVertexQuery8207CAEC query;
+        query.m_pVtbl = unk_8207CAEC;
+        for (int i = 0; i < 3; ++i)
+            query.m_fUnknown04[i] = 0.0f;
+        for (int j = 0; j < 16; ++j)
+            query.m_nUnknown10[j] = 0;
+        query.m_bUnknown58 = 0;
+        sub_82A1E478(&query, &result);
+        typedef char (*FindFn)(void*, void*, void*);
+        if ((*(FindFn**)pObj)[0x20 / 4](pObj, pSelf + 0x30, &query) == 1)
+            *ppOut = result.m_pResult;
+        else
+            *ppOut = 0;
+    }
+    else
+        *ppOut = 0;
+    *pDone = 1;
+    return 1;
+}
+
+extern void* sub_82A19468(void* pEntity, const void* pKey);
+extern "C" char sub_82A1EE48(const float* pTo, const float* pFrom, const float* pDirection, float fA, float fB); // todo callee (retail 82A1EE48)
+extern "C" char unk_82D1E82C[];
+extern "C" char unk_82D1DE78[];
+extern "C" char unk_82D1EB68[];
+
+struct KyEyeCallback82053210
+{
+    unsigned m_nVtbl;
+    void*    m_pEntity;
+};
+
+struct KySightState8207CAEC
+{
+    unsigned m_nVtbl;
+    float    m_afPosition[3];
+    int      m_nUnknown10[16];
+    char     m_Unknown50[8];
+    char     m_bUnknown58;
+};
+
+// PROVISIONAL name: CSightEntityInfo vtable slot 13 (per 820556CC): is the target visible from the eyes.
+int CSightEntityInfo_Slot13_82A48A48(char* pThis, char* pSelf, char* pTarget, unsigned char* pVisible, char* pDone)
+{
+    char* pView = (char*)sub_82A19468(pSelf, unk_82D1E82C);
+    char* pEyes = (char*)sub_82A19468(pSelf, unk_82D1DE78);
+    char* pLook = (char*)sub_82A19468(pSelf, unk_82D1EB68);
+    char* pTargetEyes = (char*)sub_82A19468(pTarget, unk_82D1DE78);
+
+    KySightState8207CAEC from;
+    from.m_nVtbl = 0x8207CAEC;
+    from.m_afPosition[0] = *(float*)(pSelf + 0x30);
+    from.m_afPosition[1] = *(float*)(pSelf + 0x34);
+    from.m_afPosition[2] = *(float*)(pSelf + 0x38);
+    for (int i = 0; i < 16; ++i)
+        from.m_nUnknown10[i] = 0;
+    from.m_bUnknown58 = 0;
+    if (pEyes)
+    {
+        float x = *(float*)(pEyes + 4), y = *(float*)(pEyes + 8), z = *(float*)(pEyes + 0xC);
+        from.m_bUnknown58 = 0;
+        from.m_afPosition[0] = x;
+        from.m_afPosition[1] = y;
+        from.m_afPosition[2] = z;
+    }
+    KySightState8207CAEC to;
+    to.m_nVtbl = 0x8207CAEC;
+    to.m_afPosition[0] = *(float*)(pTarget + 0x30);
+    to.m_afPosition[1] = *(float*)(pTarget + 0x34);
+    to.m_afPosition[2] = *(float*)(pTarget + 0x38);
+    for (int j = 0; j < 16; ++j)
+        to.m_nUnknown10[j] = 0;
+    to.m_bUnknown58 = 0;
+    if (pTargetEyes)
+    {
+        float x = *(float*)(pTargetEyes + 4), y = *(float*)(pTargetEyes + 8), z = *(float*)(pTargetEyes + 0xC);
+        to.m_bUnknown58 = 0;
+        to.m_afPosition[0] = x;
+        to.m_afPosition[1] = y;
+        to.m_afPosition[2] = z;
+    }
+    KyEyeCallback82053210 selfCallback;
+    selfCallback.m_pEntity = pSelf;
+    selfCallback.m_nVtbl = 0x82053210;
+    sub_82A1E478(&from, &selfCallback);
+    KyEyeCallback82053210 targetCallback;
+    targetCallback.m_nVtbl = 0x82053210;
+    targetCallback.m_pEntity = pTarget;
+    sub_82A1E478(&to, &targetCallback);
+
+    float afDirection[3];
+    afDirection[0] = *(float*)(pSelf + 0x48);
+    afDirection[1] = *(float*)(pSelf + 0x4C);
+    afDirection[2] = *(float*)(pSelf + 0x50);
+    if (pView)
+    {
+        float fAngleA = *(float*)(pView + 4);
+        float fAngleB = *(float*)(pView + 8);
+        if (pLook)
+        {
+            afDirection[0] = *(float*)(pLook + 4);
+            afDirection[1] = *(float*)(pLook + 8);
+            afDirection[2] = *(float*)(pLook + 0xC);
+        }
+        if (!sub_82A1EE48(to.m_afPosition, from.m_afPosition, afDirection, fAngleB, fAngleA))
+        {
+            *pVisible = 0;
+            *pDone = 1;
+            return 1;
+        }
+    }
+    unsigned char bVisible = 1;
+    if (sub_821797B8(*(void**)(pThis + 0xD8), pSelf, pTarget, &bVisible, 1, 0) == 0)
+        return 0;
+    *pVisible = bVisible;
+    *pDone = 1;
+    return 1;
+}

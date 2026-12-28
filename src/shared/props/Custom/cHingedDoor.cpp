@@ -104,7 +104,7 @@ struct sHingedDoorDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sHingedDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sHingedDoorDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_82529050() // retail 82529050
 {
@@ -128,4 +128,13 @@ const Fun_Runtime::cClass& cHingedDoor_RetClass_8252DDA8(char* pThis)
 bool cHingedDoor_IsA_8252DDF0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cHingedDoor*>(pThis - 0x16C)->cHingedDoor::IsA(testClass);
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_825291D8(void* pThis, unsigned nFlags);
+
+// retail 8252DBF8
+void* cHingedDoor_DtorThunk_8252DBF8(char* pThis, unsigned nFlags)
+{
+    return sub_825291D8(pThis - 0x1a0, nFlags);
 }

@@ -140,6 +140,7 @@ public:
     void AddCallBack_82592658(void* pTarget, unsigned uArg, int nType, int nCount, bool bFlag);
     void AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, int nType, int nCount);
     void sub_8258BCE0(); // retail 8258BCE0
+    void HandleMessage_8258BCB0(const int* pMessage); // retail 8258BCB0 PROVISIONAL name
     void Unknown8258BE40(); // retail 8258BE40 PROVISIONAL name
     const Fun_Runtime::cClass& RetClass() const; // retail 82582498 (non-virtual here: the vtable is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825824A8 (non-virtual here)
@@ -437,4 +438,20 @@ void cCallBackManager_Slot1_82592FB0(char* pThis, char* pChecksum)
     *pSum = (float)(int)*(short*)(pThis + 0xE) + *pSum;
     *pCount = *pCount + 1;
     *pSum = (float)(int)*(unsigned char*)(pThis + 0x10) + *pSum;
+}
+
+// retail 8258BCB0 (PROVISIONAL name): vtable 820D32F0 slot 31; while the flag at +8 is set, dispatches message 0 / 0x10D
+void cCallBackManager::HandleMessage_8258BCB0(const int* pMessage)
+{
+    if (reinterpret_cast<const unsigned char*>(this)[8] == 0)
+        return;
+    switch (*pMessage)
+    {
+    case 0:
+        Unknown8258BE40();
+        break;
+    case 0x10D:
+        sub_8258BCE0();
+        break;
+    }
 }

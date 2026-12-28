@@ -49,15 +49,25 @@ CONFIG_VALUE(cConfigFloat, 2, HUDConfigFloat_Construct_823D7BE0, 0x8, *(float*)&
 CONFIG_VALUE(cConfigVector2, 3, HUDConfigVector2_Construct_823D7D00, 0xc, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f;)
 CONFIG_VALUE(cConfigVector3, 4, HUDConfigVector3_Construct_823D7EC8, 0x10, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f; *(float*)&m_Data[8] = 0.0f;)
 
+class cConfigString : public cConfigValue // PROVISIONAL name: type 0, holds the raw text (vtable 820A7B24)
+{
+public:
+    cConfigString() {}
+    cConfigString(const std::wstring& value) { m_Value = value; }
+    virtual int GetType() { return 0; }
+    std::wstring m_Value;
+};
+
 class HUD_cConfigFile // PROVISIONAL name: one loaded config file
 {
 public:
+    cConfigValue* GetString_82404E18(const std::wstring& name);
     cConfigValue* GetInt_82405058(const std::wstring& name);
     cConfigValue* GetFloat_82405268(const std::wstring& name);
     cConfigValue* GetVector2_82405478(const std::wstring& name);
     cConfigValue* GetVector3_82405690(const std::wstring& name);
 
-    std::map<std::wstring, void*> m_Unparsed;               // entries not yet converted
+    std::map<std::wstring, std::wstring> m_Unparsed;        // entries not yet converted
     std::map<std::wstring, cConfigValue*> m_Values;
 };
 
@@ -70,7 +80,7 @@ cConfigValue* HUD_cConfigFile::Method(const std::wstring& name)                 
     std::map<std::wstring, cConfigValue*>::iterator itValue = m_Values.find(key);                           \
     if (itValue != m_Values.end())                                                                          \
         return itValue->second->GetType() == Type ? itValue->second : s_pDefault;                           \
-    std::map<std::wstring, void*>::iterator itEntry = m_Unparsed.find(key);                                 \
+    std::map<std::wstring, std::wstring>::iterator itEntry = m_Unparsed.find(key);                                 \
     if (itEntry == m_Unparsed.end())                                                                        \
         return s_pDefault;                                                                                  \
     void* pMem = new((eMemType)0x33, HUD_CONFIG_FILE, 0xdf) char[Size];                                     \
@@ -81,6 +91,24 @@ cConfigValue* HUD_cConfigFile::Method(const std::wstring& name)                 
 }
 
 #define HUD_CONFIG_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\Base/HUD_cConfig.cpp"
+
+// retail 82404E18
+cConfigValue* HUD_cConfigFile::GetString_82404E18(const std::wstring& name)
+{
+    std::wstring key(name);
+    sub_82186880(key);
+    static cConfigValue* s_pDefault = new((eMemType)0x33, HUD_CONFIG_FILE, 0xc3) cConfigString;
+    std::map<std::wstring, cConfigValue*>::iterator itValue = m_Values.find(key);
+    if (itValue != m_Values.end())
+        return itValue->second->GetType() == 0 ? itValue->second : s_pDefault;
+    std::map<std::wstring, std::wstring>::iterator itEntry = m_Unparsed.find(key);
+    if (itEntry == m_Unparsed.end())
+        return s_pDefault;
+    cConfigValue* pValue = new((eMemType)0x33, HUD_CONFIG_FILE, 0xdf) cConfigString(itEntry->second);
+    m_Unparsed.erase(itEntry);
+    m_Values.insert(std::map<std::wstring, cConfigValue*>::value_type(key, pValue));
+    return pValue;
+}
 
 // retail 82405058, 82405268, 82405478, 82405690
 CONFIG_GETTER(GetInt_82405058, cConfigInt, 1, HUDConfigInt_Construct_823D7AB8, 0x8)

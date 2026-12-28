@@ -6,21 +6,7 @@
 #include <ppcintrinsics.h>
 #include <xboxmath.h>
 
-extern __declspec(thread) char* t_pMonitorStream;       // TLS slot 0 (r13+0): hkMonitorStream, cursor at +0xC, end at +0x10
-extern unsigned long long* g_pUnknown82BA1BE8;          // retail 82BA1BE8 (pointer to the 64-bit value stamped into timer commands)
-
-static __forceinline void hkMonitorStream_AddTimerCommand(const char* pName)
-{
-    char* pStream = t_pMonitorStream;
-    unsigned* pCmd = *(unsigned**)(pStream + 0xC);
-    if (pCmd < *(unsigned**)(pStream + 0x10))
-    {
-        pCmd[0] = (unsigned)pName;
-        pCmd[1] = (unsigned)__mftb();
-        pCmd[2] = (unsigned)(*g_pUnknown82BA1BE8 >> 32);
-        *(unsigned**)(pStream + 0xC) = pCmd + 3;
-    }
-}
+#include "../hkMonitorStream.h"
 
 typedef void* (*GetChildShapeFn)(void* pThis, unsigned nKey, void* pBuffer);
 typedef unsigned (*GetKeyFn)(void* pThis);

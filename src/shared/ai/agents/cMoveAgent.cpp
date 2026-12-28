@@ -904,7 +904,7 @@ bool sub_821905C8(void* pAgent, void* pArg)
 {
     char* p = (char*)pAgent;
     typedef void* (*tGet)(void*);
-    if ((*(tGet**)p)[0x10 / 4](p) == g_Unknown82DECB5C)
+    if (g_Unknown82DECB5C == (*(tGet**)p)[0x10 / 4](p))
     {
         char* q = *(char**)(*(char**)(p + 0x128) + 0x124);
         char* pChar = q ? q - 0x20 : 0;

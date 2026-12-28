@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ai/cPointLockQuery.h"
 
 extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
@@ -637,4 +638,423 @@ extern "C" void CGapDynamicAvoidance_Slot12_82A42F70(char* p)
 #undef KY_F
 #undef KY_I
 #undef KY_B
+}
+
+extern "C" void* sub_82A19468(int nObj, unsigned nKey);             // todo callee: property lookup (retail 82A19468)
+extern "C" void* sub_82A3F728(void* pMem, int nCount);              // todo callee: constructor of the 0x1C-byte pool (retail 82A3F728)
+extern "C" int sub_82A19558(void* pEntity);                         // todo callee: entity slot index (retail 82A19558)
+extern "C" void sub_82A443E0(void* pManager, void* pRecord);        // todo callee (retail 82A443E0)
+extern "C" float g_fKynapseNow;                                     // retail 82D1FF14
+
+// retail 82A3FBC8 (vtable 82055038 slot 4) - PROVISIONAL name: CGapDynamicAvoidance: resolves its services.
+extern "C" int CGapDynamicAvoidance_Slot4_82A3FBC8(char* p)
+{
+    *(int*)(p + 0x4C) = sub_82A15580(g_pKynapseTimer, (void*)0x82D20B58);
+    int nGapManager = sub_82A15580(g_pKynapseTimer, (void*)0x82D29EC4);
+    *(int*)(p + 0x50) = nGapManager;
+    if (!nGapManager)
+        return 0;
+    *(void**)(p + 0x6C) = sub_82A19468(*(int*)(p + 0x58), 0x82D1D6EC);
+    *(void**)(p + 0x68) = sub_82A19468(*(int*)(p + 0x58), 0x82D1DB3C);
+    int nCount = 1 - (int)(*(float*)(p + 0x40) / *(float*)(p + 0xC) * -2.0f);
+    void* pPool = sub_82185520(0x1C);
+    if (pPool)
+        pPool = sub_82A3F728(pPool, nCount);
+    else
+        pPool = 0;
+    *(void**)(p + 0xD0) = pPool;
+    if (*(float*)(p + 0x44) != 0.0f && *(float*)(p + 0x3C) != 0.0f)
+        *(float*)(p + 0x100) = 1.0f / (*(float*)(p + 0x3C) * *(float*)(p + 0x44));
+    return 1;
+}
+
+// retail 82A41BB8 (vtable 82055038 slot 14) - PROVISIONAL name: CGapDynamicAvoidance: consumes the pending gap.
+extern "C" void CGapDynamicAvoidance_Slot14_82A41BB8(char* p)
+{
+    char* pGap = *(char**)(p + 0xEC);
+    if (*(int*)(*(char**)(p + 0xD0) + 0x14) != 1)
+    {
+        if (*(float*)(pGap + 0x18) != 0.0f)
+        {
+            void* pTest = *(void**)(p + 0x48);
+            typedef char (*TestFn)(void*, const void*, const void*);
+            if (!(*(TestFn*)(*(char**)pTest + 0x50))(pTest, p + 0x5C, pGap + 8)
+                || !(*(TestFn*)(*(char**)pTest + 0x50))(pTest, *(char**)(p + 0xEC) + 8, p + 0x80))
+            {
+                *(int*)(p + 0x8C) = *(int*)(p + 0x80);
+                *(int*)(p + 0x90) = *(int*)(p + 0x84);
+                *(int*)(p + 0x94) = *(int*)(p + 0x88);
+                *(float*)(p + 0xE0) = 0.0f;
+                *(float*)(p + 0xD8) = 0.0f;
+                *(float*)(p + 0xDC) = 0.0f;
+                if (*(int*)(p + 0x108) != 5 && *(int*)(p + 0x108) != 4)
+                    *(int*)(p + 0x108) = 2;
+                *(char**)(p + 0xEC) = *(char**)(*(char**)(p + 0xEC) + 0x28);
+                if (!*(char**)(p + 0xEC))
+                {
+                    *(int*)(p + 0xF4) = *(int*)(p + 0x24);
+                    *(int*)(p + 0x108) = 5;
+                }
+                return;
+            }
+        }
+        pGap = *(char**)(p + 0xEC);
+    }
+    *(int*)(p + 0x8C) = *(int*)(pGap + 8);
+    *(int*)(p + 0x90) = *(int*)(pGap + 0xC);
+    *(int*)(p + 0x94) = *(int*)(pGap + 0x10);
+    pGap = *(char**)(p + 0xEC);
+    int nValue = *(int*)(pGap + 0x18);
+    *(int*)(p + 0xD4) = nValue;
+    *(int*)(p + 0xD8) = nValue;
+    *(int*)(p + 0xE0) = *(int*)(pGap + 0x1C);
+    *(int*)(p + 0xDC) = *(int*)(pGap + 0x14);
+    *(int*)(p + 0xE4) = *(int*)(pGap + 0x20);
+    *(int*)(p + 0xEC) = 0;
+    if (*(int*)(p + 0x108) != 4)
+        *(int*)(p + 0x108) = 0;
+}
+
+struct KyVec3Av { float x, y, z; };
+
+struct KyAvoidSlot82A44C08
+{
+    int m_nOwner;
+    float m_vPos[3];
+    float m_fExpiry;
+    int m_n14;
+    int m_n18;
+    int m_nIndex;
+};
+
+struct KyRecord82A443E0
+{
+    void* m_pEntity;
+    float m_vPos[3];
+    float m_fTime;
+    int m_nCellX;
+    int m_nCellZ;
+    int m_nIndex;
+};
+
+static int KyFloorToInt82A44C08(float f)
+{
+    int n = (int)f;
+    if (f < 0.0f)
+        --n;
+    return n;
+}
+
+// retail 82A44C08 (vtable 820552E0 slot 4) - PROVISIONAL name: CPointLockManager: refreshes every entity's locks.
+extern "C" void CPointLockManager_Slot4_82A44C08(char* p)
+{
+    float fNow = g_fKynapseNow;
+    for (char* pNode = *(char**)(*(char**)((char*)g_pKynapseTimer + 0x14) + 8); pNode; pNode = *(char**)(pNode + 0xC))
+    {
+        char* pEntity = *(char**)(pNode + 4);
+        int nSlot = sub_82A19558(pEntity);
+        KyAvoidSlot82A44C08* pSlot = (KyAvoidSlot82A44C08*)(*(char**)(p + 4) + *(int*)(p + 0xC) * nSlot * 0x20);
+        const float* pPos = (const float*)(pEntity + 0x30);
+        float z = pPos[2] - pSlot->m_vPos[2];
+        float x = pPos[0] - pSlot->m_vPos[0];
+        float y = pPos[1] - pSlot->m_vPos[1];
+        if (pSlot->m_fExpiry == 0.0f || z * z + y * y + x * x > *(float*)(p + 0x18))
+        {
+            if (pSlot->m_nOwner)
+                pSlot->m_nOwner = 0;
+            *(KyVec3Av*)pSlot->m_vPos = *(const KyVec3Av*)pPos;
+            pSlot->m_fExpiry = *(float*)(p + 0x14) + fNow;
+        }
+        else if (pSlot->m_fExpiry < fNow)
+        {
+            KyRecord82A443E0 record;
+            record.m_pEntity = pEntity;
+            record.m_vPos[0] = pPos[0];
+            record.m_vPos[1] = pPos[1];
+            record.m_vPos[2] = pPos[2];
+            record.m_nCellX = KyFloorToInt82A44C08(pSlot->m_vPos[0] / *(float*)(p + 0x1C));
+            record.m_nCellZ = KyFloorToInt82A44C08(pSlot->m_vPos[2] / *(float*)(p + 0x1C));
+            record.m_fTime = *(float*)(p + 0x10) + fNow;
+            record.m_nIndex = pSlot->m_nIndex;
+            sub_82A443E0(p, &record);
+        }
+        unsigned nIndex = *(int*)(p + 0xC) * nSlot + 1;
+        unsigned nEnd = (nSlot + 1) * *(int*)(p + 0xC);
+        for (; nIndex < nEnd; ++nIndex)
+        {
+            KyAvoidSlot82A44C08* pOther = (KyAvoidSlot82A44C08*)(*(char**)(p + 4) + nIndex * 0x20);
+            if (pOther->m_nOwner && pOther->m_fExpiry < fNow)
+                pOther->m_nOwner = 0;
+        }
+    }
+}
+
+extern "C" char sub_82A271F0(void* pThis);                              // todo callee: base init (retail 82A271F0)
+extern "C" void sub_82A14F98(void* pManager, void* pfnCallback, void* pThis); // todo callee (retail 82A14F98)
+
+// retail 82A44AC0 (vtable 820552E0 slot 1) - PROVISIONAL name: CPointLockManager: allocates the lock table.
+extern "C" int CPointLockManager_Slot1_82A44AC0(char* p)
+{
+    if (!sub_82A271F0(p))
+        return 0;
+    unsigned nCount = *(int*)((char*)g_pKynapseTimer + 0x10) * *(int*)(p + 0xC);
+    KyAvoidSlot82A44C08* pSlots = (KyAvoidSlot82A44C08*)sub_82185520(nCount > 0x7FFFFFF ? 0xFFFFFFFF : nCount * 0x20);
+    if (pSlots)
+    {
+        KyAvoidSlot82A44C08* pSlot = pSlots;
+        for (int i = (int)nCount - 1; i >= 0; --i, ++pSlot)
+        {
+            pSlot->m_nOwner = 0;
+            pSlot->m_vPos[0] = 0;
+            pSlot->m_vPos[1] = 0;
+            pSlot->m_vPos[2] = 0;
+            pSlot->m_n14 = 0x7FFFFFFF;
+            pSlot->m_fExpiry = 3.4e38f;
+            pSlot->m_n18 = 0x7FFFFFFF;
+            pSlot->m_nIndex = -1;
+        }
+    }
+    *(KyAvoidSlot82A44C08**)(p + 4) = pSlots;
+    int* pOrder = (int*)sub_82185520(nCount > 0x3FFFFFFF ? 0xFFFFFFFF : nCount * 4);
+    *(int**)(p + 8) = pOrder;
+    for (unsigned i = 0; i < nCount; ++i)
+    {
+        (*(KyAvoidSlot82A44C08**)(p + 4))[i].m_nIndex = i;
+        (*(int**)(p + 8))[i] = i;
+    }
+    sub_82A14F98(g_pKynapseTimer, (void*)0x82A443D0, p);
+    return 1;
+}
+
+extern "C" char sub_82A09BB0(void* pSource, unsigned int nIndex, void** ppOut); // todo callee (retail 82A09BB0)
+extern "C" char sub_82A09B70(void* pSource, unsigned int nIndex, float* pOut);  // todo callee (retail 82A09B70)
+
+struct KyHidingCandidate
+{
+    int m_nId;
+    float m_afPosition[3];
+};
+
+// retail 82A04568 (vtable 820531C8 slot 15) - PROVISIONAL name: CHidingTraversal: rejects a candidate that is taken.
+extern "C" int CHidingTraversal_Slot15_82A04568(char* p, KyHidingCandidate* pCandidate)
+{
+    if (*(int*)(p + 0x38) != -1)
+        return 0;
+    if (*(cPointLockQuery**)(p + 0x58))
+    {
+        float fRadius = g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+        void* pRecord = (void*)sub_82A19468(*(int*)(*(char**)(*(char**)(p + 0x3C) + 8) + 0x14), 0x82D1D6EC);
+        if (pRecord)
+            fRadius = *(float*)((char*)pRecord + 4);
+        for (void** ppEntry = (*(cPointLockQuery**)(p + 0x58))->FindFirst(pCandidate->m_afPosition, fRadius * fRadius * 4.0f);
+             ppEntry; ppEntry = (*(cPointLockQuery**)(p + 0x58))->FindNext())
+        {
+            if (*ppEntry != *(void**)(*(char**)(*(char**)(p + 0x3C) + 8) + 0x14))
+            {
+                float fOther = g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+                pRecord = (void*)sub_82A19468((int)*ppEntry, 0x82D1D6EC);
+                if (pRecord)
+                    fOther = *(float*)((char*)pRecord + 4);
+                float fSum = fOther + fRadius;
+                float* pPos = (float*)ppEntry + 1;
+                float x = pPos[0] - pCandidate->m_afPosition[0];
+                float y = pPos[1] - pCandidate->m_afPosition[1];
+                float z = pPos[2] - pCandidate->m_afPosition[2];
+                if (z * z + (y * y + x * x) < fSum * fSum)
+                    return 1;
+            }
+        }
+    }
+    void* pItem = 0;
+    for (unsigned int i = 0; i < *(unsigned int*)(*(char**)(p + 0x3C) + 0x48); ++i)
+    {
+        if (sub_82A09BB0(*(void**)(p + 0x3C), i, &pItem) == 1
+            && (*(char (**)(void*, const float*, void*))(p + 0x44))(pItem, pCandidate->m_afPosition, *(void**)(p + 0x4C)))
+            return 1;
+    }
+    float afPoint[3];
+    afPoint[0] = ((const float*)0x82D224A8)[0];
+    afPoint[1] = ((const float*)0x82D224A8)[1];
+    afPoint[2] = ((const float*)0x82D224A8)[2];
+    for (unsigned int j = 0; j < *(unsigned int*)(*(char**)(p + 0x3C) + 0x3C); ++j)
+    {
+        if (sub_82A09B70(*(void**)(p + 0x3C), j, afPoint) == 1
+            && (*(char (**)(float*, const float*, void*))(p + 0x40))(afPoint, pCandidate->m_afPosition, *(void**)(p + 0x48)))
+            return 1;
+    }
+    *(int*)(p + 0x38) = pCandidate->m_nId;
+    return 0;
+}
+
+#include "fundamental/Vector.h"
+#include "fundamental/Memory.h"
+#include "ai/cSpatialQuery.h"
+
+extern "C" int g_nUnknown82BA2E90; // retail 82BA2E90
+
+// PROVISIONAL name: CGapDynamicAvoidance vtable slot 8 (per 82055038): collects the nearby agents.
+extern "C" void CGapDynamicAvoidance_Slot8_82A41900(char* p)
+{
+    p[0xF1] = 0;
+    if (*(int*)(p + 0xEC) != 0)
+        return;
+    float* pLast = (float*)(p + 0x5C);
+    float* pPrev = (float*)(p + 0x8C);
+    float fDx = pPrev[0] - pLast[0];
+    float fDy = pPrev[1] - pLast[1];
+    float fDz = pPrev[2] - pLast[2];
+    if (sqrtf(fDz * fDz + fDy * fDy + fDx * fDx) * *(float*)(p + 0x104) < *(float*)(p + 8))
+    {
+        pPrev[0] = *(float*)(p + 0x80);
+        pPrev[1] = *(float*)(p + 0x84);
+        pPrev[2] = *(float*)(p + 0x88);
+    }
+    float fNow = g_fKynapseNow;
+    if (p[0xF0])
+        p[0xF0] = 0;
+    else if (fNow < *(float*)(p + 0xCC))
+        return;
+    *(float*)(p + 0xCC) = *(float*)(p + 8) + fNow;
+    g_nUnknown82BA2E90 = sub_82A19558(*(void**)(p + 0x58));
+    p[0xF1] = 1;
+    float fRange = *(float*)(p + 0xC8) * *(float*)(p + 0x104) + 0.5f;
+    float fValue = *(float*)(p + 0x3C);
+    if (!(fValue < fRange))
+        fValue = fRange;
+    *(float*)(p + 0xC0) = fValue;
+    sub_82A40488(*(void**)(p + 0x50), -*(float*)(p + 0x40), *(float*)(p + 0x40), fValue);
+
+    typedef char (*FilterFn)(void*, void*);
+    typedef void (*AddFn)(char*, void*);
+    cSpatialQuery* pQuery = *(cSpatialQuery**)(p + 0x4C);
+    if (pQuery)
+    {
+        for (cSpatialObject* pObject = pQuery->Find((const Fun_Runtime::Vec3*)pLast, *(float*)(p + 4)); pObject;
+             pObject = (*(cSpatialQuery**)(p + 0x4C))->Next())
+        {
+            if ((void*)pObject != *(void**)(p + 0x58))
+            {
+                FilterFn pfnFilter = *(FilterFn*)(p + 0x54);
+                if (!pfnFilter || pfnFilter(*(void**)(p + 0x58), pObject) == 1)
+                    (*(AddFn**)p)[0x24 / 4](p, pObject);
+            }
+        }
+    }
+    else
+    {
+        for (sSpatialNode* pNode = g_pSpatialGrid->m_pObjects->m_pFirst; pNode; pNode = pNode->m_pNext)
+        {
+            cSpatialObject* pObject = pNode->m_pObject;
+            if ((void*)pObject != *(void**)(p + 0x58))
+            {
+                FilterFn pfnFilter = *(FilterFn*)(p + 0x54);
+                if (!pfnFilter || pfnFilter(*(void**)(p + 0x58), pObject) == 1)
+                {
+                    float fRadius = *(float*)(p + 4);
+                    float x = pLast[0] - pObject->m_afPosition[0];
+                    float y = pLast[1] - pObject->m_afPosition[1];
+                    float z = pLast[2] - pObject->m_afPosition[2];
+                    if (z * z + y * y + x * x < fRadius * fRadius)
+                        (*(AddFn**)p)[0x24 / 4](p, pObject);
+                }
+            }
+        }
+    }
+}
+
+#include <math.h>
+
+extern "C" float g_fKynapse82D1FF24;
+extern "C" float g_fKynapse82BA2EA4;
+extern float* sub_82A117B0(float* pOut, float* pDirection); // todo callee (retail 82A117B0)
+
+struct KySteeringOutput82A41EB8
+{
+    float m_fSpeed;
+    float m_afDirection[3];
+    float m_afAvoidance[3];
+    bool  m_bAvoid;
+    bool  m_bUnknown1D;
+};
+
+// PROVISIONAL name: CGapDynamicAvoidance vtable slot 15 (per 82055038): builds the steering output.
+extern "C" void CGapDynamicAvoidance_Slot15_82A41EB8(char* p, KySteeringOutput82A41EB8* pOut)
+{
+    pOut->m_fSpeed = *(float*)(p + 0xE4);
+    float fDx = *(float*)(p + 0x8C) - *(float*)(p + 0x5C);
+    float fDz = *(float*)(p + 0x94) - *(float*)(p + 0x64);
+    if (fDx == 0.0f && fDz == 0.0f)
+    {
+        float* pVelocity = (float*)(*(char**)(p + 0x58) + 0x48);
+        pOut->m_afDirection[0] = pVelocity[0];
+        pOut->m_afDirection[1] = pVelocity[1];
+        pOut->m_afDirection[2] = pVelocity[2];
+    }
+    else
+    {
+        float fScale = 1.0f / sqrtf(fDz * fDz + fDx * fDx);
+        bool bTurned = false;
+        if (p[0x2C])
+        {
+            float* pForward = (float*)(*(char**)(p + 0x58) + 0x48);
+            float fDot = (fDx * pForward[0] + pForward[2] * fDz + pForward[1] * 0.0f) * fScale;
+            if (fDot < 0.0f)
+                fDot = 0.0f;
+            else if (fDot > 1.0f)
+                fDot = 1.0f;
+            float fStep = g_fKynapse82D1FF24;
+            if (fStep > 1.0f)
+                fStep = 1.0f;
+            float fAngle = *(float*)(p + 0x30) * g_fKynapse82BA2EA4 * fStep;
+            if (fAngle > 3.1415927f)
+                fAngle = 3.1415927f;
+            float fCos = (float)cos(fAngle);
+            if (!(fDot > fCos))
+            {
+                float fForwardX = pForward[0];
+                float fForwardY = pForward[1];
+                float fForwardZ = pForward[2];
+                float fSin;
+                if (fForwardX * fDz - fForwardZ * fDx < 0.0f)
+                    fSin = -(float)sin(fAngle);
+                else
+                    fSin = (float)sin(fAngle);
+                pOut->m_afDirection[0] = fForwardX * fCos - fSin * fForwardZ;
+                pOut->m_afDirection[1] = fForwardY;
+                pOut->m_afDirection[2] = fSin * fForwardX + fForwardZ * fCos;
+                bTurned = true;
+            }
+        }
+        if (!bTurned)
+        {
+            pOut->m_afDirection[2] = fDz * fScale;
+            pOut->m_afDirection[1] = fScale * 0.0f;
+            pOut->m_afDirection[0] = fDx * fScale;
+        }
+    }
+    pOut->m_bAvoid = false;
+    float* pDirection = (float*)(p + 0xB4);
+    float fLow = *(float*)(p + 0x34);
+    float fCross = fabsf(pDirection[2] * fDx - pDirection[0] * fDz);
+    float fHigh;
+    if (p[0xF8])
+    {
+        fLow *= 0.9f;
+        fHigh = *(float*)(p + 0x38);
+    }
+    else
+        fHigh = *(float*)(p + 0x38) * 0.9f;
+    if (fCross > fLow && fCross < fHigh)
+    {
+        float afVector[4];
+        pOut->m_bAvoid = true;
+        p[0xF8] = 1;
+        float* pVector = sub_82A117B0(afVector, pDirection);
+        pOut->m_afAvoidance[0] = pVector[0];
+        pOut->m_afAvoidance[1] = pVector[1];
+        pOut->m_afAvoidance[2] = pVector[2];
+    }
+    else
+        p[0xF8] = 0;
+    pOut->m_bUnknown1D = false;
 }

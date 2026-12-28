@@ -542,19 +542,19 @@ int* sub_8247B000(int* pResult, char* pThis, char* pMsg)
     int* pObj;
     if (*(int*)(pThis + 0x40) == 0 ||
         (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
-         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+         ((unsigned char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
         pOwner = 0;
     else
         pOwner = *(char**)(pThis + 0x40);
     sub_82462E60(pMsg + 5, pOwner + 0x4E0);
     char* pTarget = sub_82391680(*(int*)(pMsg + 0x35), &g_nClass_82C3E470);
     if (pTarget != 0 &&
-        ((char(*)(int*, int))(*(int**)(pTarget + 0x34))[1])((int*)(pTarget + 0x34), g_nTypeArg_830747B4) != '\0')
+        ((unsigned char(*)(int*, int))(*(int**)(pTarget + 0x34))[1])((int*)(pTarget + 0x34), g_nTypeArg_830747B4) != '\0')
     {
         int* pSub;
         if (*(int*)(pOwner + 0xA0) == 0 ||
             (pSub = (int*)(*(char**)(pOwner + 0xA0) + 0x34),
-             ((char(*)(int*, int))((int*)*pSub)[1])(pSub, g_nTypeArg_82E523F0) == '\0'))
+             ((unsigned char(*)(int*, int))((int*)*pSub)[1])(pSub, g_nTypeArg_82E523F0) == '\0'))
             pOwner = 0;
         else
             pOwner = *(char**)(pOwner + 0xA0);

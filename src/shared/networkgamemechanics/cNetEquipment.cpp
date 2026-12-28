@@ -101,17 +101,17 @@ unsigned char cNetEquipment_SyncRecordField_824743D8(char* pThis, unsigned char 
 typedef void (*NetEquipVfnToggle_t)(void* pRet, char* pThis);
 unsigned int* cNetEquipment_ApplyStateFlag_82474478(unsigned int* pOut, char* pThis, int nUnused, char* pRec)
 {
-    if (g_pSessionBlock_82DE3EA8 == 0) {
+    if ((unsigned int)g_pSessionBlock_82DE3EA8 == 0) {
         unsigned char nFlag = (unsigned char)pThis[0x170];
         if (nFlag != (unsigned char)pRec[2]) {
             unsigned char ret[8];
             unsigned char nNew;
-            if (nFlag == 0) {
-                (*(NetEquipVfnToggle_t*)(*(char**)pThis + 0x84))(ret, pThis);
-                nNew = 0;
-            } else {
+            if (nFlag != 0) {
                 (*(NetEquipVfnToggle_t*)(*(char**)pThis + 0x80))(ret, pThis);
                 nNew = 1;
+            } else {
+                (*(NetEquipVfnToggle_t*)(*(char**)pThis + 0x84))(ret, pThis);
+                nNew = 0;
             }
             pRec[2] = nNew;
         }

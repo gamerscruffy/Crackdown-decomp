@@ -294,6 +294,23 @@ void cWaterZone_Slot6_824E9E98(char* pThis)
     sub_82981F68(g_pWorld82DE3EEC, *(void**)(pThis + 0x10));
 }
 
+// retail 824E9EB0 (PROVISIONAL name, sole caller is in cWaterZone): true when nKey is in the list at +0x90 (count +0x94),
+// returned as a one-byte class through the hidden pointer.
+struct sWaterZoneFound
+{
+    sWaterZoneFound(bool b) : m_b(b) {}
+    bool m_b;
+};
+sWaterZoneFound cWaterZone_ListContains_824E9EB0(char* pThis, unsigned int nKey)
+{
+    for (int i = 0; i < *(int*)(pThis + 0x94); ++i)
+    {
+        if ((*(unsigned int**)(pThis + 0x90))[i] == nKey)
+            return sWaterZoneFound(true);
+    }
+    return sWaterZoneFound(false);
+}
+
 // retail 824EB3D8: vtable 820B378C slot 7 - true when the pointer at +0x10 is set
 bool cWaterZone_Slot7_824EB3D8(char* pThis)
 {

@@ -14,7 +14,7 @@ class cCar
 public:
     void* Unknown82480990() const; // retail 82480990 PROVISIONAL name: the cCarDamageProfile* at +0x1964
     void Unknown82480958(); // retail 82480958 PROVISIONAL name: calls vslot 0 (destructor slot) with flag 0
-    void Unknown82480830(); // retail 82480830 PROVISIONAL name: empty vslot, directly before Unknown82480838
+    void Unknown82480830(int* pMsg); // retail 82480830 PROVISIONAL name: base-forwarding vslot, directly before Unknown82480838
     unsigned char Unknown82480838() const; // retail 82480838 PROVISIONAL name: byte at [+0x11E0]+0x210
     const char* RetName() const; // retail 82480948 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 82480848 (non-virtual here: the base chain is unmodelled)
@@ -236,7 +236,8 @@ void* cCar::Unknown82480990() const
 }
 
 // retail 82480830: empty
-void cCar::Unknown82480830() {}
+extern void sub_824C6FB8(char* pThis, int* pMsg); // retail 824C6FB8
+void cCar::Unknown82480830(int* pMsg) { sub_824C6FB8(reinterpret_cast<char*>(this), pMsg); }
 
 // retail 82480838: byte at [+0x11E0]+0x210
 unsigned char cCar::Unknown82480838() const
@@ -266,4 +267,13 @@ bool cCar_IsA_824F1E08(char* pThis, const Fun_Runtime::cClass& testClass)
 const Fun_Runtime::cClass& cCar_RetClass_824F1F68(char* pThis)
 {
     return reinterpret_cast<const cCar*>(pThis - 0x16C)->cCar::RetClass();
+}
+
+// ---- adjustor thunks in the secondary vtables (PROVISIONAL names): this -= N, tail-call the deleting destructor ----
+extern void* sub_824C21E8(void* pThis, unsigned nFlags);
+
+// retail 824F1D38
+void* cCar_DtorThunk_824F1D38(char* pThis, unsigned nFlags)
+{
+    return sub_824C21E8(pThis - 0x1a0, nFlags);
 }

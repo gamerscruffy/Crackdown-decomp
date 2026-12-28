@@ -661,7 +661,7 @@ struct sWeaponDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sWeaponDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sWeaponDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_82368820() // retail 82368820
 {
@@ -741,7 +741,7 @@ void cWeapon::Unknown82369A80()
 unsigned cWeapon::Unknown82369BA8()
 {
     typedef float (*tFloatVirtual)(cWeapon* pThis);
-    typedef char (*tReady)(void* pSub);
+    typedef unsigned char (*tReady)(void* pSub);
     typedef void (*tNotify)(void* pOwner, void* pData);
     char* p = (char*)this;
     *(float*)(p + 0x4B4) = ((tFloatVirtual)(*(void***)this)[0x4D0 / 4])(this);

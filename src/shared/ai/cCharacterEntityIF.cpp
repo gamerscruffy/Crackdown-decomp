@@ -2533,7 +2533,7 @@ void cCharacterEntityIF::Follow(float fA, float fB)
 }
 
 // retail 82158AE0: script "ChaseAndPrimaryFire" (stores the values in the agent at brain +0xD4, then activates it).
-void cCharacterEntityIF::ChaseAndPrimaryFire(int nUnused, float fValue, bool bFlag)
+void cCharacterEntityIF::ChaseAndPrimaryFire(float fValue, bool bFlag)
 {
     char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xD4);
     *reinterpret_cast<float*>(pAgent + 0xE0) = fValue;
@@ -2800,7 +2800,7 @@ bool cCharacterEntityIF::Unknown82158998() const
 void cCharacterEntityIF::Unknown821594E8()
 {
     char* p = reinterpret_cast<char*>(this);
-    if (*reinterpret_cast<int*>(p + 0xA84) != 0 && p[0xA88] == 0)
+    if (*reinterpret_cast<unsigned int*>(p + 0xA84) != 0 && p[0xA88] == 0)
         *reinterpret_cast<int*>(p + 0xA84) = 0;
     sub_821F29E0(p + 0x994);
 }
@@ -2943,8 +2943,10 @@ bool cCharacterEntityIF::Unknown82158C88(const void* pObject) const
 }
 
 // retail 821555C8 PROVISIONAL name: empty virtual
+extern void sub_82399948(void* pThis); // retail 82399948
 void cCharacterEntityIF::Unknown821555C8()
 {
+    sub_82399948(this);
 }
 
 // retail 821555D0 PROVISIONAL name: clears bit 0 of the byte at +0xBB and forwards to vslot 0x6C of the object at +0xA0
@@ -3024,9 +3026,9 @@ bool cCharacterEntityIF::Unknown82155650()
     char* pBrain = reinterpret_cast<char*>(m_pCharacterBrain);
     char* pA = *reinterpret_cast<char**>(pBrain + 0x170);
     char* pB = *reinterpret_cast<char**>(pBrain + 0x90);
-    if (pB != pA)
-        return true;
-    return *reinterpret_cast<int*>(*reinterpret_cast<char**>(pA + 0x84) + 0xC0) == 0;
+    if (pB == pA)
+        return *reinterpret_cast<int*>(*reinterpret_cast<char**>(pA + 0x84) + 0xC0) == 0;
+    return true;
 }
 
 // retail 8213FBB0 PROVISIONAL name: unlinks the weak-reference node at +0xB50 (+4 prev, +8 next, +0xC target) from its old target's list and

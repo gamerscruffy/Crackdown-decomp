@@ -459,3 +459,14 @@ CEntityHearingAcuteness* CEntityHearingAcuteness::Assign(CEntityHearingAcuteness
     }
     return this;
 }
+
+extern "C" void (*g_pKynapseFree)(void* p); // retail 82BA2BFC
+
+// retail 82A3F120 (vtable 82053728 slot 0; identical-body fold shared by many Kynapse classes): CEntityMaxSpeed deleting destructor.
+void* CEntityMaxSpeed_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x8207CAEC;
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}

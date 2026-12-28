@@ -884,10 +884,10 @@ int sub_824D7DB0(void* pThis)
 {
     char* pGlobals = g_pUnknown82DE27E4;
     char* pPlayer0 = *(char**)(pGlobals + 0x418);
-    if (sub_824D8170(pThis, pPlayer0 != 0 ? *(int*)(pPlayer0 + 0x1DC) : 0) == 0)
+    if (sub_824D8170(pThis, reinterpret_cast<int>(pPlayer0) != 0 ? *(int*)(pPlayer0 + 0x1DC) : 0) == 0)
     {
         char* pPlayer1 = *(char**)(pGlobals + 0x41C);
-        if (sub_824D8170(pThis, pPlayer1 != 0 ? *(int*)(pPlayer1 + 0x1DC) : 0) == 0)
+        if (sub_824D8170(pThis, reinterpret_cast<int>(pPlayer1) != 0 ? *(int*)(pPlayer1 + 0x1DC) : 0) == 0)
             return 4;
     }
     return 0x1D;
@@ -2070,7 +2070,7 @@ void* cVehicle::Unknown824DD278() const
 // retail 824D1678, PROVISIONAL name: true when the word at +0x488 equals nValue.
 unsigned char cVehicle::Unknown824D1678(int nValue) const
 {
-    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x488) == nValue;
+    return nValue == *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x488);
 }
 
 // retail 824D1690, PROVISIONAL name: true when the object linked at +0x850 has its state word at +0x8E0 equal to 1.

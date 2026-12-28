@@ -277,8 +277,9 @@ void* ParticleNode_Slot4_825F6560(void* pThis, unsigned* pCursor, unsigned* p)
 // retail 825F6628
 void* ParticleNode_Slot13_825F6628(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return ParticleNodeConstruct_825E8940(pMem, pArg);
+    if (pMem)
+        return ParticleNodeConstruct_825E8940(pMem, pArg);
+    return 0;
 }
 
 // retail 825F6740
@@ -370,8 +371,9 @@ void ParticleNode_Slot3_825F6CC8(void* pThis, unsigned* pCursor)
 // retail 825F6D70
 void* ParticleNode_Slot4_825F6D70(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return cLightningNode_Construct_825EA930(pMem, pArg);
+    if (pMem)
+        return cLightningNode_Construct_825EA930(pMem, pArg);
+    return 0;
 }
 
 // retail 825F6E20
@@ -517,15 +519,17 @@ void* ParticleNode_Slot4_825F8108(void* pThis, unsigned* pCursor, unsigned* p)
 // retail 825F8250
 void* ParticleNode_Slot14_825F8250(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return sub_825F1890(pMem, pArg);
+    if (pMem)
+        return sub_825F1890(pMem, pArg);
+    return 0;
 }
 
 // retail 825F82D0
 void* ParticleNode_Slot23_825F82D0(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return sub_825F1DD0(pMem, pArg);
+    if (pMem)
+        return sub_825F1DD0(pMem, pArg);
+    return 0;
 }
 
 // ---- Update/virtual overrides of unidentified node classes (moved from ParticleNodeFactoryVariants.cpp) ----
@@ -652,6 +656,8 @@ void ParticleNodeUpdate_825EA540(void* pThis, const float dt, void* pAttr)
 }
 
 #include <math.h>
+#include <xtl.h>
+#include <xboxmath.h>
 extern float g_f82072F40; // retail 82072F40: loop-length factor of the ping-pong mode
 extern float g_f820722DC; // retail 820722DC (0.0f)
 
@@ -923,8 +929,9 @@ void ParticleNode_Slot3_825F7A18(void* pThis, unsigned* pCursor)
 // retail 825F7260 (vtable 820DAEB8 slot 17): constructs the node in place
 void* ParticleNode_Slot17_825F7260(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return ParticleNodeConstruct_825EBDF8(pMem, pArg);
+    if (pMem)
+        return ParticleNodeConstruct_825EBDF8(pMem, pArg);
+    return 0;
 }
 
 // retail 825F72E8 (vtable 820DAEB8 slot 23): constructs a bare node (vtable 820D9E08) in place
@@ -957,22 +964,25 @@ void ParticleNode_Slot25_825F0840(void* pThis)
 // retail 825F7BA8 (vtable 820DB024 slot 17): constructs the node in place
 void* ParticleNode_Slot17_825F7BA8(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return sub_825EE8E8(pMem, pArg);
+    if (pMem)
+        return sub_825EE8E8(pMem, pArg);
+    return 0;
 }
 
 // retail 825F7E50 (vtable 820DB07C slot 18): constructs the trail node in place
 void* ParticleNode_Slot18_825F7E50(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return cTrailNode_Construct_825EFFD0(pMem, pArg);
+    if (pMem)
+        return cTrailNode_Construct_825EFFD0(pMem, pArg);
+    return 0;
 }
 
 // retail 825F7F50 (vtable 820DB07C slot 28): constructs the node in place
 void* ParticleNode_Slot28_825F7F50(void* pThis, void* pArg, void* pMem)
 {
-    if (!pMem) return 0;
-    return sub_825F0750(pMem, pArg);
+    if (pMem)
+        return sub_825F0750(pMem, pArg);
+    return 0;
 }
 
 // retail 825F1E88 (vtable 820DB12C slot 19) - PROVISIONAL name: scalar deleting destructor; returns the node's
@@ -1005,4 +1015,55 @@ void ParticleNode_Slot30_825F22A8(void* pThis)
     *(__vector4*)(p + 0x60) = *(__vector4*)(p + 0x20);
     *(__vector4*)(p + 0x70) = *(__vector4*)(p + 0x30);
     *(__vector4*)(p + 0x80) = *(__vector4*)(p + 0x40);
+}
+
+// retail 825F1498 (PROVISIONAL name): vtable 820DB07C slot 35; ring-buffer window (+0x24 end, +0x28 half capacity,
+// +0x2C start): publishes the element count at +0x34 (wrapped) and the start at +0x38
+void ParticleNodeReader_UpdateWindow_825F1498(char* pThis)
+{
+    int nStart = *(int*)(pThis + 0x2C);
+    int nCount = *(int*)(pThis + 0x24) - nStart;
+    if (nCount < 0)
+        nCount += *(int*)(pThis + 0x28) * 2;
+    *(int*)(pThis + 0x34) = nCount;
+    *(int*)(pThis + 0x38) = nStart;
+}
+
+// retail 825F1590 (PROVISIONAL name, follows the ring window reader): draws the node's quad strip stream
+extern unsigned g_Unknown82D07F98[]; // [1] = D3D device
+void ParticleNodeReader_Draw_825F1590(char* pThis)
+{
+    if (**(int**)(pThis + 0xC) != -1 && *(D3DVertexBuffer**)(pThis + 0x1C) && *(unsigned*)(pThis + 0x38) > 2)
+    {
+        D3DDevice* pDevice = (D3DDevice*)g_Unknown82D07F98[1];
+        pDevice->SetStreamSource(0, *(D3DVertexBuffer**)(pThis + 0x1C), 0, 0x10);
+        pDevice->DrawVertices(D3DPT_QUADLIST, 0, ((*(int*)(pThis + 0x38) - 2) * 2) * *(int*)(pThis + 0x3C));
+        pDevice->SetStreamSource(0, 0, 0, 0);
+    }
+}
+
+// shader parameter written by the node readers: element kind at +0, value at +0x10
+struct sParticleShaderParam
+{
+    int m_nKind;
+    char m_Pad4[0xC];
+    XMVECTOR m_vValue;
+};
+
+// retail 825F14C8 (PROVISIONAL name): ring window stream parameters
+void ParticleNodeReader_GetParam_825F14C8(char* pThis, sParticleShaderParam* pOut)
+{
+    pOut->m_nKind = 2;
+    pOut->m_vValue = XMVectorSet((float)*(unsigned*)(pThis + 0x34), (float)(*(unsigned*)(pThis + 0x28) * 2),
+        g_Unknown82C63FD0[5] / (float)*(unsigned*)(pThis + 0x30), (float)((*(unsigned*)(pThis + 0x38) - 2) * 2));
+}
+
+// retail 825F0598 (PROVISIONAL name): stream parameters of the 16-byte element array at +0x1C/+0x20/+0x28
+void ParticleNodeReader_GetParam_825F0598(char* pThis, sParticleShaderParam* pOut)
+{
+    pOut->m_nKind = 1;
+    __vector4* pBegin = *(__vector4**)(pThis + 0x1C);
+    pOut->m_vValue = XMVectorSet((float)(int)(*(__vector4**)(pThis + 0x28) - pBegin),
+        (float)(int)(*(__vector4**)(pThis + 0x20) - pBegin - 2),
+        g_Unknown82C63FD0[5] / (float)*(unsigned*)(pThis + 0x30), g_Unknown82C63FD0[4]);
 }

@@ -1260,7 +1260,8 @@ const cScriptTypeRegistration* cPopulationManager::RetScriptTypeRegistration() c
 }
 
 // retail 82514BC8: empty.
-void cPopulationManager::Unknown82514BC8() {}
+extern void sub_82514A78(void* pThis); // retail 82514A78
+void cPopulationManager::Unknown82514BC8() { sub_82514A78(this); }
 
 // retail 82513E88: vtable 820BCF0C slot 0 - appends a dword to the fixed-capacity array at +4 (count at +0xA, capacity at +8) when not full (PROVISIONAL name)
 void cPopulationManager_Slot0_82513E88(char* pThis, int nValue)

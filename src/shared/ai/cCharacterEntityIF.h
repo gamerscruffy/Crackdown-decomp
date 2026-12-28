@@ -387,7 +387,7 @@ public:
     void SetWanderFleeUpperBodyAnim(bool bFlag, Fun_Runtime::Vec3 vValue);  // retail 82157A18 (script)
     void Reload(float fValue);                                          // retail 821571E0 (script "Reload"; PROVISIONAL param)
     void Follow(float fA, float fB);                                    // retail 821576E8 (script "Follow"; PROVISIONAL params)
-    void ChaseAndPrimaryFire(int nUnused, float fValue, bool bFlag);    // retail 82158AE0 (script "ChaseAndPrimaryFire"; PROVISIONAL params)
+    void ChaseAndPrimaryFire(float fValue, bool bFlag);    // retail 82158AE0 (script "ChaseAndPrimaryFire"; PROVISIONAL params)
     void UpperBodyAnimateAndFace();                                     // retail 82157D88
     void StoreItem();                                                   // retail 821583F8
     void PickUpItem();                                                  // retail 82158408

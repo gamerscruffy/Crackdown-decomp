@@ -113,7 +113,7 @@ void cAITrigger_DtorBody_8247CD00(char* p)
     *(char**)(p + 0x40) = Vtbl_820AFC8C;
     int* pRec = (int*)(p + 0x1C0);
     *(char**)pRec = Vtbl_8207B734;
-    if (pRec[3] != 0)
+    if (static_cast<unsigned int>(pRec[3]) != 0)
     {
         *(int*)(pRec[2] + 4) = pRec[1];
         *(int*)(pRec[1] + 8) = pRec[2];

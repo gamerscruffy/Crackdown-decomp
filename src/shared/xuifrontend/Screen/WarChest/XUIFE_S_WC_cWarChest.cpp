@@ -122,7 +122,7 @@ void* XUIFE_S_WC_cWarChest_Ctor_82656998(char* pThis, int a, char* pB)
 void XUIFE_S_WC_cWarChest_PushRequest_82656EF0(char* pThis)
 {
     int pair[2];
-    XUIFE_SingletonInstance_82693700()[0xC] = 0;
+    *(int*)(XUIFE_SingletonInstance_82693700() + 0xC) = 0;
     char* pMgr = XUIFE_SingletonInstance_823508F8();
     int nScene = *(int*)(*(char**)(*(char**)(pMgr + 0x2C) - 4) + 0x80);
     *(int*)(XUIFE_SingletonInstance_82693700() + 0x10) = nScene;

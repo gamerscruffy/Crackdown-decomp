@@ -610,6 +610,15 @@ void SaveBinaryIndex(cStandInGraphNode* pNode, cAIFileIO* pFile)
     pFile->WriteU32(pNode->m_nSpatialGraphIndex);
 }
 
+// PROVISIONAL name: mirrors LoadBinaryRoadNodeLink
+// retail 821C7448
+void SaveBinaryRoadNodeLink(cStandInRoadNodeLink* pNode, cAIFileIO* pFile)
+{
+    SaveBinaryIndex(pNode, pFile);
+    pFile->WriteU32(pNode->m_nRoadNodeIndex);
+    pFile->WriteFloat((float)pNode->m_nRadius * (1.0f / 128.0f));
+}
+
 // retail 821C80A0
 void LoadBinaryJunctionNode(cStandInJunctionNode* pNode, cAIFileIO* pFile)
 {

@@ -146,7 +146,7 @@ void cCloseAttackAgent_Slot10_8218B8C8(char* pThis, int nA, int nB, int nC)
 // copies +0x134 of the object at +0x68 into +0xAA0 of the controller (+0x58 -> +0xC0), sets +0x9A and calls virtual 0x48.
 void cCloseAttackAgent_Slot17_8218C970(char* pThis, char bFlag)
 {
-    if (bFlag == 0)
+    if ((unsigned char)bFlag == 0)
     {
         pThis[0x1DA] = bFlag;
         sub_8218C300(pThis, 0);

@@ -167,7 +167,7 @@ struct sPivotBasedPropDescriptor
 {
     void* m_pVtbl;
     const char* m_pName;
-    explicit sPivotBasedPropDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+    explicit sPivotBasedPropDescriptor(void* pVtbl) { m_pName = Glob_82065E90; m_pVtbl = pVtbl; }
 };
 void* sub_82522BF0() // retail 82522BF0
 {
