@@ -116,17 +116,17 @@ void cJammerGame::InitGameTimer() // retail 8238DA90
     m_nGameTimerSize = sizeof(cJammerGameTimer);
     wcscpy(m_szPageName, L"JammerGame");
     const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
-    if (pSettings == 0)
-    {
-        m_pGameTimer->m_nUnknown14 = 10000;
-        m_pGameTimer->m_nUnknown18 = 1200000;
-        m_pGameTimer->m_nUnknown1C = 7000;
-    }
-    else
+    if (pSettings != 0)
     {
         m_pGameTimer->m_nUnknown14 = pSettings[0];
         m_pGameTimer->m_nUnknown18 = pSettings[2];
         m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    else
+    {
+        m_pGameTimer->m_nUnknown14 = 10000;
+        m_pGameTimer->m_nUnknown18 = 1200000;
+        m_pGameTimer->m_nUnknown1C = 7000;
     }
     m_pGameTimer->m_nState = 0;
     m_bFlag1DB = true;

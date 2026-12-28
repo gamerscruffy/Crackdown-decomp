@@ -687,22 +687,24 @@ void sub_824C68A8(void* pThis)
 bool sub_824C6D50(void* pThis)
 {
     typedef bool (*tFn)(void*);
-    if (!(*(tFn**)pThis)[0x55C / 4](pThis))
-        return false;
-    if ((((char*)pThis)[0xBB] & 2) == 0)
-        return false;
-    return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+    if ((*(tFn**)pThis)[0x55C / 4](pThis))
+    {
+        if ((((char*)pThis)[0xBB] & 2) != 0)
+            return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+    }
+    return false;
 }
 
 // retail 824C6E68 - PROVISIONAL name
 bool sub_824C6E68(void* pThis)
 {
     typedef bool (*tFn)(void*);
-    if (!(*(tFn**)pThis)[0x520 / 4](pThis))
-        return false;
-    if ((((char*)pThis)[0xBB] & 2) == 0)
-        return false;
-    return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+    if ((*(tFn**)pThis)[0x520 / 4](pThis))
+    {
+        if ((((char*)pThis)[0xBB] & 2) != 0)
+            return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+    }
+    return false;
 }
 
 // retail 824C6F20 - PROVISIONAL name

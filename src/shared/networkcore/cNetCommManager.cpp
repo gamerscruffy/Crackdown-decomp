@@ -272,15 +272,18 @@ void cNetCommManager_Unknown82466D10(char* pThis, int nUnused, int nValue)
 void cNetCommManager_Slot30_82468750(char* pThis)
 {
     unsigned char nSel = *(unsigned char*)(pThis + 0x31C);
-    if (nSel < 1)
+    switch (nSel)
+    {
+    case 0:
     {
         unsigned char nCount = *(unsigned char*)(pThis + 0x31D);
         if (nCount != 0)
             *(unsigned char*)(pThis + 0x31D) = (unsigned char)(nCount - 1);
         return;
     }
-    if (nSel == 1)
+    case 1:
         return;
+    }
     char* pNode = *(char**)(pThis + 0x2BC);
     if (pNode == 0)
         return;
@@ -304,15 +307,18 @@ void cNetCommManager_Slot30_82468750(char* pThis)
 void cNetCommManager_Slot31_824687C8(char* pThis)
 {
     unsigned char nSel = *(unsigned char*)(pThis + 0x31C);
-    if (nSel < 1)
+    switch (nSel)
+    {
+    case 0:
     {
         unsigned char nCount = *(unsigned char*)(pThis + 0x31D);
         if (nCount < 0xFF)
             *(unsigned char*)(pThis + 0x31D) = (unsigned char)(nCount + 1);
         return;
     }
-    if (nSel == 1)
+    case 1:
         return;
+    }
     char* pNode = *(char**)(pThis + 0x2BC);
     if (pNode == 0)
         return;

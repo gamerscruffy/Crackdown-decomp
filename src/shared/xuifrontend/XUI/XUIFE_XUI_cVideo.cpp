@@ -188,11 +188,11 @@ void sub_822836E8(void* pDevice, void* pThis)
     for (int i = 0; i < *(int*)(p + 0x40); ++i)
     {
         void** ppBuffers = (void**)(p + 8 + i * 0x20) - 2;
-        void** ppResources = (void**)(p + 0x68 + i * 0x30 - 0xC);
-        ReleaseVideoBuffer(&ppBuffers[0], ppResources[0]);
-        ReleaseVideoBuffer(&ppBuffers[1], ppResources[3]);
-        ReleaseVideoBuffer(&ppBuffers[2], ppResources[6]);
-        ReleaseVideoBuffer(&ppBuffers[3], ppResources[9]);
+        void** ppResources = (void**)(p + 0x68 + i * 0x30);
+        ReleaseVideoBuffer(&ppBuffers[0], ppResources[-3]);
+        ReleaseVideoBuffer(&ppBuffers[1], ppResources[0]);
+        ReleaseVideoBuffer(&ppBuffers[2], ppResources[3]);
+        ReleaseVideoBuffer(&ppBuffers[3], ppResources[6]);
     }
 }
 

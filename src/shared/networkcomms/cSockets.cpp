@@ -2314,15 +2314,11 @@ int* CWNet_AttachComm_82468C80(int* pResult, char* pThis, int* pRec)
     pComm[0x51] = *((char*)pRec + 9);
     pComm[0x52] = *(char*)(pRec + 2);
     *(int*)(pComm + 0x58) = pRec[3];
-    if (*(char*)(pRec + 2) == 0)
+    if (*(char*)(pRec + 2) != 0)
     {
-        int* pRet = sub_82464F80((int*)tmp, pComm);
-        if (*pRet < 0)
-        {
-            *pResult = g_nNetFailed_82C624B8;
-            return pResult;
-        }
-        pRet = ((int*(*)(char*, char*))((int*)*(int*)pComm)[2])(tmp, pComm);
+        *(char**)(pThis + 0x328) = pComm;
+        *(int*)(pThis + 0x330) = pRec[3];
+        int* pRet = sub_82464E98((int*)tmp, pComm);
         if (*pRet < 0)
         {
             *pResult = g_nNetFailed_82C624B8;
@@ -2331,9 +2327,13 @@ int* CWNet_AttachComm_82468C80(int* pResult, char* pThis, int* pRec)
     }
     else
     {
-        *(char**)(pThis + 0x328) = pComm;
-        *(int*)(pThis + 0x330) = pRec[3];
-        int* pRet = sub_82464E98((int*)tmp, pComm);
+        int* pRet = sub_82464F80((int*)tmp, pComm);
+        if (*pRet < 0)
+        {
+            *pResult = g_nNetFailed_82C624B8;
+            return pResult;
+        }
+        pRet = ((int*(*)(char*, char*))((int*)*(int*)pComm)[2])(tmp, pComm);
         if (*pRet < 0)
         {
             *pResult = g_nNetFailed_82C624B8;

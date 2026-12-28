@@ -296,10 +296,11 @@ extern char Vtbl_820ACD3C[];
 
 static __forceinline void SearchQueryAdd(sSearchQuery* pThis, int a, int b)
 {
-    sSearchPair forward = { a, b };
-    sub_8245A250(pThis->m_Forward, forward);
-    sSearchPair reverse = { b, a };
-    sub_8245A418(pThis->m_Reverse, reverse);
+    sSearchPair pair = { a, b };
+    sub_8245A250(pThis->m_Forward, pair);
+    pair.first = b;
+    pair.second = a;
+    sub_8245A418(pThis->m_Reverse, pair);
 }
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425108(sSearchQuery* pThis)

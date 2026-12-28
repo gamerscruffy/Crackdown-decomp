@@ -79,10 +79,13 @@ unsigned int* cNetProp_SendByType_82478360(unsigned int* pOut, char* pThis, unsi
 {
     *pOut = g_NetPropOutValue_8309153C;
     int tmp;
-    if (nType == 0) {
+    switch (nType) {
+    case 0:
         (*(NetPropSendVfn_t*)(*(char**)pThis + 0x60))(&tmp, pThis, pArg);
-    } else if (nType == 1) {
+        break;
+    case 1:
         (*(NetPropSendVfn_t*)(*(char**)pThis + 0x68))(&tmp, pThis, pArg);
+        break;
     }
     return pOut;
 }

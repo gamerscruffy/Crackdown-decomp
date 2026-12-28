@@ -1067,9 +1067,9 @@ float sub_822BAD08(char* p)
 
 void sub_822BB250(char* p, float* pOut)
 {
-    pOut[0] = *(float*)(p + 0x690);
     pOut[2] = *(float*)(p + 0x698);
     pOut[1] = *(float*)(p + 0x694);
+    pOut[0] = *(float*)(p + 0x690);
 }
 
 char* sub_822BB570(char* p)
@@ -1379,7 +1379,7 @@ void sub_822A5CB0(char* p, char* pItem)
         sub_822D9730(p + 0x1430);
     } else {
         char* pSub = pItem + 0x34;
-        if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cEquipment) != 0) {
+        if (((unsigned char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cEquipment) != 0) {
             if (sub_823577A0(p + 0x15F0, pItem) == 0) {
                 if (*(char**)(p + 0x15DC) == pItem)
                     sub_822986A0(p + 0x1430);

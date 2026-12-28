@@ -653,7 +653,8 @@ unsigned char sub_82483F98(void* pThis, int a, int b)
 {
     char* pDef = *(char**)(g_nUnknown82DE2708 * 0x340 + *(int*)((char*)pThis + 0x170) + 0x320);
     unsigned int nGroup = (unsigned char)a;
-    if (nGroup < *(unsigned int*)(pDef + 0x30))
+    if (nGroup >= *(unsigned int*)(pDef + 0x30))
+        return 0xFF;
     {
         unsigned char* pPair = (unsigned char*)(nGroup * 2 + *(int*)(pDef + 0x38));
         unsigned int nIdx = (unsigned char)b;
@@ -1658,14 +1659,14 @@ void sub_824862A8(void* pThis, float fDt)
     *(int*)(p + 0x334) = 0;
     if ((*(unsigned char*)(p + 0xBB) & 1) != 0)
         *(int*)(p + 0x188) = *(int*)(p + 0x188) + 1;
-    if (*(int*)(p + 0x170) != 0)
+    if (*(unsigned int*)(p + 0x170) != 0)
         sub_82395678(pThis);
     if ((*(unsigned char*)(p + 0xBB) & 1) != 0)
     {
         if ((*(unsigned char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
         {
             cDynamicBody_UpdateRangeFlag_82489298(pThis);
-            if (*(int*)(p + 0x358) != 0 && *(unsigned char*)(p + 0x370) != 0)
+            if (*(unsigned int*)(p + 0x358) != 0 && *(unsigned char*)(p + 0x370) != 0)
                 (*(void (**)(void*))(*(char**)p + 0x258))(pThis);
         }
         (*(void (**)(void*))(*(char**)p + 0x40C))(pThis);

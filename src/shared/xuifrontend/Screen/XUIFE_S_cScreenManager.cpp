@@ -16,18 +16,18 @@ void XUIFE_S_cScreenManager_PopScreens_826282F8(void* pThis, int nCount)
         return;
     do
     {
-        char buf[0x1E0];
+        char buf[0x1B0];
         sub_82692FC0(buf);
         *(void**)(buf + 0) = Glob_820E6C00;
         *(void**)(buf + 8) = Glob_820E6C10;
         sub_82628508(pThis, buf, 1);
-        int hScene = *(int*)(buf + 4);
+        unsigned int hScene = *(int*)(buf + 4);
         if (hScene == 0)
         {
             Linear_82692B58((int)buf);
             return;
         }
-        int hBack = XuiSceneGetBackScene(hScene);
+        unsigned int hBack = XuiSceneGetBackScene(hScene);
         if (hBack != 0)
             sub_826E1318(*(int*)(buf + 4), hBack, 0xFD);
         Linear_82692B58((int)buf);

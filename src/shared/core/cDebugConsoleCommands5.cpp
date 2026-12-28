@@ -490,14 +490,14 @@ void ConsoleCmd_scriptprofile_frames(void* /*pObject*/, wchar_t* pArgs)
 // retail 8249CCC8: console command "SkipVehicle".
 void ConsoleCmd_SkipVehicle(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
-    if (g_pVehicleTrainer == 0)
-    {
-        GDb::ConsoleOutput(cString::Format(L"ERROR: Must add vehicle trainer behaviour to level").c_str());
-    }
-    else
+    if (g_pVehicleTrainer != 0)
     {
         sub_8259BDB8(g_pVehicleTrainer);
         GDb::ConsoleOutput(cString::Format(L"Skip to next vehicle").c_str());
+    }
+    else
+    {
+        GDb::ConsoleOutput(cString::Format(L"ERROR: Must add vehicle trainer behaviour to level").c_str());
     }
 }
 

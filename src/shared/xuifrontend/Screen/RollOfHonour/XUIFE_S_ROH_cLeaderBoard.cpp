@@ -12,7 +12,7 @@ extern void sub_8264B7C8(char* pThis, int n);  // retail 8264B7C8 (refresh; stil
 void XUIFE_S_ROH_cLeaderBoard_RefreshIfModeActive_8264AB08(char* pThis)
 {
     bool bActive;
-    if (*(int*)(pThis + 0x18) == 1 || (bActive = false, *(int*)(pThis + 0x18) == 3))
+    if (*(unsigned int*)(pThis + 0x18) == 1 || (bActive = false, *(unsigned int*)(pThis + 0x18) == 3))
         bActive = true;
     if (bActive)
         sub_8264B7C8(pThis - 0x88, 0);

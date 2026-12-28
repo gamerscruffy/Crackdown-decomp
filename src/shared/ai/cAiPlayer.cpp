@@ -794,12 +794,16 @@ static __forceinline float HealthFraction(const char* pCharacter, float fDamage)
 bool cAiPlayer::Unknown82155980(cCharacterInterface* pEntity)
 {
     typedef void* (*RetObject_t)(const void* pThis); // vtable +0x1C8, owner slot not modelled
-    if (pEntity == 0)
-        return false;
-    if (static_cast<const void*>(pEntity) == static_cast<const void*>(this))
+    if (pEntity != 0)
+    {
+        if (static_cast<const void*>(pEntity) != static_cast<const void*>(this))
+        {
+            void* pObject = (*reinterpret_cast<RetObject_t**>(this))[0x1C8 / 4](this);
+            return pObject != 0 && (*reinterpret_cast<RetObject_t**>(pEntity))[0x1C8 / 4](pEntity) == pObject;
+        }
         return true;
-    void* pObject = (*reinterpret_cast<RetObject_t**>(this))[0x1C8 / 4](this);
-    return pObject != 0 && (*reinterpret_cast<RetObject_t**>(pEntity))[0x1C8 / 4](pEntity) == pObject;
+    }
+    return false;
 }
 
 // retail 821504C8, PROVISIONAL name: whether the damage an attacker has done is still within tolerance.

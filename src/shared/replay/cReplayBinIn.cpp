@@ -27,7 +27,7 @@ extern char cReplayBinIn_IsAtEnd(void* pThis);      // retail 82536D60 (PROVISIO
 // retail 82536AB0
 void cReplayBinIn::Peek(void* pDest, unsigned int nSize)
 {
-    if ((unsigned int)(m_pBufferEnd - m_pBufferCur) < nSize)
+    if (nSize > (unsigned int)(m_pBufferEnd - m_pBufferCur))
     {
         do
         {
@@ -37,7 +37,7 @@ void cReplayBinIn::Peek(void* pDest, unsigned int nSize)
                 return;
             }
             cReplayBinIn_Refill(this);
-        } while ((unsigned int)(m_pBufferEnd - m_pBufferCur) < nSize);
+        } while (nSize > (unsigned int)(m_pBufferEnd - m_pBufferCur));
     }
     memcpy(pDest, m_pBufferCur, nSize);
 }
@@ -101,12 +101,10 @@ void cReplayBinInReader::SkipMarker()
 // retail 82536E78 - PROVISIONAL name: false at end of data, else skips a marker record and compares the stream's marker value with ours.
 bool cReplayBinInReader::MatchesMarker()
 {
-    if (cReplayBinIn_IsAtEnd(m_pInput) == 0)
-    {
-        SkipMarker();
-        return m_pInput->m_nUnknown28 == m_nUnknown00;
-    }
-    return false;
+    if ((unsigned char)cReplayBinIn_IsAtEnd(m_pInput) != 0)
+        return false;
+    SkipMarker();
+    return m_pInput->m_nUnknown28 == m_nUnknown00;
 }
 
 void cReplayBinInReader::ReadForClient(void* pDest, unsigned int nSize)

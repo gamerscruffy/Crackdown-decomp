@@ -123,21 +123,21 @@ short HUDConfigFile_NextChar_823D7870(char* pThis)
 {
     if (pThis[0x24] == 0)
     {
-        if (*(int*)(pThis + 0x38) == 0)
+        if (*(unsigned*)(pThis + 0x38) == 0)
         {
             *(short*)(pThis + 0x26) = (short)sub_8237A630(pThis + 0x18);
         }
         else
         {
             unsigned nPos = *(unsigned*)(pThis + 0x3C);
-            if (nPos < *(unsigned*)(pThis + 0x40))
+            if (nPos >= *(unsigned*)(pThis + 0x40))
+                *(short*)(pThis + 0x26) = (short)0xFFFF;
+            else
             {
                 char c = *(char*)(nPos + *(int*)(pThis + 0x38));
                 *(unsigned*)(pThis + 0x3C) = nPos + 1;
                 *(short*)(pThis + 0x26) = (short)c;
             }
-            else
-                *(short*)(pThis + 0x26) = (short)0xFFFF;
         }
     }
     else

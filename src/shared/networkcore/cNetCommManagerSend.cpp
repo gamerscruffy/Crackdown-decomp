@@ -64,7 +64,7 @@ extern int g_nNetFailed_82C624B8;                    // PROVISIONAL name
 // sending comm (+0x32C/+0x334). A negative step returns 82C624B8.
 int* cNetCommManager_AttachComm_824649D8(int* pResult, char* pThis, int* pInfo)
 {
-    int tmp[4];
+    int tmp[1];
     char* pComm = (char*)pInfo[1];
     pComm[0x50] = (char)pInfo[0];
     pComm[0x51] = *((char*)pInfo + 9);

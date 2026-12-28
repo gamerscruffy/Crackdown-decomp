@@ -1049,7 +1049,7 @@ void sub_8246E978(void* pThis)
 void sub_8246E7C8(void* pThis)
 {
     int* p = (int*)pThis;
-    if (p[2] != 0)
+    if ((unsigned int)p[2] > 0)
     {
         char flags[0x10];
         int* pSlot = p + 8;

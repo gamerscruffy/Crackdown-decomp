@@ -12,6 +12,9 @@
 #include "animation/cAnimationProfile.h"
 #include "animation/cAnimActions.h"
 
+struct sRow24 { float m_fValue; char m_aPad[0x20]; };
+
+
 class cCwCharacter
 {
 public:
@@ -378,7 +381,7 @@ float cCwCharacter::Unknown8229D228() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x104);
+    return reinterpret_cast<const sRow24*>(pTable + 0x104)[nIdx].m_fValue;
 }
 
 // retail 8229D270 PROVISIONAL name
@@ -391,7 +394,7 @@ float cCwCharacter::Unknown8229D270() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x108);
+    return reinterpret_cast<const sRow24*>(pTable + 0x108)[nIdx].m_fValue;
 }
 
 // retail 8229D2B8 PROVISIONAL name
@@ -404,7 +407,7 @@ float cCwCharacter::Unknown8229D2B8() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x10C);
+    return reinterpret_cast<const sRow24*>(pTable + 0x10C)[nIdx].m_fValue;
 }
 
 // retail 8229D300 PROVISIONAL name
@@ -417,7 +420,7 @@ float cCwCharacter::Unknown8229D300() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x110);
+    return reinterpret_cast<const sRow24*>(pTable + 0x110)[nIdx].m_fValue;
 }
 
 // retail 8229D348 PROVISIONAL name
@@ -430,7 +433,7 @@ float cCwCharacter::Unknown8229D348() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x114);
+    return reinterpret_cast<const sRow24*>(pTable + 0x114)[nIdx].m_fValue;
 }
 
 // retail 8229D390 PROVISIONAL name
@@ -443,7 +446,7 @@ float cCwCharacter::Unknown8229D390() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x118);
+    return reinterpret_cast<const sRow24*>(pTable + 0x118)[nIdx].m_fValue;
 }
 
 // retail 8229D3D8 PROVISIONAL name
@@ -456,7 +459,7 @@ float cCwCharacter::Unknown8229D3D8() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x11C);
+    return reinterpret_cast<const sRow24*>(pTable + 0x11C)[nIdx].m_fValue;
 }
 
 // retail 8229D420 PROVISIONAL name
@@ -469,7 +472,7 @@ float cCwCharacter::Unknown8229D420() const
     const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
-    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x120);
+    return reinterpret_cast<const sRow24*>(pTable + 0x120)[nIdx].m_fValue;
 }
 
 // retail 8229D468 PROVISIONAL name: if nIdx < 0 (or no table) stores -1 at +0x2360 and tail-calls virtual 0x4B0; else stores nIdx

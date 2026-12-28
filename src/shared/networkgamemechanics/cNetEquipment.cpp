@@ -78,7 +78,10 @@ extern unsigned char cNetProp_IsOwnerRecordDirty_82478130(char* pThis, int nUnus
 // 824743D8 - PROVISIONAL name: per-mode dirty check for the equipment record (mode 1: base check, then syncs record +0xD from the owner's +0x4B0; mode 2: always dirty; others: base check).
 unsigned char cNetEquipment_SyncRecordField_824743D8(char* pThis, unsigned char nMode, char* pRec)
 {
-    if (nMode == 1) {
+    switch (nMode)
+    {
+    case 1:
+    {
         if (cNetProp_IsOwnerRecordDirty_82478130(pThis, nMode, pRec) != 0)
             return 1;
         char* pObj = *(char**)(pThis + 0x40);
@@ -92,8 +95,9 @@ unsigned char cNetEquipment_SyncRecordField_824743D8(char* pThis, unsigned char 
         }
         return 0;
     }
-    if (nMode == 2)
+    case 2:
         return 1;
+    }
     return cNetProp_IsOwnerRecordDirty_82478130(pThis, nMode, pRec);
 }
 

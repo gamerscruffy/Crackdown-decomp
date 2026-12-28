@@ -254,24 +254,36 @@ void ParticleNode_Slot3_825F6258(void* pThis, unsigned* pCursor)
 // retail 825F6308
 void* ParticleNode_Slot4_825F6308(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAC98)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 4;
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAC98;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 4;
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6560
 void* ParticleNode_Slot4_825F6560(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DACEC)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DACEC;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6628
@@ -293,13 +305,19 @@ void ParticleNode_Slot3_825F6740(void* pThis, unsigned* pCursor)
 // retail 825F6800
 void* ParticleNode_Slot4_825F6800(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAD64)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAD64;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F69B8
@@ -313,13 +331,19 @@ void ParticleNode_Slot3_825F69B8(void* pThis, unsigned* pCursor)
 // retail 825F6A80
 void* ParticleNode_Slot4_825F6A80(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DADB8)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 0xC;
-    p[4] = ((unsigned*)p[3])[1];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DADB8;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 0xC;
+        p[4] = ((unsigned*)p[3])[1];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6AE0
@@ -331,10 +355,16 @@ void ParticleNode_Slot3_825F6AE0(void* pThis, unsigned* pCursor)
 // retail 825F6B80
 void* ParticleNode_Slot4_825F6B80(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DADDC)
-    p[3] = *pCursor;
-    *pCursor = *pCursor + 1;
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DADDC;
+        p[2] = 0;
+        p[3] = *pCursor;
+        *pCursor = *pCursor + 1;
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6BC8
@@ -346,12 +376,18 @@ void ParticleNode_Slot3_825F6BC8(void* pThis, unsigned* pCursor)
 // retail 825F6C78
 void* ParticleNode_Slot4_825F6C78(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAE00)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 0x10;
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAE00;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 0x10;
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6CC8
@@ -379,23 +415,35 @@ void* ParticleNode_Slot4_825F6D70(void* pThis, void* pArg, void* pMem)
 // retail 825F6E20
 void* ParticleNode_Slot10_825F6E20(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAE34)
-    p[0x50 / 4] = *pCursor;
-    *pCursor = *pCursor + 1;
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAE34;
+        p[2] = 0;
+        p[0x50 / 4] = *pCursor;
+        *pCursor = *pCursor + 1;
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6F78
 void* ParticleNode_Slot4_825F6F78(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAE70)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[0x34 / 4] = nAligned;
-    *pCursor = *pCursor + 0x10;
-    p[0x38 / 4] = *(unsigned*)p[0x34 / 4];
-    p[0x3C / 4] = ((unsigned*)p[0x34 / 4])[2];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAE70;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[0x34 / 4] = nAligned;
+        *pCursor = *pCursor + 0x10;
+        p[0x38 / 4] = *(unsigned*)p[0x34 / 4];
+        p[0x3C / 4] = ((unsigned*)p[0x34 / 4])[2];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F6FE8
@@ -407,12 +455,18 @@ void ParticleNode_Slot3_825F6FE8(void* pThis, unsigned* pCursor)
 // retail 825F7098
 void* ParticleNode_Slot4_825F7098(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAE94)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 0x14;
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAE94;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 0x14;
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F7470: clamps the stream's float pairs (+4 to >= lo, +8 to >= 0.0f)
@@ -438,25 +492,37 @@ void ParticleNode_Slot3_825F7470(void* pThis, unsigned* pCursor)
 // retail 825F75B8
 void* ParticleNode_Slot4_825F75B8(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAF58)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAF58;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F7898
 void* ParticleNode_Slot4_825F7898(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DAFDC)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DAFDC;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F78F8
@@ -470,13 +536,19 @@ void ParticleNode_Slot3_825F78F8(void* pThis, unsigned* pCursor)
 // retail 825F79B8
 void* ParticleNode_Slot4_825F79B8(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DB000)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DB000;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F7FF0: skips a count-prefixed array of 0x20-byte entries (16-byte aligned), fixing up its pointers
@@ -507,13 +579,19 @@ void ParticleNode_Slot3_825F7FF0(void* pThis, unsigned* pCursor)
 // retail 825F8108
 void* ParticleNode_Slot4_825F8108(void* pThis, unsigned* pCursor, unsigned* p)
 {
-    PNR_HEAD(Vtbl_820DB12C)
-    unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
-    *pCursor = nAligned;
-    p[3] = nAligned;
-    *pCursor = *pCursor + 8;
-    p[4] = *(unsigned*)p[3];
-    return p;
+    if (p)
+    {
+        p[1] = 0;
+        *(char**)p = Vtbl_820DB12C;
+        p[2] = 0;
+        unsigned nAligned = (*pCursor + 3) & 0xFFFFFFFC;
+        *pCursor = nAligned;
+        p[3] = nAligned;
+        *pCursor = *pCursor + 8;
+        p[4] = *(unsigned*)p[3];
+        return p;
+    }
+    return 0;
 }
 
 // retail 825F8250

@@ -207,14 +207,16 @@ unsigned int* cNetVehicle_ApplyStateRecord_82479FE0(unsigned int* pOut, char* pT
 
 unsigned int* cNetVehicle_DispatchRecv_82479F70(unsigned int* pOut, char* pThis, int nMsgId, int nUnused, char* pData)
 {
-    if (nMsgId == 0x72) {
+    switch ((unsigned int)nMsgId) {
+    case 0x72:
         cNetVehicle_ApplyDeadReckonRecord_8247A0D0(pOut, pThis, pData);
-    } else {
-        if (nMsgId != 0x73) {
-            *pOut = 1;
-            return pOut;
-        }
+        break;
+    case 0x73:
         cNetVehicle_ApplyStateRecord_82479FE0(pOut, pThis, pData);
+        break;
+    default:
+        *pOut = 1;
+        break;
     }
     return pOut;
 }

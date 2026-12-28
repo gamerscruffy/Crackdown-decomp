@@ -250,13 +250,15 @@ void AI_cPedestrianWanderAgent_AdvanceNode_82197B48(char* pThis)
     {
         pNode = sub_82197CD0(pThis);
     }
-    if (pNode == 0)
+    if (pNode != 0)
+    {
+        AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, pNode);
+    }
+    else
     {
         *(char**)(pThis + 0x120) = 0;
         ((void (*)(void*, int))VSLOT(pThis, 0x44))(pThis, 0);
-        return;
     }
-    AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, pNode);
 }
 
 // retail 82199380 (PROVISIONAL name): resolves a nav node's entity handle (index at *pNode) through the cAiManager entity table; returns the entity only when its type nibble (+4 & 0xF) is 2, else 0.

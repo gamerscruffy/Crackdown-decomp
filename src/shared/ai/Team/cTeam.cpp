@@ -1194,9 +1194,9 @@ bool cTeam::IsFriend(cCharacterEntityIF* pEntity)
 // retail 8216D970: script "RetRelationship".
 int cTeam::RetRelationship(cCharacterEntityIF* pEntity)
 {
-    if (!m_nTeamSide)
-        return 0;
-    return RelationshipOf(m_nTeamSide, pEntity);
+    if ((unsigned int)m_nTeamSide != 0)
+        return RelationshipOf(m_nTeamSide, pEntity);
+    return 0;
 }
 
 // Member entity (cGameBase*) -> character entity: the cNonGameBase sub-object sits 0x20 into it (null-safe).

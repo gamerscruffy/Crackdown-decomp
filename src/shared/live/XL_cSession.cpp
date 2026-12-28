@@ -419,19 +419,18 @@ void XL_cSession_UpdatePlayerChange_8241F188(char* pThis)
     if (g_bUnknown82DE2927)
         return;
     unsigned int nState = *(unsigned int*)(pThis - 0x54);
-    if (nState < 1)
+    switch (nState)
     {
+    case 0:
         sub_8241F1D0(pThis - 0xc4);
-        return;
-    }
-    if (nState == 1)
-    {
+        break;
+    case 1:
         XL_cSession_EndPlayerChange_8241F630(pThis - 0xc4);
-        return;
+        break;
+    case 2:
+        XL_cSession_EndPlayerChange_8241F630(pThis - 0xc4);
+        break;
     }
-    if (nState >= 3)
-        return;
-    XL_cSession_EndPlayerChange_8241F630(pThis - 0xc4);
 }
 
 // retail 8241FAA0: PROVISIONAL name; returns the byte at +0x16
@@ -1020,7 +1019,7 @@ void XL_cSession_ResolvePeer_8243ADF0(char* pThis, const void* pXnAddr, const sP
 // PROVISIONAL name: releases the request handle at +0xC while the state is 1 or 2
 void XL_cSession_Release_8243BF00(char* pThis)
 {
-    if ((unsigned)(*(int*)(pThis + 8) - 1) < 2)
+    if ((unsigned)(*(int*)(pThis + 8) - 1) <= 1)
     {
         sub_829295F8(*(void**)(pThis + 0xC));
         *(int*)(pThis + 8) = 3;

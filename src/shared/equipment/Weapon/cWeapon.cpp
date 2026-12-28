@@ -346,12 +346,13 @@ unsigned cWeapon::Unknown82369678(char* pOther)
 {
     typedef char (*tIsA)(void* pSub, int nClass);
     typedef unsigned (*tArgVirtual)(char* pThis, int nArg);
-    if (pOther == 0)
-        return 1;
-    void* pSub = pOther + 0x34;
-    if (!(*(tIsA**)pSub)[4 / 4](pSub, g_nUnknown_82E523F0))
-        return 1;
-    return ((tArgVirtual)(*(void***)pOther)[0x4CC / 4])(pOther, 2);
+    if (pOther != 0)
+    {
+        void* pSub = pOther + 0x34;
+        if ((*(tIsA**)pSub)[4 / 4](pSub, g_nUnknown_82E523F0))
+            return ((tArgVirtual)(*(void***)pOther)[0x4CC / 4])(pOther, 2);
+    }
+    return 1;
 }
 
 extern void* g_p82DE3EA8; // retail 82DE3EA8
@@ -495,7 +496,7 @@ unsigned cWeapon::Unknown82369490(unsigned nAmount)
 // retail 82369500
 unsigned cWeapon::Unknown82369500(unsigned nAmount)
 {
-    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    typedef unsigned char (*tBoolVirtual)(cWeapon* pThis);
     char* p = (char*)this;
     if (((tBoolVirtual)(*(void***)this)[0x4A0 / 4])(this))
         return nAmount;

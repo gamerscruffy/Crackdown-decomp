@@ -612,10 +612,13 @@ cPlayer* cPlayer::RetNearestPlayer(const float* pPos)
 // retail 825042D8
 cPlayer* cPlayer::RetPlayerByIndex(unsigned int nIndex)
 {
-    if (nIndex < 1)
+    switch (nIndex)
+    {
+    case 0:
         return RetFirstPlayer();
-    if (nIndex == 1)
+    case 1:
         return RetSecondPlayer();
+    }
     return 0;
 }
 
@@ -1607,7 +1610,7 @@ bool cPlayer::Unknown824F56B8(const cPlayer* pPlayer)
 // one (+0x43B4) for any other player.
 char* cPlayer::Unknown824F78A8() const
 {
-    if (g_82DE3EA8 == 0)
+    if ((unsigned int)g_82DE3EA8 == 0)
         return sub_8240E880(g_pPlayerMessageQueues_82D94DD8);
     char* pQueues = g_pPlayerMessageQueues_82D94DD8;
     if (*reinterpret_cast<char**>(*reinterpret_cast<char**>(g_82DE27E4 + 0x418) + 0x1DC) == reinterpret_cast<const char*>(this))

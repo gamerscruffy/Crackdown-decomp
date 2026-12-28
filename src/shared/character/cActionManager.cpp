@@ -431,6 +431,7 @@ struct sBodyRequest822DBE70
     float m_f18;
     int m_n1C;
     unsigned char m_b20;
+    char m_Unknown21[0x30 - 0x21];
 };
 
 // retail 822DBD88 - PROVISIONAL name: asks pTarget (virtuals 0x380/0x384) whether it accepts the request, then runs the body's virtual 0x374 or 0x378.

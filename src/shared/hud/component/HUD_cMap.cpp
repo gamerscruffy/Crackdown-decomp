@@ -130,12 +130,18 @@ void sub_823EDE20(char* pThis)
         return;
     unsigned nTier = *(unsigned*)(pGang + 0x64);
     pGang[0xEC] = 1;
-    if (nTier == 4)
+    switch (nTier)
+    {
+    case 4:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
-    else if (nTier == 5)
+        break;
+    case 5:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
-    else if (nTier == 6)
+        break;
+    case 6:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+        break;
+    }
 }
 
 // retail 823EDE88 (PROVISIONAL name): HUD callback; when the gang at +0xA4 of the manager has a boss (+0xE8), flags it (+0xEC = 1) and, for gang tiers 4..6, puts the boss on the map via SetBossSlot
@@ -151,12 +157,18 @@ void sub_823EDE88(char* pThis)
         return;
     unsigned nTier = *(unsigned*)(pGang + 0x64);
     pGang[0xEC] = 1;
-    if (nTier == 4)
+    switch (nTier)
+    {
+    case 4:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
-    else if (nTier == 5)
+        break;
+    case 5:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
-    else if (nTier == 6)
+        break;
+    case 6:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+        break;
+    }
 }
 
 // retail 823EDEF0 (PROVISIONAL name): HUD callback; when the gang at +0xA8 of the manager has a boss (+0xE8), flags it (+0xEC = 1) and, for gang tiers 4..6, puts the boss on the map via SetBossSlot
@@ -172,12 +184,18 @@ void sub_823EDEF0(char* pThis)
         return;
     unsigned nTier = *(unsigned*)(pGang + 0x64);
     pGang[0xEC] = 1;
-    if (nTier == 4)
+    switch (nTier)
+    {
+    case 4:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
-    else if (nTier == 5)
+        break;
+    case 5:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
-    else if (nTier == 6)
+        break;
+    case 6:
         HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+        break;
+    }
 }
 
 extern char Vtbl_820A83E0[];

@@ -543,10 +543,13 @@ extern int g_nUnknown82C431B0;   // retail 82C431B0 (only the low byte is return
 // retail 823CA4B0 PROVISIONAL name: byte value of the float at +0x50 (gang 2) or +0x54 (gang 3) of this; any other gang gives the byte of 82C431B0
 unsigned char cGangInfo::Unknown823CA4B0(const cGangInfo* pOther) const
 {
-    if (pOther->m_eGang == 2)
+    switch (pOther->m_eGang)
+    {
+    case 2:
         return (unsigned char)(int)*(const float*)((const char*)this + 0x50);
-    if (pOther->m_eGang == 3)
+    case 3:
         return (unsigned char)(int)*(const float*)((const char*)this + 0x54);
+    }
     return (unsigned char)g_nUnknown82C431B0;
 }
 

@@ -105,7 +105,7 @@ void cTriggerComponentA::Unknown82581EB8(char* pData)
 // retail 8258AD90: state 3 counts hits (within the time limit) until the component fires; states 1 and 2 count down.
 void cTriggerComponentA::Unknown8258AD90(const sTriggerPair* pHit)
 {
-    switch (m_nType)
+    switch ((unsigned int)m_nType)
     {
     case 1:
         if (m_nUnknown18 != 0 && --m_nUnknown18 == 0)
