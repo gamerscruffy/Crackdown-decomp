@@ -2950,3 +2950,25 @@ void cAnimRequest5CActions::Dispatch(cCharacterAnimation* pAnim, sAnimActionArgs
     }
     args.m_nVariant = -1;
 }
+
+// retail 8222FB50 (PROVISIONAL name; vtable 8208CB88 slot 23): picks one of four values by the object's kind byte.
+int cAnimActions_Slot23_8222FB50(void*, const unsigned char* pObj, int, int* pOut, int a, int b, int c, int d)
+{
+    switch (pObj[0x2A])
+    {
+    case 1:
+        *pOut = d;
+        break;
+    case 2:
+        *pOut = c;
+        break;
+    case 3:
+        *pOut = b;
+        break;
+    case 4:
+    default:
+        *pOut = a;
+        break;
+    }
+    return 1;
+}

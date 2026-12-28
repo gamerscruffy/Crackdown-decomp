@@ -1,7 +1,11 @@
 // \Rtw\Depts\Prog\Libraries\Middleware\SpeedTree\Source\LibSpline_Source\IdvSpline.cpp
 #include "fundamental/Memory.h"
+#include <stdlib.h>
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
 
-extern void* Linear_8273F438(void* pMem);
+char* IdvSpline_MapCtor_8273F438(char* pThis);
 extern void* Glob_82D024FC;
 extern const float Glob_82000A90;
 extern const float Glob_82000A94;
@@ -34,7 +38,7 @@ void* IdvSpline_Ctor_8273F580(char* pThis)
     {
         void* pMem = new ((eMemType)0x3E, "\\Rtw\\Depts\\Prog\\Libraries\\Middleware\\SpeedTree\\Source\\LibSpline_Source\\IdvSpline.cpp", 0x2C) char[0xC];
         if (pMem != 0)
-            Glob_82D024FC = Linear_8273F438(pMem);
+            Glob_82D024FC = IdvSpline_MapCtor_8273F438((char*)pMem);
         else
             Glob_82D024FC = 0;
     }
@@ -95,4 +99,141 @@ char* IdvSpline_Assign_82736B30(char* pThis, char* pSrc)
     sub_82734DD0(pThis + 0x3C, pSrc + 0x3C);
     sub_82734DD0(pThis + 0x4C, pSrc + 0x4C);
     return pThis;
+}
+
+// retail 8273F438: PROVISIONAL name; constructs the spline-cache map (self-linked head node, size 0).
+char* IdvSpline_MapCtor_8273F438(char* pThis)
+{
+    char* pHead = IdvSpline_BuyHeadNode_8271A400();
+    *(char**)(pThis + 4) = pHead;
+    pHead[0x2D] = 1;
+    pHead = *(char**)(pThis + 4);
+    *(char**)(pHead + 4) = pHead;
+    pHead = *(char**)(pThis + 4);
+    *(char**)(pHead + 0) = pHead;
+    pHead = *(char**)(pThis + 4);
+    *(char**)(pHead + 8) = pHead;
+    *(int*)(pThis + 8) = 0;
+    return pThis;
+}
+
+static void IdvSpline_ZeroArrays(char* pThis)
+{
+    for (int i = 0x10; i < 0x60; i += 0x10)
+    {
+        *(int*)(pThis + i) = 0;
+        *(int*)(pThis + i + 4) = 0;
+        *(int*)(pThis + i + 8) = 0;
+    }
+}
+
+// retail 8273EA68: PROVISIONAL name; spline copy constructor.
+char* IdvSpline_CopyCtor_8273EA68(char* pThis, char* pSrc)
+{
+    *(int*)(pThis + 0x10) = 0;
+    *(int*)(pThis + 0x14) = 0;
+    *(int*)(pThis + 0x18) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    *(int*)(pThis + 0x28) = 0;
+    *(int*)(pThis + 0x30) = 0;
+    *(int*)(pThis + 0x34) = 0;
+    *(int*)(pThis + 0x38) = 0;
+    *(int*)(pThis + 0x40) = 0;
+    *(int*)(pThis + 0x44) = 0;
+    *(int*)(pThis + 0x48) = 0;
+    *(int*)(pThis + 0x50) = 0;
+    *(int*)(pThis + 0x54) = 0;
+    *(int*)(pThis + 0x58) = 0;
+    IdvSpline_Assign_82736B30(pThis, pSrc);
+    return pThis;
+}
+
+extern void** sub_8273F498(void* pMap, char* pKey); // retail 8273F498: map operator[], declared only
+void IdvSpline_Parse_8273F268(char* pThis, char* pString);
+extern void sub_8273ECB8(char* pThis, int nSamples); // retail 8273ECB8, declared only
+
+// retail 8273F640: PROVISIONAL name; constructs a spline from its text form (a std::string), sharing parsed splines through the cache map.
+char* IdvSpline_CtorFromString_8273F640(char* pThis, char* pString)
+{
+    IdvSpline_ZeroArrays(pThis);
+    char* pText = *(unsigned*)(pString + 0x18) >= 0x10 ? *(char**)(pString + 4) : pString + 4;
+    if (pText != 0)
+    {
+        if (Glob_82D024FC == 0)
+        {
+            void* pMem = new ((eMemType)0x3E, "\\Rtw\\Depts\\Prog\\Libraries\\Middleware\\SpeedTree\\Source\\LibSpline_Source\\IdvSpline.cpp", 0x3B) char[0xC];
+            if (pMem == 0)
+            {
+                Glob_82D024FC = 0;
+                return pThis;
+            }
+            Glob_82D024FC = IdvSpline_MapCtor_8273F438((char*)pMem);
+            if (Glob_82D024FC == 0)
+                return pThis;
+        }
+        char* pCached = (char*)*sub_8273F498(Glob_82D024FC, pString);
+        if (pCached == 0)
+        {
+            IdvSpline_Parse_8273F268(pThis, pString);
+            sub_8273ECB8(pThis, 500);
+            void* pMem = new ((eMemType)0x3E, "\\Rtw\\Depts\\Prog\\Libraries\\Middleware\\SpeedTree\\Source\\LibSpline_Source\\IdvSpline.cpp", 0x47) char[0x5C];
+            if (pMem != 0)
+            {
+                char* pCopy = IdvSpline_CopyCtor_8273EA68((char*)pMem, pThis);
+                if (pCopy != 0)
+                    *sub_8273F498(Glob_82D024FC, pString) = pCopy;
+            }
+        }
+        else
+        {
+            IdvSpline_Assign_82736B30(pThis, pCached);
+        }
+    }
+    return pThis;
+}
+
+// retail 8273D118: PROVISIONAL name; skips leading white space, copies the next word and returns the position after it.
+const char* IdvSpline_NextToken_8273D118(const char* pText, char* pToken)
+{
+    while (isspace(*pText))
+        pText++;
+    sscanf(pText, "%s", pToken);
+    return pText + strlen(pToken);
+}
+extern void sub_8273EAD8(char* pThis, float fTime, float* pPoint, float* pTangent); // retail 8273EAD8, declared only
+
+// retail 8273F268: PROVISIONAL name; parses a "BezierSpline min max variance { count points... }" description.
+void IdvSpline_Parse_8273F268(char* pThis, char* pString)
+{
+    char szToken[256];
+    const char* pText = *(unsigned*)(pString + 0x18) >= 0x10 ? *(const char**)(pString + 4) : pString + 4;
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    if (strcmp(szToken, "BezierSpline") != 0)
+        return;
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    *(float*)(pThis + 0) = (float)atof(szToken);
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    *(float*)(pThis + 4) = (float)atof(szToken);
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    *(float*)(pThis + 8) = (float)atof(szToken);
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    if (szToken[0] != '{')
+        return;
+    pText = IdvSpline_NextToken_8273D118(pText, szToken);
+    for (int nPoints = atoi(szToken); nPoints > 0; nPoints--)
+    {
+        float aPoint[2];
+        float aTangent[2];
+        pText = IdvSpline_NextToken_8273D118(pText, szToken);
+        aPoint[0] = (float)atof(szToken);
+        pText = IdvSpline_NextToken_8273D118(pText, szToken);
+        aPoint[1] = (float)atof(szToken);
+        pText = IdvSpline_NextToken_8273D118(pText, szToken);
+        aTangent[0] = (float)atof(szToken);
+        pText = IdvSpline_NextToken_8273D118(pText, szToken);
+        aTangent[1] = (float)atof(szToken);
+        pText = IdvSpline_NextToken_8273D118(pText, szToken);
+        sub_8273EAD8(pThis, (float)atof(szToken), aPoint, aTangent);
+    }
 }

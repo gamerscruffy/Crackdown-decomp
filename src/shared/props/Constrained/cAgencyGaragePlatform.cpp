@@ -135,13 +135,13 @@ void cAgencyGaragePlatform::Unknown82530280(char* pField)
     *reinterpret_cast<int*>(pField) = g_n830A95E4;
 }
 
-extern void sub_82525090(void* pThis); // retail 82525090
+extern void cPrismaticProp_ApplyScaledOffsetMax_82525090(void* pThis); // retail 82525090
 
 // retail 82530290 (PROVISIONAL name): steps back from the +0x840 field to the platform (null stays null), runs 82525090 on it, then virtual 0x28C(8, 1, 1).
 void cAgencyGaragePlatform::Unknown82530290(char* pField)
 {
     char* pPlatform = pField ? pField - 0x840 : 0;
-    sub_82525090(pPlatform);
+    cPrismaticProp_ApplyScaledOffsetMax_82525090(pPlatform);
     pPlatform = pField ? pField - 0x840 : 0;
     typedef void (*tVirtual28C)(char* pThis, int a, int b, int c);
     (*reinterpret_cast<tVirtual28C**>(pPlatform))[0x28c / 4](pPlatform, 8, 1, 1);
@@ -151,7 +151,7 @@ void cAgencyGaragePlatform::Unknown82530290(char* pField)
 void cAgencyGaragePlatform::Unknown825302F8(char* pField)
 {
     char* pPlatform = pField ? pField - 0x840 : 0;
-    sub_82525090(pPlatform);
+    cPrismaticProp_ApplyScaledOffsetMax_82525090(pPlatform);
     pPlatform = pField ? pField - 0x840 : 0;
     typedef void (*tVirtual28C)(char* pThis, int a, int b, int c);
     (*reinterpret_cast<tVirtual28C**>(pPlatform))[0x28c / 4](pPlatform, 8, 1, 1);

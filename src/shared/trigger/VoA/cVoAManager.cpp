@@ -409,8 +409,7 @@ void cVoAManager_Slot7_82584FE0(char* pThis, SaveGame::cSaveStream* pStream)
     pStream->WriteValue(*(int*)(pThis + 0x550C));
 }
 
-extern void sub_825842E8(void* pThis);                 // retail 825842E8 (VoA state 0 start step)
-extern void sub_825841F8(void* pThis);                 // retail 825841F8 (VoA state 3 step)
+void cVoAManager_FinishLine_825841F8(char* pThis);
 extern void sub_8256AC20(void* pThis, void* pArg);     // retail 8256AC20 (ST_cInterface entry release)
 extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
 extern char* ST_cInterface_Create();                   // retail 8256F128
@@ -419,6 +418,152 @@ extern void sub_8258D0F0(void* pThis, void* pMsg);     // retail 8258D0F0 (cHud:
 extern const unsigned g_Const_82C63CE0;                // retail 82C63CE0 (subtitle countdown trigger value)
 extern unsigned short g_us82DE4080;                    // retail 82DE4080 (halfword copied to +0x5504 on finish)
 
+unsigned char cVoAManager_CanPlay_82584650(void* pThis, void* pLine); // retail 82584650 (line may start now)
+extern void sub_8258B7D8(void* pVoA);                        // retail 8258B7D8
+extern void sub_8258B3D0(void* pVoA);                        // retail 8258B3D0
+extern void sub_8258B528(void* pVoA);                        // retail 8258B528
+extern void sub_8258B108(void* pVoA);                        // retail 8258B108
+
+class cVoAQueued_
+{
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4(); // +0x10
+    virtual void Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual void Slot9();
+    virtual void* RetProfile(); // +0x28
+};
+
+class cVoALineSet_
+{
+public:
+    virtual short Pick(void* pState); // slot 0
+};
+
+struct cVoAQueueNode_
+{
+    cVoAQueueNode_* m_pNext;
+    cVoAQueueNode_* m_pPrev;
+    cVoAQueued_* m_pVoA;
+};
+
+// retail 82584BF0 (PROVISIONAL name): starts the next line of a queued VoA entry and re-arms its repeat timer.
+void cVoAManager_StartLine_82584BF0(char* pThis, char* pVoA)
+{
+    char* pProfile = (char*)((cVoAQueued_*)pVoA)->RetProfile();
+    cVoALineSet_* pSet = *(cVoALineSet_**)pProfile;
+    int nId = *(int*)(pProfile + 0x28);
+    short nLine = pSet->Pick(pVoA + 0xC);
+    if (nLine != -1)
+    {
+        struct { int m_nId; int m_nLine; } key;
+        key.m_nId = nId;
+        *(unsigned char*)(pThis + 0x54D6) = 0;
+        *(int*)(pThis + 0x54D0) = 1;
+        *(short*)(pThis + 0x54CC) = nLine;
+        *(short*)(pThis + 0x54D4) = 0x3C;
+        key.m_nLine = nLine;
+        *(__int64*)(pThis + 0x54C4) = *(__int64*)&key;
+    }
+    char* pData = *(char**)(pVoA + 0x1C);
+    if (*(unsigned char*)(pData + 0x10) != 0)
+        *(short*)(pVoA + 8) = 0;
+    if (*(unsigned short*)(pData + 0xE) != 0 &&
+        ++*(unsigned short*)(pVoA + 0xA) >= *(unsigned short*)(pData + 0xE))
+    {
+        sub_8258B7D8(pVoA);
+    }
+    else
+    {
+        unsigned short nDelay = (unsigned short)(*(unsigned short*)(pData + 0x44) * 0x3C);
+        *(unsigned short*)(pVoA + 0x1A) = nDelay;
+        if (nDelay != 0)
+            sub_8258B3D0(pVoA);
+        else
+            sub_8258B528(pVoA);
+    }
+    *(int*)(pVoA + 0x14) = 6;
+    char* pOther = ((char**)pThis)[nId + 0x1420];
+    if (pOther != 0)
+    {
+        sub_8258B108(pOther);
+        *(int*)(pOther + 0x14) = 6;
+    }
+}
+
+// retail 825842E8 (PROVISIONAL name): VoA state 0 start step - starts the first queued entry that may play, dropping
+// the ones that cannot wait.
+void cVoAManager_StartNext_825842E8(char* pThis)
+{
+    if (*(char*)(pThis + 0x54F0) != 0 || *(unsigned int*)(pThis + 0x54F8) > 0 || *(unsigned int*)(pThis + 0x54C0) == 0)
+        return;
+    bool bDone = false;
+    do
+    {
+        bool bRemoved = false;
+        for (cVoAQueueNode_* pNode = (*(cVoAQueueNode_**)(pThis + 0x54BC))->m_pNext;
+             pNode != *(cVoAQueueNode_**)(pThis + 0x54BC); pNode = pNode->m_pNext)
+        {
+            cVoAQueued_* pVoA = pNode->m_pVoA;
+            char* pProfile = (char*)pVoA->RetProfile();
+            if (cVoAManager_CanPlay_82584650(pThis, pProfile))
+            {
+                cVoAManager_StartLine_82584BF0(pThis, (char*)pVoA);
+                break;
+            }
+            if (*(int*)(pProfile + 0x30) != 1)
+            {
+                pVoA->Slot4();
+                sub_8258B528(pVoA);
+                bRemoved = true;
+                *(int*)((char*)pVoA + 0x14) = 6;
+                break;
+            }
+        }
+        if (!bRemoved)
+            bDone = true;
+    } while (!bDone);
+}
+
+extern unsigned short g_us82DE4070;  // retail 82DE4070 (PROVISIONAL name): repeat delay lower bound
+extern unsigned short g_us82DE4074;  // retail 82DE4074 (PROVISIONAL name): repeat delay upper bound
+extern int g_RandVoA_830CCAB4[2];    // retail 830CCAB4 (generator: seed, then a word cleared on every draw)
+
+// retail 825841F8 (PROVISIONAL name): releases the subtitle entry, arms a random delay before the next line and posts HUD message 0x10E
+void cVoAManager_FinishLine_825841F8(char* pThis)
+{
+    int pEntry = *(int*)(pThis + 0x54EC);
+    if (pEntry != 0)
+    {
+        sub_8256AC20(ST_cInterface_Create() + 0x24, (void*)pEntry);
+        *(int*)(pThis + 0x54EC) = 0;
+    }
+    unsigned int nMax = g_us82DE4074;
+    *(int*)(pThis + 0x5504) = g_us82DE4080;
+    unsigned int nLow = g_us82DE4070;
+    if (nLow > nMax)
+        nLow = nMax;
+    unsigned short nMin = (unsigned short)nLow;
+    unsigned short nRange = (unsigned short)(nMax - nMin);
+    if (nRange == 0)
+        nRange = 1;
+    int msg[2];
+    msg[1] = 0;
+    g_RandVoA_830CCAB4[0] = g_RandVoA_830CCAB4[0] * 0x41C64E6D + 0x3039;
+    unsigned int nRand = *(unsigned short*)&g_RandVoA_830CCAB4[0] & 0x7FFF;
+    g_RandVoA_830CCAB4[1] = 0;
+    *(int*)(pThis + 0x54D0) = 0;
+    msg[0] = 0x10E;
+    *(int*)(pThis + 0x54F8) = nRand % nRange + nMin;
+    sub_8258D0F0(g_pHud_82DE40A8, msg);
+}
+
 // retail 82583618: VoA line state machine on this[0x54D0] (PROVISIONAL name): 0 start, 1 countdown (halfword at +0x54D4) then subtitle,
 // 3 step, 4 finish (release subtitle entry, post HUD message 0x10E)
 void cVoAManager_Update_82583618(char* pThis)
@@ -426,7 +571,7 @@ void cVoAManager_Update_82583618(char* pThis)
     switch (*(int*)(pThis + 0x54D0))
     {
     case 0:
-        sub_825842E8(pThis);
+        cVoAManager_StartNext_825842E8(pThis);
         return;
     case 1:
     {
@@ -435,7 +580,7 @@ void cVoAManager_Update_82583618(char* pThis)
         if ((int)n == (int)g_Const_82C63CE0)
         {
             cVoA_StartSubtitle_82584148(pThis);
-            sub_825841F8(pThis);
+            cVoAManager_FinishLine_825841F8(pThis);
             return;
         }
         sub_82257E20(-1, 0x54, (float)*(short*)(pThis + 0x54CC), (int)(pThis + 0x54D6));
@@ -444,7 +589,7 @@ void cVoAManager_Update_82583618(char* pThis)
         return;
     }
     case 3:
-        sub_825841F8(pThis);
+        cVoAManager_FinishLine_825841F8(pThis);
         return;
     case 4:
     {
@@ -541,4 +686,165 @@ extern void* DeletingDtor_82582AF0(void* pThis, unsigned nFlags); // retail 8258
 void* cVoAManager_Slot0_825931B0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82582AF0(pThis - 0x4C44, nFlags);
+}
+
+extern void sub_8267EB38(void* p); // retail 8267EB38, declared only
+
+// retail 82581CA8: PROVISIONAL name; releases the six 0xC-byte members, last first.
+void cVoAManager_ReleaseSlots_82581CA8(char* pThis)
+{
+    char* p = pThis + 0x48;
+    for (int i = 5; i >= 0; i--)
+    {
+        p -= 0xC;
+        sub_8267EB38(p);
+    }
+}
+
+// retail 82584410. PROVISIONAL name: request ordering predicate (virtual slot 10 returns the request's settings)
+bool cVoAManager_RequestPrecedes_82584410(void* pFirst, void* pSecond)
+{
+    char* pA = (*(char* (***)(void*))pFirst)[10](pFirst);
+    char* pB = (*(char* (***)(void*))pSecond)[10](pSecond);
+    if (*(int*)(pA + 0x30) < *(int*)(pB + 0x30) || *(int*)(pA + 0x28) == 0x28 ||
+        (*(int*)(pA + 0x28) < 0x14 && *(int*)(pB + 0x28) >= 0x14 && *(int*)(pB + 0x30) != 0)) {
+        return true;
+    }
+    return false;
+}
+
+extern char* g_pUnknown82DE3F3C;                     // retail 82DE3F3C
+extern char* g_pUnknown82DE27F4;                     // retail 82DE27F4
+extern void* g_pUnknown82DE23CC;                     // retail 82DE23CC
+extern unsigned short g_us82DE4084;                  // retail 82DE4084
+extern char sub_821FEE68(void* pThis, int nId);      // retail 821FEE68
+
+// retail 82584D18. PROVISIONAL name: refreshes the two state flags (+0x5510/+0x5511) from the tracked object
+void cVoAManager_UpdateFlags_82584D18(char* pThis)
+{
+    char* pSource = g_pUnknown82DE3F3C;
+    if (pSource != 0 && g_pUnknown82DE27F4 != 0) {
+        char* pOwner = *(char**)(pSource + 0x124);
+        pOwner = pOwner != 0 ? pOwner - 0x20 : 0;
+        if (pOwner[0x1551] & 0x20) {
+            *(int*)(pThis + 0x5500) = g_us82DE4084;
+        }
+        void* pMgr = g_pUnknown82DE23CC;
+        void* pSub = pSource + 0x18;
+        int nId = (*(int (***)(void*))pSub)[1](pSub);
+        if (sub_821FEE68(pMgr, nId)) {
+            pThis[0x5511] = 1;
+            *(int*)(pThis + 0x5500) = g_us82DE4084;
+        } else {
+            pThis[0x5511] = 0;
+        }
+        if (pSource[0x151E]) {
+            pThis[0x5510] = 1;
+        } else {
+            pThis[0x5510] = 0;
+        }
+    }
+}
+
+extern char* sub_823508F8();                                // retail 823508F8 (XUIFE singleton instance)
+extern char sub_82628B48(void* pSingleton);                 // retail 82628B48
+extern char sub_82629C48(void* pSingleton, int nId);        // retail 82629C48 (cTriggerManager.cpp)
+extern int g_831A46A8;                                      // retail 831A46A8
+extern int g_82CFE570;                                      // retail 82CFE570
+
+// retail 82584DF0. PROVISIONAL name: recompute and return the +0x5513 flag from the front end's top screen
+char cVoAManager_UpdateScreenFlag_82584DF0(char* pThis)
+{
+    if (!sub_82628B48(sub_823508F8())) {
+        return 0;
+    }
+    pThis[0x5513] = 0;
+    int nScreen = *(int*)(*(char**)(*(char**)(sub_823508F8() + 0x2C) - 4) + 0x80);
+    bool bSet;
+    if (nScreen != 0) {
+        bSet = nScreen == 0x40;
+    } else {
+        if (g_pUnknown82DE3F3C == 0 || *(int*)(g_pUnknown82DE3F3C + 0x1718) != 0) {
+            return pThis[0x5513];
+        }
+        if (sub_82629C48(sub_823508F8(), 3)) {
+            return pThis[0x5513];
+        }
+        bSet = g_831A46A8 != g_82CFE570;
+    }
+    if (bSet) {
+        pThis[0x5513] = 1;
+    }
+    return pThis[0x5513];
+}
+
+extern char* g_pUnknown82DE27E4;                     // retail 82DE27E4
+
+// retail 82584650. PROVISIONAL name: whether the line's requirement flags (+0x39..+0x41) fit the current state
+unsigned char cVoAManager_CanPlay_82584650(void* pVoid, void* pLineVoid)
+{
+    char* pThis = (char*)pVoid;
+    char* pLine = (char*)pLineVoid;
+    if (!cVoAManager_UpdateScreenFlag_82584DF0(pThis)) {
+        return 0;
+    }
+    unsigned char bOk = 1;
+    if (*(int*)(pThis + 0x54FC) && !pLine[0x39]) {
+        goto fail;
+    }
+    if (*(int*)(pThis + 0x5500) && !pLine[0x3A]) {
+        goto fail;
+    }
+    {
+        bool bState = false;
+        if (g_pUnknown82DE3F3C) {
+            char* pChar = *(char**)(g_pUnknown82DE3F3C + 0x124);
+            pChar = pChar ? pChar - 0x20 : 0;
+            typedef unsigned char (*tCheck)(void*);
+            bState = !(*(tCheck**)pChar)[0xC4 / 4](pChar);
+        }
+        if (bState && !pLine[0x3B]) {
+            goto fail;
+        }
+    }
+    if (*(int*)(pThis + 0x5504) && pLine[0x3C]) {
+        goto fail;
+    }
+    {
+        bool bPlayer = false;
+        char* pSource = g_pUnknown82DE3F3C;
+        if (pSource) {
+            char* pChar = *(char**)(pSource + 0x124);
+            if ((pChar ? pChar - 0x20 : 0)[0x53C] & 0x40) {
+                char* pChar2 = *(char**)(pSource + 0x124);
+                if ((pChar2 ? pChar2 - 0x20 : 0)[0x1551] & 0x10) {
+                    bPlayer = true;
+                }
+            }
+        }
+        if (!bPlayer && pLine[0x3D]) {
+            goto fail;
+        }
+    }
+    if (pThis[0x5510] && !pLine[0x3E]) {
+        goto fail;
+    }
+    if (pThis[0x5511] && !pLine[0x3F]) {
+        goto fail;
+    }
+    if (pThis[0x5512] && !pLine[0x40]) {
+        goto fail;
+    }
+    {
+        bool bMode = false;
+        if (g_pUnknown82DE27E4) {
+            bMode = (unsigned)(*(int*)(g_pUnknown82DE27E4 + 0x304) - 3) <= 1;
+        }
+        if (!bMode || pLine[0x41]) {
+            return bOk;
+        }
+    }
+fail:
+    bOk = 0;
+    return bOk;
 }

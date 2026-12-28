@@ -40,6 +40,14 @@ public:
     float Unknown825936F0() const; // retail 825936F0 PROVISIONAL name
     float Unknown825936F8() const; // retail 825936F8 PROVISIONAL name
     void Unknown825936B8(); // retail 825936B8 PROVISIONAL name: sets the byte at +0x9A0
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 825937B8
+    void SetVehicle(char* pVehicle); // retail 82593850 PROVISIONAL name
+    void Unknown82595738(); // retail 82595738 PROVISIONAL name
+    void Unknown825957B8(int nIndex); // retail 825957B8 PROVISIONAL name: clears one history slot
+    void Unknown82595800(); // retail 82595800 PROVISIONAL name: clears the history
+    void Unknown825944E0(float* pfInput, float* pfA, float* pfB); // retail 825944E0 PROVISIONAL name
+    void Unknown825942F0(float fInput, float* pfA, float* pfB); // retail 825942F0 PROVISIONAL name
+    void Unknown82594938(float* pfInput); // retail 82594938 PROVISIONAL name
     void Unknown825936C8(); // retail 825936C8 PROVISIONAL name: clears the byte at +0x9A0
 };
 

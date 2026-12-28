@@ -1709,3 +1709,22 @@ void* cGameControlManager_Slot0_82417438(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8240DB20(pThis - 0x8, nFlags);
 }
+
+// retail 8240CCA0 (PROVISIONAL name): function-local default control binding (vtable 820AAE98).
+struct sControlBinding
+{
+    sControlBinding() : m_b4(0), m_b5(0), m_b6(0), m_n8(0), m_nC(0), m_n10(0) {}
+    virtual void Unknown0();
+    char m_b4;
+    char m_b5;
+    char m_b6;
+    int m_n8;
+    int m_nC;
+    int m_n10;
+};
+
+sControlBinding* ControlBinding_GetDefault_8240CCA0()
+{
+    static sControlBinding s_binding;
+    return &s_binding;
+}

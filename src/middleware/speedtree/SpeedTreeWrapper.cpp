@@ -100,3 +100,65 @@ void* SpeedTreeWrapper_AddEntry_8271A550(char* pThis)
     }
     return pEntry;
 }
+
+extern "C" void sub_8271FAB0(void* pObj);                       // retail 8271FAB0
+extern "C" void sub_82723908(void* pRT);                        // retail 82723908 (transient data deletion)
+
+// retail 8271A6B8 (PROVISIONAL name): destructor body of the wrapper built by 8271A480.
+extern "C" void SpeedTreeWrapper_DtorBody_8271A6B8(char* pThis)
+{
+    *(void***)pThis = Vtbl_82000AF0;
+    if (*(unsigned*)(pThis + 0x1038) > 0)
+    {
+        if (*(void**)(pThis + 0x1034)) { D3DResource_Release((D3DResource*)*(void**)(pThis + 0x1034)); *(void**)(pThis + 0x1034) = 0; }
+        if (*(void**)(pThis + 0x103C)) { D3DResource_Release((D3DResource*)*(void**)(pThis + 0x103C)); *(void**)(pThis + 0x103C) = 0; }
+        if (*(void**)(pThis + 0x1040)) { operator delete[](*(void**)(pThis + 0x1040)); *(void**)(pThis + 0x1040) = 0; }
+    }
+    if (*(unsigned*)(pThis + 0x1048) > 0)
+    {
+        if (*(void**)(pThis + 0x1044)) { D3DResource_Release((D3DResource*)*(void**)(pThis + 0x1044)); *(void**)(pThis + 0x1044) = 0; }
+        if (*(void**)(pThis + 0x104C)) { D3DResource_Release((D3DResource*)*(void**)(pThis + 0x104C)); *(void**)(pThis + 0x104C) = 0; }
+        if (*(void**)(pThis + 0x1050)) { operator delete[](*(void**)(pThis + 0x1050)); *(void**)(pThis + 0x1050) = 0; }
+    }
+    for (unsigned short i = 0; i < *(unsigned short*)(pThis + 0x1054); i++)
+    {
+        sub_82722250(*(void**)(pThis + 0x10), *(void**)(pThis + 0x1030), 4, -1, -1, i);
+        if (*(unsigned short*)(*(char**)(pThis + 0x1030) + 0x64) != 0)
+        {
+            void** pTable = *(void***)(pThis + 0x1058);
+            if (pTable[i])
+            {
+                D3DResource_Release((D3DResource*)pTable[i]);
+                (*(void***)(pThis + 0x1058))[i] = 0;
+            }
+        }
+    }
+    if (*(void**)(pThis + 0x1058)) { operator delete[](*(void**)(pThis + 0x1058)); *(void**)(pThis + 0x1058) = 0; }
+    void* pObj = *(void**)(pThis + 0x14);
+    if (pObj)
+    {
+        sub_8271FAB0(pObj);
+        operator delete(pObj);
+        *(void**)(pThis + 0x14) = 0;
+    }
+    if (*(void**)(pThis + 0x1080)) { D3DResource_Release((D3DResource*)*(void**)(pThis + 0x1080)); *(void**)(pThis + 0x1080) = 0; }
+    void* pRT = *(void**)(pThis + 0x10);
+    if (pRT)
+    {
+        sub_82723908(pRT);
+        operator delete(pRT);
+        *(void**)(pThis + 0x10) = 0;
+    }
+    Glob_82D00688--;
+    char*** ppEnd = (char***)(pThis + 0x20);
+    char** pBegin = (char**)(pThis + 0x30);
+    unsigned nCount = (unsigned)(*ppEnd - pBegin);
+    for (unsigned j = 0; j < nCount; j++)
+        if (pBegin[j])
+            operator delete(pBegin[j]);
+    int nRest = (int)(*ppEnd - (pBegin + (*ppEnd - pBegin)));
+    char** pNewEnd = pBegin + nRest;
+    if (nRest > 0)
+        memmove_s(pBegin, nRest * 4, pBegin + (*ppEnd - pBegin), nRest * 4);
+    *ppEnd = pNewEnd;
+}

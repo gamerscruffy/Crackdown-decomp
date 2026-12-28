@@ -463,3 +463,40 @@ void* rsaibigfiledatareader_DeletingDtor_82185BA0(void* pThis, unsigned nFlags)
         g_pfnRelease_82BA2BFC(pThis);
     return pThis;
 }
+
+// retail 82165A70: vtable 8207B4E4 slot 35 (PROVISIONAL name): releases the agent unless it is busy.
+bool rsaiBigfileDataReader_Slot35_82165A70(void*, int, char* pContext)
+{
+    char* pAgent = *(char**)(pContext + 0x20);
+    if ((*(unsigned char*)(pAgent + 0xBB) & 1)
+        && (*(unsigned char (**)(char*))(*(char**)pAgent + 0xC4))(pAgent))
+        return false;
+    (*(void (**)(char*))(*(char**)pAgent + 0x18C))(pAgent);
+    return true;
+}
+
+// retail 82165C98: vtable 8207B4E4 slot 42 (PROVISIONAL name): whether the agent is free.
+bool rsaiBigfileDataReader_Slot42_82165C98(void*, int, char* pContext)
+{
+    char* pAgent = *(char**)(pContext + 0x20);
+    if ((*(unsigned char*)(pAgent + 0xBB) & 1)
+        && (*(unsigned char (**)(char*))(*(char**)pAgent + 0xC4))(pAgent))
+        return false;
+    return true;
+}
+
+// retail 82165AF8: vtable 8207B4E4 slot 34 (PROVISIONAL name): releases the agent once the target is out of range.
+bool rsaiBigfileDataReader_Slot34_82165AF8(void*, int, const char* pContext, const char* pTarget)
+{
+    float fX = *(const float*)(pTarget + 0x30) - *(const float*)(pContext + 0x30);
+    float fY = *(const float*)(pTarget + 0x34) - *(const float*)(pContext + 0x34);
+    float fZ = *(const float*)(pTarget + 0x38) - *(const float*)(pContext + 0x38);
+    char* pAgent = *(char* const*)(pContext + 0x20);
+    float fRange = *(const float*)(((char**)pAgent)[0x275] + 0xEC);
+    if (fRange * fRange < fX * fX + fY * fY + fZ * fZ)
+    {
+        (*(void (**)(char*))(*(char**)pAgent + 0x18C))(pAgent);
+        return true;
+    }
+    return false;
+}

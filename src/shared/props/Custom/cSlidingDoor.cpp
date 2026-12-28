@@ -128,13 +128,13 @@ cNonGameBase* cSlidingDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, vo
     return 0;
 }
 
-extern void sub_82525090(void* pThis); // retail 82525090
+extern void cPrismaticProp_ApplyScaledOffsetMax_82525090(void* pThis); // retail 82525090
 
 // retail 8252AA20 - PROVISIONAL name: callback taking the +0x840 field address of the door: runs 82525090 on the door, then virtual 0 of
 // the holder embedded at +0x910.
 void cSlidingDoor_Callback8252AA20(void* pThis, char* pField)
 {
-    sub_82525090(pField ? pField - 0x840 : 0);
+    cPrismaticProp_ApplyScaledOffsetMax_82525090(pField ? pField - 0x840 : 0);
     char* pDoor = pField ? pField - 0x840 : 0;
     typedef void (*tFn)(void*);
     (*reinterpret_cast<tFn**>(pDoor + 0x910))[0](pDoor + 0x910);

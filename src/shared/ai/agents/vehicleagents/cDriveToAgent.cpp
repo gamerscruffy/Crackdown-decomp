@@ -311,3 +311,28 @@ const char* cDriveToAgent_RetName_821A1900(void* pThis)
 {
     return "DriveToAgent";
 }
+
+// retail 821A2158. PROVISIONAL name: set the driven vehicle's mode at +0x8DC from the +0xC0 bit 7 flag
+void cDriveToAgent_ApplyVehicleMode_821A2158(char* pThis)
+{
+    char* pDriver = *(char**)(pThis + 0x80);
+    bool bFlag = (*(unsigned int*)(pThis + 0xC0) >> 7) & 1;
+    pDriver = pDriver != 0 ? pDriver - 0x20 : 0;
+    char* pVehicle = *(char**)(pDriver + 0x850);
+    pVehicle = pVehicle != 0 ? pVehicle - 0x20 : 0;
+    if (bFlag) {
+        if (*(int*)(pVehicle + 0x8DC) != 2) {
+            *(int*)(pVehicle + 0x8E0) = 2;
+            *(int*)(pVehicle + 0x8DC) = 2;
+            return;
+        }
+        *(int*)(pVehicle + 0x8DC) = 2;
+    } else {
+        if (*(int*)(pVehicle + 0x8DC) != 3) {
+            *(int*)(pVehicle + 0x8E0) = 1;
+            *(int*)(pVehicle + 0x78C) = -1;
+            *(pVehicle + 0x7A8) = 0;
+        }
+        *(int*)(pVehicle + 0x8DC) = 3;
+    }
+}

@@ -920,3 +920,24 @@ void sRayHitCollector_Slot0_82979278(char* pThis, char* pBody, const char* pHit)
         *(float*)(pThis + 4) = *(const float*)(pHit + 0x14);
     }
 }
+
+extern void* g_vtUnknown820B807C[];
+extern void sub_829785E0(void* pCollector, void* pWorld, void* pInput, int nFilter, int nFlags, void* pExtra);
+
+struct sRayCollector82980770
+{
+    void** pVTable;
+    char m_Unknown4[0x40 - 4];
+    int n40;
+    int n44;
+};
+
+// retail 82980770 (PROVISIONAL name; TtcRayCast): casts with a local collector.
+void cRayCast_Cast_82980770(char* pThis, void* pInput, void* pExtra)
+{
+    sRayCollector82980770 collector;
+    collector.n40 = 0;
+    collector.pVTable = g_vtUnknown820B807C;
+    collector.n44 = 0;
+    sub_829785E0(&collector, *(void**)(pThis + 0x64), pInput, *(int*)(pThis + 0x78), 0, pExtra);
+}

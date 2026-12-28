@@ -77,3 +77,59 @@ void hkStorageMeshShape_Accept_8295CF88(char* pThis, char* pVisitor)
             *(int*)(pThis + 0x2C), uCap & 0x3FFFFFFF);
     ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
 }
+
+extern char g_apTriangleShapeVtbl82097890[]; // retail 82097890
+
+struct sSubpart82958390
+{
+    char* m_pVertexBase;
+    int m_nVertexStride;
+    int m_nUnknown08;
+    char* m_pIndexBase;
+    char m_eIndexType;
+    char m_abPad[3];
+    int m_nIndexStride;
+    char m_abRest[0x30 - 0x18];
+};
+
+// retail 82958390: vtable 82047D34 slot 10 (PROVISIONAL name): builds the triangle child shape for a key.
+void* hkStorageMeshShape_Slot10_82958390(const char* pThis, unsigned int nKey, void* pBuffer)
+{
+    unsigned int nBits = *(const unsigned int*)(pThis + 0x20);
+    const sSubpart82958390* pPart = (const sSubpart82958390*)*(char* const*)(pThis + 0x24) + (nKey >> (32 - nBits));
+    int nStride = pPart->m_nVertexStride;
+    char* pBase = pPart->m_pVertexBase;
+    const char* pIndices = pPart->m_pIndexBase + pPart->m_nIndexStride * (nKey & (0xFFFFFFFFu >> nBits));
+    unsigned int i0, i1, i2;
+    if (pPart->m_eIndexType == 1)
+    {
+        i0 = ((const unsigned short*)pIndices)[0];
+        i1 = ((const unsigned short*)pIndices)[1];
+        i2 = ((const unsigned short*)pIndices)[2];
+    }
+    else
+    {
+        i0 = ((const unsigned int*)pIndices)[0];
+        i1 = ((const unsigned int*)pIndices)[1];
+        i2 = ((const unsigned int*)pIndices)[2];
+    }
+    float fScaleX = *(const float*)(pThis + 0x10);
+    float fScaleY = *(const float*)(pThis + 0x14);
+    float fScaleZ = *(const float*)(pThis + 0x18);
+    const float* pV0 = (const float*)(pBase + i0 * nStride);
+    const float* pV1 = (const float*)(pBase + i1 * nStride);
+    const float* pV2 = (const float*)(pBase + i2 * nStride);
+    char* pShape = (char*)pBuffer;
+    if (pShape)
+    {
+        *(int*)(pShape + 0xC) = *(const int*)(pThis + 0x30);
+        *(unsigned short*)(pShape + 6) = 1;
+        *(void**)pShape = g_apTriangleShapeVtbl82097890;
+        *(int*)(pShape + 8) = 0;
+    }
+    float* pOut = (float*)(pShape + 0x10);
+    pOut[0] = pV0[0] * fScaleX; pOut[1] = pV0[1] * fScaleY; pOut[2] = pV0[2] * fScaleZ; pOut[3] = 0.0f;
+    pOut[4] = pV1[0] * fScaleX; pOut[5] = pV1[1] * fScaleY; pOut[6] = pV1[2] * fScaleZ; pOut[7] = 0.0f;
+    pOut[8] = pV2[0] * fScaleX; pOut[9] = pV2[1] * fScaleY; pOut[10] = pV2[2] * fScaleZ; pOut[11] = 0.0f;
+    return pShape;
+}

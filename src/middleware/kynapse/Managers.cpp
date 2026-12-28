@@ -515,3 +515,80 @@ extern "C" int CPathObjectManager_Slot1_82A2FF58(char* p, const char* pNode)
     *(void**)(p + 0x20) = pMemory ? sub_82A2FAD8(pMemory, *(int*)(p + 0x1C)) : 0;
     return 1;
 }
+
+extern char* Glob_82D1FF2C;                  // retail 82D1FF2C (Kynapse kernel instance)
+extern const float Glob_82D224A8[3];         // retail 82D224A8 (zero vector)
+extern "C" void sub_82A14F98(void* pKernel, void (*pfn)(), void* pArg, int nA, int nB); // retail 82A14F98 (register callback)
+extern "C" void sub_82A16658();              // retail 82A16658
+
+// retail 82A17568 (PROVISIONAL name): CEntityInfoManager constructor (vtable 82053D94).
+void* CEntityInfoManager_Ctor_82A17568(char* p)
+{
+    *(unsigned*)p = 0x82053D94;
+    float f = 0.0f;
+    float fStep = Glob_82D1FF2C ? *(float*)(Glob_82D1FF2C + 0xC) : f;
+    *(float*)(p + 0x10) = f;
+    *(float*)(p + 4) = fStep * 10.0f;
+    p[0x14] = 1;
+    *(float*)(p + 8) = 0.3f;
+    *(int*)(p + 0xC) = 0;
+    for (int i = 0x18; i <= 0x2C; i += 4)
+        *(int*)(p + i) = 0;
+    *(int*)(p + 0x30) = -1;
+    *(int*)(p + 0x34) = -1;
+    *(float*)(p + 0x40) = Glob_82D224A8[0];
+    *(float*)(p + 0x44) = Glob_82D224A8[1];
+    *(float*)(p + 0x48) = Glob_82D224A8[2];
+    *(float*)(p + 0x4C) = f;
+    *(unsigned*)(p + 0x50) = 0x8207CAF0;
+    *(int*)(p + 0x54) = 0;
+    *(int*)(p + 0x58) = 0;
+    *(int*)(p + 0x5C) = 0;
+    *(unsigned*)(p + 0x60) = 0x820553D4;
+    *(int*)(p + 0x64) = 0;
+    *(int*)(p + 0x68) = 0;
+    *(int*)(p + 0x6C) = 0;
+    *(unsigned*)(p + 0x70) = 0x820553D4;
+    *(int*)(p + 0x74) = 0;
+    *(int*)(p + 0x78) = 0;
+    *(int*)(p + 0x7C) = 0;
+    *(float*)(p + 0x94) = 0.5f;
+    *(int*)(p + 0xA0) = 0x10;
+    *(float*)(p + 0x98) = 5.0f;
+    p[0x88] = 0;
+    *(float*)(p + 0xB0) = 0.9f;
+    *(int*)(p + 0x9C) = 0;
+    *(int*)(p + 0xAC) = 4;
+    sub_82A14F98(Glob_82D1FF2C, sub_82A16658, p, -1, -1);
+    return p;
+}
+
+extern void* sub_82185520(unsigned int nSize);                  // Kynapse's allocator (retail 82185520)
+extern "C" void* sub_82A06770(void* pMem, void* pParam);        // retail 82A06770 (0x1C list constructor)
+
+// retail 82A17828 (PROVISIONAL name): entity profile (vtable 82053DAC) constructor: copies the name and builds its list.
+void* CEntityProfile_Ctor_82A17828(char* p, int nUnknown, const char* pName, void* pParam)
+{
+    *(int*)(p + 4) = nUnknown;
+    *(unsigned*)p = 0x82053DAC;
+    *(int*)(p + 0x10) = 0;
+    *(unsigned*)(p + 0xC) = 0x820553D4;
+    *(int*)(p + 0x14) = 0;
+    *(int*)(p + 0x18) = 0;
+    *(void**)(p + 0x20) = pParam;
+    const char* q = pName;
+    while (*q++) {}
+    char* pCopy = (char*)sub_82185520((unsigned)(q - pName));
+    *(char**)(p + 0x1C) = pCopy;
+    char c;
+    do
+    {
+        c = *pName++;
+        *pCopy++ = c;
+    } while (c);
+    void* pList = sub_82185520(0x1C);
+    if (pList)
+        pList = sub_82A06770(pList, pParam);
+    *(void**)(p + 8) = pList;
+    return p;
+}

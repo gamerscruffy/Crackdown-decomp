@@ -441,3 +441,20 @@ bool cWaterZone_Slot11_824EB1D8(char* pThis, char* pObject)
         return true;
     return sub_824E74C8(pThis + 0x20, vLow);
 }
+
+extern int sub_8247EC08(void* pThis, void* pEntity);          // retail 8247EC08
+extern void sub_8294EB50(void* pArray, int nElementSize);     // retail 8294EB50 (hkArray grow by one element)
+
+// retail 824E9EF8. PROVISIONAL name: tracks an overlapping entity in the array at +0x90 (data +0, count +4, capacity|flags +8)
+void cWaterZone_TrackEntity_824E9EF8(char* pThis, void* pEntity)
+{
+    void* pObj = *(void**)pEntity;
+    if ((*(int (***)(void*))pObj)[2](pObj) != 0x18 && sub_8247EC08(pThis, pEntity) == 0) {
+        char* pArray = pThis + 0x90;
+        if (*(int*)(pArray + 4) == (int)(*(unsigned int*)(pArray + 8) & 0x3FFFFFFF)) {
+            sub_8294EB50(pArray, 4);
+        }
+        (*(void***)pArray)[*(int*)(pArray + 4)] = pEntity;
+        *(int*)(pArray + 4) += 1;
+    }
+}

@@ -18,6 +18,8 @@ public:
     Fun_Runtime::Vec3 RetInterpolatedPoint(float fT, int nIndex) const; // retail 82598F58 (PROVISIONAL name)
     Fun_Runtime::Vec3 RetDirection(int nIndex, int nOffset) const;   // retail 82599120 (PROVISIONAL name)
 
+    int RetNearestPoint(const Fun_Runtime::Vec3& vPos, int nHint) const; // retail 82599010 (PROVISIONAL name)
+
     Fun_Runtime::Vec3 m_aPoints[0x60]; // +0x000 PROVISIONAL name
     unsigned short m_nNumPoints;       // +0x600 PROVISIONAL name
 };

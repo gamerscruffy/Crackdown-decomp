@@ -1270,7 +1270,7 @@ extern unsigned char g_n82BAD5CC; // retail 82BAD5CC (flag byte handed to 821F22
 extern bool sub_821F22C0(cAiTargetInfo* pThis, void* pWeapon, const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo,
                          const Fun_Runtime::Vec3* pHit, int nUnknown, unsigned char bFlag); // retail 821F22C0, declared only
 extern bool sub_822B7408(char* p);                      // retail 822B7408 (also declared in the agents)
-extern int sub_822D8FD0(void* pSub, int nPosition);     // retail 822D8FD0 (declared in cCharacterEntityIF.cpp)
+extern int cActionManager_GetEquipment_822D8FD0(void* pSub, int nPosition);     // retail 822D8FD0 (declared in cCharacterEntityIF.cpp)
 
 typedef Fun_Runtime::Vec3 (*tRetVec3Fn)(void* pThis);
 typedef unsigned int (*tRetUIntFn)(void* pThis);
@@ -1407,7 +1407,7 @@ void cAiTargetInfo::CalcInventoryWeaponInfo()
         unsigned char bCheck = *(unsigned char*)(pOwner + 0xA88);
         for (unsigned int i = 0; i < *(unsigned int*)(RetOwnerCharacter(pOwner) + 0x1610); i++)
         {
-            char* pItem = (char*)sub_822D8FD0(RetOwnerCharacter(pOwner) + 0x1430, i);
+            char* pItem = (char*)cActionManager_GetEquipment_822D8FD0(RetOwnerCharacter(pOwner) + 0x1430, i);
             if (pItem != 0 && *(int*)(*(char**)(pItem + 0x98) + 0x234) == 1)
             {
                 unsigned int nRating = ((tRetUIntFn)(*(void***)pItem)[0x430 / 4])(pItem);

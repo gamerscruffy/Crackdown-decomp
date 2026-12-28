@@ -640,12 +640,12 @@ void* sub_82523A58() // retail 82523A58
     return &s_Desc;
 }
 
-extern void sub_82525090(void* pThis); // retail 82525090
+extern void cPrismaticProp_ApplyScaledOffsetMax_82525090(void* pThis); // retail 82525090
 
 // retail 82525408 (PROVISIONAL name): callback taking the +0x840 field address of a prismatic prop: runs 82525090 on the prop (null stays null).
 void cPrismaticProp_Callback82525408(void* pThis, char* pField)
 {
-    sub_82525090(pField ? pField - 0x840 : 0);
+    cPrismaticProp_ApplyScaledOffsetMax_82525090(pField ? pField - 0x840 : 0);
 }
 
 // retail 82525420 (PROVISIONAL name): callback taking the +0x840 field address of a prismatic prop: sets motion type 1 and, when flag 0xBB&1 is set, calls virtual 0xC.
@@ -882,4 +882,20 @@ extern void* sub_82523EF0(void* pThis, unsigned nFlags);
 void* cPrismaticProp_DtorThunk_8252DD40(char* pThis, unsigned nFlags)
 {
     return sub_82523EF0(pThis - 0x1a0, nFlags);
+}
+
+#include <ppcintrinsics.h>
+
+// retail 82525090 PROVISIONAL name: as ApplyScaledOffset (82525130), with the prototype float +0x2B0 and a vector
+// multiply.
+void cPrismaticProp_ApplyScaledOffsetMax_82525090(char* pThis)
+{
+    Fun_Runtime::Mtx mtx;
+    sub_8213C980(&mtx, pThis + 0x880);
+    float fScale = *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x2B0);
+    __declspec(align(16)) float aScaled[4];
+    __stvx(__vmulfp(__lvx(pThis + 0x860, 0), __vspltw(__lvlx(&fScale, 0), 0)), aScaled, 0);
+    mtx.TranslatePre(*reinterpret_cast<const Fun_Runtime::Vec3*>(aScaled));
+    typedef void (*tVirtMtx)(void*, void*);
+    (*reinterpret_cast<tVirtMtx**>(pThis))[0xAC / 4](pThis, &mtx);
 }

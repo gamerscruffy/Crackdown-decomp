@@ -68,3 +68,28 @@ __declspec(noinline) void* hkMouseSpringAction_Ctor_829DB798(char* pThis, const 
     *(float*)(pThis + 0x48) = g_f820EE188;
     return pThis;
 }
+
+#include <xtl.h>
+
+extern void** g_pHkMemory82D1AEE8;   // retail 82D1AEE8
+
+struct sHkArray829DB9A8 { void** m_pData; int m_nSize; };
+
+
+// retail 829DB9A8: hkMouseSpringAction vtable 8204ECF8 slot 6 (PROVISIONAL name): clone onto a new entity.
+char* hkMouseSpringAction_Clone_829DB9A8(const char* pThis, const sHkArray829DB9A8* pEntities, const sHkArray829DB9A8* pPhantoms)
+{
+    if (pEntities->m_nSize != 1 || pPhantoms->m_nSize != 0)
+        return 0;
+    char* pNew = (char*)(*(void* (**)(void*, int, int))(*(char**)g_pHkMemory82D1AEE8 + 0x10))(g_pHkMemory82D1AEE8, 0x50, 0x26);
+    *(unsigned short*)(pNew + 4) = 0x50;
+    pNew = (char*)hkMouseSpringAction_Ctor_829DB6E0(pNew, pEntities->m_pData[0]);
+    __stvx(__lvx(pThis, 0x20), pNew, 0x20);
+    __stvx(__lvx(pThis, 0x30), pNew, 0x30);
+    *(float*)(pNew + 0x40) = *(const float*)(pThis + 0x40);
+    *(float*)(pNew + 0x44) = *(const float*)(pThis + 0x44);
+    *(float*)(pNew + 0x48) = *(const float*)(pThis + 0x48);
+    *(float*)(pNew + 0x4C) = *(const float*)(pThis + 0x4C);
+    *(int*)(pNew + 0x10) = *(const int*)(pThis + 0x10);
+    return pNew;
+}

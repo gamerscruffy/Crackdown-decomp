@@ -2713,7 +2713,7 @@ extern float g_f8204D990;
 extern float g_f820EE170;
 extern void sub_824A39C0(char*);
 extern void sub_824A3940(char*);
-extern void sub_824A3A70(char*);
+void cWheelGroup_ResetBounds_824A3A70(float* p);
 extern void sub_8297F3F0(char*, char*, char*, char*);
 extern void cVehicle_SetMode(char* pVeh, int nMode);
 
@@ -3019,7 +3019,7 @@ void cWheelGroup_Sub_824A19A0(char* pThis, char* pArg)
         char* p48 = *(char**)(pThis + 0x48);
         if (p48 != 0)
             (*(void(**)(char*, float, char*))(*(char**)p48 + 8))(p48, fDt, pThis);
-        sub_824A3A70(F + 0x2E0);
+        cWheelGroup_ResetBounds_824A3A70((float*)(F + 0x2E0));
         // ---- from 2A74: reset the two per-side accumulators (stride 0x50 at F+0x2E0) ----
         for (int s = 0; s < 2; s++)
         {
@@ -4377,4 +4377,19 @@ void sWheelGroup_Slot4_829EC300(void* pThis, const char* pData, __vector4* pOut)
         pOut[1] = __vmaxfp(pOut[1], *(const __vector4*)(pWheel + 0x40));
         pOut[1] = __vmaxfp(pOut[1], *(const __vector4*)(pWheel + 0x30));
     }
+}
+
+// retail 824A3A70 - PROVISIONAL name: sets the four blocks of per-wheel values (floats 0-11, 20-31, 48-75, 80-107)
+// to 2^32.
+void cWheelGroup_ResetBounds_824A3A70(float* p)
+{
+    int i;
+    for (i = 0; i < 12; ++i)
+        p[i] = 4294967296.0f;
+    for (i = 20; i < 32; ++i)
+        p[i] = 4294967296.0f;
+    for (i = 48; i < 76; ++i)
+        p[i] = 4294967296.0f;
+    for (i = 80; i < 108; ++i)
+        p[i] = 4294967296.0f;
 }

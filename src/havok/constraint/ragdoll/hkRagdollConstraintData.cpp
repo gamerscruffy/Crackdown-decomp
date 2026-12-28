@@ -73,3 +73,12 @@ __declspec(noinline) void* hkRagdollConstraintData_Ctor_829A4D30(char* pThis)
     *(pThis + 0xC) = 1;
     return pThis;
 }
+
+// retail 829A4C88: vtable 8204DC10 slot 8 (PROVISIONAL name): constraint info.
+void hkRagdollConstraintData_Slot8_829A4C88(void*, unsigned int* pInfo)
+{
+    pInfo[0] = 0;
+    pInfo[2] = 0x6C;
+    pInfo[1] = 0x150;
+    pInfo[3] = 9;
+}

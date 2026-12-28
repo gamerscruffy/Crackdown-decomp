@@ -1192,3 +1192,130 @@ void* cGameSessionManager_Slot0_823C6718(char* pThis, unsigned int nFlags)
 {
     return cGameSessionManager_Destroy(pThis - 0x100, nFlags);
 }
+
+extern int* CWNet_SelectAndOpen_82462678(int* pResult, int nUnused, unsigned int nIndex);
+extern int* CWNet_ResolveAndOpen_82462848(int* pResult, int nUnused1, int nUnused2, char* pA, char* pB);
+extern void sub_8245F998(int* pResult, char* pNet);             // retail 8245F998
+extern void sub_8245F8E8(int* pResult, char* pNet, bool bFlag); // retail 8245F8E8
+extern void sub_8245F520(int* pResult, char* pNet);             // retail 8245F520
+
+// retail 8245F7C8: PROVISIONAL name; opens (by resolved id or by index) the session for the network block.
+int* cGameSessionManager_OpenSession_8245F7C8(int* pOut, char* pNet)
+{
+    *pOut = g_n8308C334;
+    int nResult;
+    if (g_n82DE3F90 == 2 || g_n82DE3F90 == 4)
+    {
+        sub_8245F998(&nResult, pNet);
+        *(int*)(pNet + 0x118) = 4;
+        return pOut;
+    }
+    *(int*)(pNet + 0x118) = 4;
+    if (pNet[0x160] != 0)
+        CWNet_ResolveAndOpen_82462848(&nResult, (int)g_p82DE3E98, *(int*)(pNet + 0x110), pNet + 0x48, pNet + 0x24);
+    else
+        CWNet_SelectAndOpen_82462678(&nResult, (int)g_p82DE3E98, (unsigned char)pNet[0x163]);
+    *pOut = nResult;
+    if (nResult >= 0)
+    {
+        if (*((char*)g_n82DE3EA0 + 9) != 0)
+            *(int*)(pNet + 0x118) = 9;
+        if (g_n82DE3F90 == 1 || g_n82DE3F90 == 3)
+            sub_8245F8E8(&nResult, pNet, false);
+    }
+    return pOut;
+}
+
+// retail 8245FA70: PROVISIONAL name; updates the network block's state from the manager, then notifies the session.
+int* cGameSessionManager_UpdateState_8245FA70(int* pOut, char* pNet)
+{
+    int nResult;
+    bool bFlag = false;
+    if (g_n82DE3F90 == 2 || g_n82DE3F90 == 4)
+    {
+        sub_8245F998(&nResult, pNet);
+    }
+    else
+    {
+        char* pMgr = (char*)g_n82DE3EA0;
+        if (pMgr == 0)
+        {
+            *(int*)(pNet + 0x118) = 10;
+        }
+        else
+        {
+            bFlag = pMgr[0x322] != 0;
+            if (bFlag)
+                *(int*)(pNet + 0x118) = 7;
+            if (pMgr[0x324] != 0)
+                *(int*)(pNet + 0x118) = 10;
+            if (pMgr[9] != 0)
+                *(int*)(pNet + 0x118) = 9;
+        }
+    }
+    if (g_n82DE3F90 == 1 || g_n82DE3F90 == 3)
+        sub_8245F8E8(&nResult, pNet, bFlag);
+    *pOut = g_n8308C334;
+    return pOut;
+}
+
+#include <string.h>
+// retail 823C4728 (PROVISIONAL name): stores the save/level name (+0x308, 255 characters) and runs the callbacks
+// registered in the list at +0x508
+void cGameSessionManager_SetName_823C4728(void* pThis, const char* pszName)
+{
+    struct sNode { sNode* m_pNext; sNode* m_pPrev; void (*m_pfnCallback)(); };
+    char* p = (char*)pThis;
+    char* pName = p + 0x308;
+    strncpy(pName, pszName, 0xFF);
+    pName[0xFF] = 0;
+    for (sNode* pNode = (*(sNode**)(p + 0x508))->m_pNext; pNode != *(sNode**)(p + 0x508); pNode = pNode->m_pNext)
+        pNode->m_pfnCallback();
+}
+
+class cReplayBinInReader // declared only (replay/cReplayBinIn.cpp)
+{
+public:
+    bool MatchesMarker();                                // retail 82536E78
+    void ReadForClient(void* pDest, unsigned int nSize); // retail 82536EF0
+};
+
+extern int g_nNetState82DE3F90;              // retail 82DE3F90
+extern char* g_p82DE3F94;                    // retail 82DE3F94 (replay state)
+extern int g_nResult8308C334;                // retail 8308C334
+extern void cReplayParser_ExpectWord_82537FF8(int** pThis, const wchar_t* pText); // retail 82537FF8
+extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue);     // retail 82537F20
+
+// retail 8245F998 - PROVISIONAL name: replays the "CONNECTING" record (parser in mode 4, binary reader otherwise); a
+// non-zero value moves the session to state 7.
+int* cGameSessionManager_ReplayConnecting_8245F998(int* pOut, char* pThis)
+{
+    int nValue = *(int*)(pThis + 4);
+    bool bFailed;
+    if (g_nNetState82DE3F90 == 4)
+    {
+        int* aReader[2];
+        aReader[0] = *(int**)(g_p82DE3F94 + 0x14);
+        aReader[1] = *(int**)(pThis + 4);
+        cReplayParser_ExpectWord_82537FF8(aReader, L"CONNECTING");
+        cReplayParser_ReadInt_82537F20(aReader, &nValue);
+        bFailed = nValue != 0;
+    }
+    else
+    {
+        int aReader[2];
+        aReader[0] = *(int*)(pThis + 4);
+        aReader[1] = *(int*)(g_p82DE3F94 + 0x1C);
+        bFailed = false;
+        if (reinterpret_cast<cReplayBinInReader*>(aReader)->MatchesMarker())
+        {
+            char bByte;
+            reinterpret_cast<cReplayBinInReader*>(aReader)->ReadForClient(&bByte, 1);
+            bFailed = bByte != 0;
+        }
+    }
+    if (bFailed)
+        *(int*)(pThis + 0x118) = 7;
+    *pOut = g_nResult8308C334;
+    return pOut;
+}

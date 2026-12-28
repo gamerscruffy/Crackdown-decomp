@@ -81,3 +81,43 @@ void cVehicleSlotManager_Unknown82516970(int* pThis, unsigned int* pSrc, unsigne
     }
     *((char*)pThis + 7) = *((char*)pThis + 6);
 }
+
+// retail 82516790 - PROVISIONAL name: adds nObj to the slot list (+0 array, +4 capacity, +5 count, +7 locked
+// prefix). When full, it takes the place of the first entry whose ref count (+0x268) is zero. True if held.
+char cVehicleSlotManager_Add_82516790(void* pSlotList, void* pObj)
+{
+    int* pArray = *(int**)pSlotList;
+    unsigned char* pBytes = (unsigned char*)pSlotList;
+    int nObj = (int)pObj;
+    int* pLocked = pArray + pBytes[7];
+    for (int* p = pArray; p != pLocked; ++p)
+        if (*p == nObj)
+            return 1;
+    unsigned int nCount = pBytes[5];
+    if (nCount < pBytes[4])
+    {
+        for (int* q = pArray + pBytes[7]; q < pArray + nCount; ++q)
+            if (*q == nObj)
+                return 1;
+        pArray[nCount] = nObj;
+        ++pBytes[5];
+        return 1;
+    }
+    int* pFree = pArray;
+    while (true)
+    {
+        if (pFree == pArray + nCount)
+            return 0;
+        if (*(short*)(*pFree + 0x268) == 0)
+            break;
+        ++pFree;
+    }
+    for (int* r = pArray; r < pArray + nCount; ++r)
+        if (*r == nObj)
+        {
+            *r = *pFree;
+            break;
+        }
+    *pFree = nObj;
+    return 1;
+}

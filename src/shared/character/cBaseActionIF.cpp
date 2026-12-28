@@ -3,6 +3,7 @@
 
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "character/cActionMsg.h"
+#include "fundamental/Vector.h"
 #include "hud/cHud.h"
 
 using namespace Fun_Runtime;
@@ -2649,7 +2650,26 @@ int AI_cBaseActionIF_RunPrimary_8230E6A8(char* pThis)
     return nRet;
 }
 
-extern void sub_8230C2F8(char* pThis, char* pParams);   // retail 8230C2F8, declared only
+// retail 8230C2F8 - PROVISIONAL name: copies the held sub-object's (+0x470, or +0x474 when
+// flag 0x40 is set instead of 0x80) values into pParams.
+void AI_cBaseActionIF_FillHeldParams_8230C2F8(char* pThis, char* pParams)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    unsigned char nFlags = *(unsigned char*)(*(char**)(pOwner + 0x104) + 0x1550);
+    if (nFlags & 0x80)
+    {
+        void* pHeld = *(void**)(pOwner + 0x470);
+        *(int*)(pParams + 0x1C) = (*(int (***)(void*))pHeld)[0x420 / 4](pHeld);
+        *(unsigned char*)(pParams + 0x3C) = (*(unsigned char (***)(void*))pHeld)[0x440 / 4](pHeld);
+        *(unsigned char*)(pParams + 0x3D) = (*(unsigned char (***)(void*))pHeld)[0x444 / 4](pHeld);
+        *(unsigned char*)(pParams + 0x3E) = (*(unsigned char (***)(void*))pHeld)[0x448 / 4](pHeld);
+    }
+    else if (nFlags & 0x40)
+    {
+        void* pHeld = *(void**)(pOwner + 0x474);
+        *(int*)(pParams + 0x1C) = (*(int (***)(void*))pHeld)[0x420 / 4](pHeld);
+    }
+}
 
 // retail 8230E7E0 - PROVISIONAL name: stores the held sub-object's (+0x470, class 8306BC78) virtual 0x50C result into pParams+0x20, clamps it to 1e-4 when below, then runs 8230C2F8.
 void AI_cBaseActionIF_SetupHeldParams_8230E7E0(char* pThis, char* pParams)
@@ -2664,7 +2684,7 @@ void AI_cBaseActionIF_SetupHeldParams_8230E7E0(char* pThis, char* pParams)
         *(float*)(pParams + 0x20) = ((float(*)(char*))(*(void***)pSub)[0x50C / 4])(pSub);
     if (*(float*)(pParams + 0x20) < 0.0001f)
         *(unsigned int*)(pParams + 0x20) = 0x38D1B717;
-    sub_8230C2F8(pThis, pParams);
+    AI_cBaseActionIF_FillHeldParams_8230C2F8(pThis, pParams);
 }
 
 // retail 8230E8A0 - PROVISIONAL name: when the held sub-object (+0x470, class 8306BC78, virtual 0x4F0 true) is not of class 8306BC4C and the owner body flags allow it (+0x49B/+0x493/+0x121/+0x120), runs the input gate 822DF1F8(1)
@@ -4339,7 +4359,7 @@ void AI_cBaseActionIF_SetupHeldParams_8230BB40(char* pThis, char* pParams)
         *(char*)(pParams + 0x40) = *(char*)(pThis + 0x2D);
     }
     *(char*)(pThis + 0x2D) = 0;
-    sub_8230C2F8(pThis, pParams);
+    AI_cBaseActionIF_FillHeldParams_8230C2F8(pThis, pParams);
 }
 
 // retail 8230BFF8 - PROVISIONAL name: clears owner +0x120 bit 2 then tail-calls virtual 0x50
@@ -4731,7 +4751,45 @@ tail:
 
 extern char* sub_82357DD0(char* pInv, void* pKey);          // retail 82357DD0 (cEquipmentInventory::Unknown82357DD0), declared only
 extern void sub_82356F38(char* pInv, char* pItem);          // retail 82356F38 (cEquipmentInventory::Unknown82356F38), declared only
-extern void sub_8230DB88(char* pThis, char* pSlot);         // retail 8230DB88, declared only
+extern void sub_822DA590(char* pThis, char* pItem);         // retail 822DA590
+// retail 8230DB88 - PROVISIONAL name: drops an item: removes it from the inventory (+0x1C0), virtual 0x424(1),
+// SetOwner(0), then places it one unit ahead/right/up of the owner's frame and throws it along that offset
+void AI_cBaseActionIF_DropItem_8230DB88(char* pThis, char* pItem)
+{
+    if (pItem == 0)
+        return;
+
+    sub_82356F38(*(char**)(pThis + 0x10) + 0x1C0, pItem);
+    (*(void (**)(char*, int))(*(char**)pItem + 0x424))(pItem, 1);
+    sub_82399B58(pItem, 0);
+
+    __declspec(align(16)) float afTemp[4];
+    afTemp[0] = ((float*)Glob_8306F480)[0];
+    afTemp[1] = ((float*)Glob_8306F480)[1];
+    afTemp[2] = ((float*)Glob_8306F480)[2];
+    afTemp[3] = 1.0f;
+    sub_822DA590(*(char**)(pThis + 0x10), pItem);
+
+#define OWNER_BODY (*(char**)(*(char**)(pThis + 0x10) + 0x104))
+#define BODY_FRAME(pBody) ((*(char* (**)(char*))(*(char**)(pBody) + 0x150))(pBody))
+    char* pBody = OWNER_BODY;
+    XMVECTOR vAt = *(XMVECTOR*)(BODY_FRAME(pBody) + 0x20);
+    pBody = OWNER_BODY;
+    XMVECTOR vSum = XMVectorAdd(vAt, *(XMVECTOR*)BODY_FRAME(pBody));
+    pBody = OWNER_BODY;
+    XMVECTOR vOffset = XMVectorAdd(vSum, *(XMVECTOR*)(BODY_FRAME(pBody) + 0x10));
+    XMVECTOR vDir = XMVector3Normalize(vOffset);
+
+    float fSpeed = (*(float (**)(char*))(*(char**)pItem + 0x16C))(pItem) * 4.0f;
+    XMVECTOR vThrow = XMVectorMultiply(vDir, XMVectorReplicate(fSpeed));
+
+    pBody = OWNER_BODY;
+    XMVECTOR* pPos = (*(XMVECTOR* (**)(char*))(*(char**)pBody + 0xBC))(pBody);
+    XMVECTOR vPos = XMVectorAdd(vThrow, *pPos);
+    (*(void (**)(char*, XMVECTOR*))(*(char**)pItem + 0x18C))(pItem, &vPos);
+#undef BODY_FRAME
+#undef OWNER_BODY
+}
 
 // retail 8230D858 - PROVISIONAL name: for the owner's attached item (+0x1AC): finds its slot in the inventory (+0x1C0) or falls back to held slot +0x470 (class 1, when owner short +0x47C equals word +0x1E0) / +0x474 (class 2); hands it to 8230DB88 or, when body byte +0x929 bit 2 is set, removes it from the inventory, virtual 0x424(1), SetOwner(0) and virtual 0xAC(item virtual 0x150); clears owner +0x120 bits 7/6 and bumps short +0x2A. Returns 1 (0 when nothing is attached)
 char AI_cBaseActionIF_ReleaseAttached_8230D858(char* pThis)
@@ -4757,7 +4815,7 @@ char AI_cBaseActionIF_ReleaseAttached_8230D858(char* pThis)
     }
     if ((*(unsigned char*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x929) & 4) == 0)
     {
-        sub_8230DB88(pThis, pSlot);
+        AI_cBaseActionIF_DropItem_8230DB88(pThis, pSlot);
     }
     else
     {
@@ -5371,4 +5429,159 @@ int AI_cBaseActionIF_CanTriggerGated_823155A0(char* pThis)
         }
     }
     return 0;
+}
+
+// retail 8230BE78 - PROVISIONAL name: first time (owner +0x49B bit 6 and +0x120 bit 2 clear) calls virtual 0x70, sets +0x120 bit 4
+// and dispatches message 1; with +0x49B bit 6 set calls virtual 0x60 when the owner's flags allow it
+void AI_cBaseActionIF_UpdateOrFinish_8230BE78(char* pThis, float fDelta)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    int bStarted = (((unsigned char*)pOwner)[0x49B] >> 6) & 1;
+    if (!bStarted && !(pOwner[0x120] & 4)) {
+        ((void(*)(char*))VSLOT(pThis, 0x70))(pThis);
+        (*(char**)(pThis + 0x10))[0x120] |= 0x10;
+        sActionMsg msg;
+        msg.m_pType = Glob_8208B0FC;
+        msg.m_n04 = 0;
+        msg.m_b09 = 0;
+        msg.m_b0B &= 0x1F;
+        msg.m_b08 = 1;
+        msg.m_bStatus = 1;
+        cActionManager_DispatchMsg_822D68A8(*(char**)(pThis + 0x10), &msg);
+        return;
+    }
+    if (!(pOwner[0x493] & 8) && bStarted) {
+        char* pChar = *(char**)(pOwner + 0x104);
+        bool bAllow = false;
+        if (pChar[0x929] & 4) {
+            bAllow = true;
+            if ((pOwner[0x494] & 0x40) || (pOwner[0x494] & 4) || (pOwner[0x120] & 0x40)) {
+                bAllow = false;
+            } else if (pChar[0x929] & 2) {
+                if (pOwner[0x493] & 0x10) {
+                    bAllow = false;
+                }
+            } else if ((pOwner[0x121] & 1) || (pOwner[0x493] & 4)) {
+                bAllow = false;
+            }
+        }
+        if (bAllow || (pOwner[0x494] & 1)) {
+            ((void(*)(char*))VSLOT(pThis, 0x60))(pThis);
+        }
+    }
+}
+
+// retail 8230ACF0 - PROVISIONAL name: when the held item (+0x470, class 8306BC78) accepts a use point from virtual 0x494, sets
+// +0x2C and (owner +0x121 bit 0 clear) notifies the character at +0x141C; always finishes with 8230BE78
+void AI_cBaseActionIF_UpdateUseHeld_8230ACF0(char* pThis, float fDelta)
+{
+    ((void(*)(char*))VSLOT(pThis, 0x94))(pThis);
+    char* pOwner = *(char**)(pThis + 0x10);
+    if (!((*(char**)(pOwner + 0x104))[0x234D] & 0x80) && *(char**)(pThis + 4) != Glob_82E52A96) {
+        char* pHeld = *(char**)(pOwner + 0x470);
+        char* pItem;
+        if (pHeld != 0 && ((char(*)(void*, int))(*(void***)(pHeld + 0x34))[1])(pHeld + 0x34, Glob_8306BC78) != 0) {
+            pItem = *(char**)(*(char**)(pThis + 0x10) + 0x470);
+        } else {
+            pItem = 0;
+        }
+        float afA[3];
+        float afB[3];
+        float afC[3];
+        afA[0] = afA[1] = afA[2] = Glob_820722DC;
+        afB[0] = afB[1] = afB[2] = Glob_820722DC;
+        afC[0] = afC[1] = afC[2] = Glob_820722DC;
+        if (pItem != 0 &&
+            ((int(*)(void*, void*, float*, float*, float*, int))VSLOT(pItem, 0x494))(
+                pItem, *(void**)(*(char**)(pThis + 0x10) + 0x104), afA, afB, afC, 0)) {
+            pThis[0x2C] = 1;
+            pOwner = *(char**)(pThis + 0x10);
+            if (!(pOwner[0x121] & 1)) {
+                *(short*)(pThis + 0x1A) = 1;
+                char* pChar = *(char**)(pOwner + 0x104);
+                char* pUser = *(char**)(pChar + 0x141C);
+                if (pUser != 0 && pUser - 0x20 != 0) {
+                    pUser = *(char**)(pChar + 0x141C);
+                    pUser = pUser ? pUser - 0x20 : 0;
+                    ((void(*)(void*, int, int, int))VSLOT(pUser, 0x118))(pUser, 2, 0xB, 3);
+                }
+            }
+        }
+    }
+    AI_cBaseActionIF_UpdateOrFinish_8230BE78(pThis, fDelta);
+}
+
+// retail 8230BBF8 - PROVISIONAL name: whether the held item (+0x470) may be used; bFull also checks its virtual 0x494 use point
+// and the pending state markers
+char AI_cBaseActionIF_CanUseItem_8230BBF8(char* pThis, unsigned char bFull, unsigned char bForce)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    char* pHeld = *(char**)(pOwner + 0x470);
+    if (pHeld == 0 || !(pOwner[0x49B] & 0x40) || (!(pOwner[0x49B] & 0x20) && !bForce) || !(pOwner[0x49B] & 0x10) ||
+        (pOwner[0x121] & 0x20) || !(pOwner[0x120] & 0x80) ||
+        ((char(*)(void*, int))(*(void***)(pHeld + 0x34))[1])(pHeld + 0x34, Glob_8306BC4C) != 0) {
+        return 0;
+    }
+    if (bFull) {
+        if (!((*(char**)(*(char**)(pThis + 0x10) + 0x104))[0x234D] & 0x80)) {
+            char* pItem = ((char(*)(void*, int))(*(void***)(pHeld + 0x34))[1])(pHeld + 0x34, Glob_8306BC78) != 0 ? pHeld : 0;
+            float afA[3];
+            float afB[3];
+            float afC[3];
+            afA[0] = afA[1] = afA[2] = Glob_820722DC;
+            afB[0] = afB[1] = afB[2] = Glob_820722DC;
+            afC[0] = afC[1] = afC[2] = Glob_820722DC;
+            if (pItem != 0 &&
+                ((int(*)(void*, void*, float*, float*, float*, int))VSLOT(pItem, 0x494))(
+                    pItem, *(void**)(*(char**)(pThis + 0x10) + 0x104), afA, afB, afC, 0)) {
+                return 0;
+            }
+        }
+        if (cActionManager_IsHeldItemUsable_822D8F00(*(char**)(pThis + 0x10), 0)) {
+            return 0;
+        }
+        char* pMarker = *(char**)(pThis + 4);
+        if (pMarker == Glob_82E52A96 || pMarker == Glob_82E52A98) {
+            return 1;
+        }
+    }
+    return AI_cBaseActionIF_CanTrigger_822DF1F8(pThis, 1);
+}
+
+// retail 8230A3E8 - PROVISIONAL name: sends a kind-5 message (sub 7, status 4); while the owner's +0x530 is below
+// 0.52 it nudges the owner along its heading, and records whether the message was accepted at +0x30
+bool AI_cBaseActionIF_SendKind5Nudge_8230A3E8(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 7;
+    msg.m_bStatus = 4;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 5);
+
+    char* pBody = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+    const float fLimit = 0.52f;
+    if (*(float*)(pBody + 0x530) < fLimit)
+    {
+        Fun_Runtime::Vec3 vHeading = Fun_Runtime::HeadingFromAngle(*(float*)(pBody + 0x1040));
+        char* pOwner = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+        (*(void (**)(char*))(*(char**)pOwner + 0x170))(pOwner);
+        Fun_Runtime::Vec3 vMove;
+        vMove = vHeading * fLimit;
+        pOwner = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+        (*(void (**)(char*, Fun_Runtime::Vec3*))(*(char**)pOwner + 0x174))(pOwner, &vMove);
+    }
+
+    if (*(int*)(pThis + 0x2C) == 1)
+    {
+        char* pOwner = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+        char* pState = (*(char* (**)(char*))(*(char**)pOwner + 0x448))(pOwner);
+        *(float*)(pState + 0xA2C) = 0.5f;
+    }
+
+    bool bAccepted = msg.m_bStatus == 0;
+    *(bool*)(pThis + 0x30) = bAccepted;
+    return bAccepted;
 }

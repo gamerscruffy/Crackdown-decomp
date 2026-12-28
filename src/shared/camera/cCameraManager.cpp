@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "fundamental/inplace.h"
 #include <math.h>
+#include "fundamental/Matrix.h"
 #include <string.h>
 class cGameBase;
 extern cGameBase* g_pUnknown82DE3F3C; // retail 82DE3F3C (declared in cGameBase.h)
@@ -446,4 +447,55 @@ void* cCameraManager_Slot0_822973E0(char* pThis, unsigned int nFlags)
 void* cCameraManager_Slot0_822973E8(char* pThis, unsigned int nFlags)
 {
     return cCameraManager_Destroy(pThis - 0x40, nFlags);
+}
+
+extern float g_fUnknown82DE2578;            // retail 82DE2578
+extern float g_fUnknown82DE257C;            // retail 82DE257C
+extern float g_fUnknown82070478;            // retail 82070478
+extern float g_fUnknown820EDBD8;            // retail 820EDBD8
+extern float g_fUnknown820ED5EC;            // retail 820ED5EC
+extern float g_fUnknown820722DC;            // retail 820722DC
+extern float g_fUnknown820722CC;            // retail 820722CC
+extern float g_fUnknown8207092C;            // retail 8207092C
+extern float g_fUnknown82072F40;            // retail 82072F40
+extern Fun_Runtime::Mtx g_Unknown82BAE6A0;  // retail 82BAE6A0
+extern char* g_pUnknownCam82DE3F3C;         // retail 82DE3F3C
+
+// retail 822844D0 - PROVISIONAL name: advances two sine phases and copies the tracked object's matrix (+0x110), rocked about
+// its forward axis by them, into pOut
+void cCameraManager_ApplyIdleSway_822844D0(XMMATRIX* pOut)
+{
+    float fA = g_fUnknown82DE2578 + g_fUnknown82070478;
+    float fB = g_fUnknown82DE257C + g_fUnknown820EDBD8;
+    float fReset = g_fUnknown820722DC;
+    g_fUnknown82DE2578 = fA;
+    g_fUnknown82DE257C = fB;
+    if (fA > g_fUnknown820ED5EC) {
+        fA = fReset;
+        g_fUnknown82DE2578 = fA;
+    }
+    if (fB > g_fUnknown820ED5EC) {
+        g_fUnknown82DE257C = fReset;
+    }
+    float fSwayA = (float)sin(fA) * g_fUnknown8207092C;
+    float fSwayB = (float)sin(g_fUnknown82DE257C) * g_fUnknown82072F40;
+    if (g_pUnknownCam82DE3F3C) {
+        char* pObject = *(char**)(g_pUnknownCam82DE3F3C + 0x163C);
+        if (pObject) {
+            const XMMATRIX* pSrc = (const XMMATRIX*)(pObject + 0x110);
+            Fun_Runtime::Vec3 vAxis(fReset, g_fUnknown820722CC, fReset);
+            g_Unknown82BAE6A0.m_Matrix = *pSrc;
+            g_Unknown82BAE6A0.GetPos().X() = fReset;
+            g_Unknown82BAE6A0.GetPos().Y() = fReset;
+            g_Unknown82BAE6A0.GetPos().Z() = fReset;
+            g_Unknown82BAE6A0.RotatePost(vAxis, fSwayA);
+            vAxis = *(const Fun_Runtime::Vec3*)&g_Unknown82BAE6A0.m_Matrix.r[0];
+            g_Unknown82BAE6A0.RotatePost(vAxis, fSwayB);
+            vAxis = *(const Fun_Runtime::Vec3*)&pSrc->r[3];
+            g_Unknown82BAE6A0.GetPos().X() = vAxis.X();
+            g_Unknown82BAE6A0.GetPos().Y() = vAxis.Y();
+            g_Unknown82BAE6A0.GetPos().Z() = vAxis.Z();
+            *pOut = g_Unknown82BAE6A0.m_Matrix;
+        }
+    }
 }

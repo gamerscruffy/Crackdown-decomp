@@ -61,3 +61,38 @@ char* HUD_cDynamicImageArc_GetResource(void*, unsigned* pType, unsigned* pFlags)
     *pFlags = 0x22;
     return s_pInstance + 0x10;
 }
+
+extern float g_f82C432C4; // retail 82C432C4
+
+struct sHudArcVertex // PROVISIONAL name, 0x18 bytes
+{
+    float u, v, z;
+    unsigned int colour;
+    float u1, v1;
+};
+
+// retail 823D2F40: PROVISIONAL name; fills the arc's 36-vertex strip (18 u/v pairs).
+void HUD_cDynamicImageArc_InitStrip_823D2F40(sHudArcVertex** ppCursor)
+{
+    *ppCursor = (sHudArcVertex*)(ppCursor + 4);
+    sHudArcVertex vert;
+    vert.colour = 0xFFFFFFFF;
+    for (unsigned uIndex = 0; uIndex < 0x24; uIndex += 2)
+    {
+        vert.u = (float)uIndex * 0.029411765f;
+        vert.v = 0.0f;
+        vert.z = g_f82C432C4;
+        vert.u1 = vert.u;
+        vert.v1 = 0.0f;
+        if (*ppCursor != 0)
+            **ppCursor = vert;
+        sHudArcVertex* pNext = *ppCursor + 1;
+        vert.v = 1.0f;
+        vert.v1 = 1.0f;
+        *ppCursor = pNext;
+        vert.z = g_f82C432C4;
+        if (pNext != 0)
+            *pNext = vert;
+        *ppCursor = *ppCursor + 1;
+    }
+}

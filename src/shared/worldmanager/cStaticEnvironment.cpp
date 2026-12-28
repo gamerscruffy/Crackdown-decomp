@@ -422,7 +422,7 @@ bool cStaticEnvironment::EnterPhysicalState()
     return sub_8248A648(this);
 }
 
-extern void sub_82605D90(void* pWorldRegistry, void* pEnvironment); // retail 82605D90
+extern void cWorldManager_RemovePendingEnvironment_82605D90(char* pThis, char* pEnvironment);
 
 // retail 826073D0 - PROVISIONAL name: resource-listener sub-object at +0x2E0 of cStaticEnvironment: the largest vslot 0x0C value
 // among its four resources (at +0x30, i.e. environment +0x310) that are ready (vslot 0x1C) and whose type bit is covered by nTypeBits.
@@ -454,7 +454,7 @@ void sub_82607478(char* pListener, RWS::CResource* pResource)
     unsigned char nBit = (unsigned char)GOM::RetResourceTypeBit(pResource);
     pListener[0x28] &= ~nBit;
     if (nBit == 2)
-        sub_82605D90(g_pUnknown82DE4498, pListener - 0x2E0);
+        cWorldManager_RemovePendingEnvironment_82605D90(g_pUnknown82DE4498, pListener - 0x2E0);
     if ((nBit & 0x1E) && (pListener[-0x225] & 2))
     {
         void* pEnv = pListener - 0x2E0;
@@ -689,4 +689,37 @@ void sub_82607190(char* pThis)
         apMeshes[i] = (Renderer::RuffianMesh*)pMesh;
     }
     (*reinterpret_cast<GameRenderer::cLODClump**>(pThis + 0x170))->RefreshGraphics(apMeshes);
+}
+
+// retail 82607700: cStaticEnvironment vtable 820DB9A8 slot 2 (PROVISIONAL name): tests the flag byte at +0x28.
+bool cStaticEnvironment_Slot2_82607700(const char* pThis, unsigned char nMask)
+{
+    return (*(const unsigned char*)(pThis + 0x28) & nMask) != 0;
+}
+
+extern void sub_8253B078(char* pThis, void* p1, void* p2, void* pArg); // retail 8253B078
+extern char g_Unknown830B6F58[];                                       // retail 830B6F58
+
+// retail 82605CC0 - PROVISIONAL name: cStaticEnvironment (+0x2F0 link, +0x314 resource, +0x2E0 listener): with a linked
+// environment and both resources ready, hands them on; with no link, signals the listener.
+void cStaticEnvironment_ApplyLinked_82605CC0(char* pThis, void* pArg)
+{
+    char* pLink = *(char**)(pThis + 0x2F0);
+    if (pLink != 0)
+    {
+        char* pOther = pLink - 0x2EC;
+        void* pRes = *(void**)(pThis + 0x314);
+        if (pRes == 0 || !(*(bool (**)(void*))(*(char**)pRes + 0x1C))(pRes))
+            return;
+        void* pOtherRes = *(void**)(pOther + 0x314);
+        if (pOtherRes == 0 || !(*(bool (**)(void*))(*(char**)pOtherRes + 0x1C))(pOtherRes))
+            return;
+        sub_8253B078(g_Unknown830B6F58, *(void**)(*(char**)(pThis + 0x314) + 0x60),
+                     *(void**)(*(char**)(*(char**)(pOther + 0x314) + 0x60) + 0x118), pArg);
+    }
+    else
+    {
+        void* pListener = pThis + 0x2E0;
+        (*(void (**)(void*, int, void*))(*(char**)pListener))(pListener, 2, pArg);
+    }
 }

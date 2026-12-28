@@ -1278,7 +1278,7 @@ extern int LinearHelper_8239C180(int, int); // retail 8239C180
 extern int LinearHelper_8239D8F8(int, int); // retail 8239D8F8
 extern int LinearHelper_823BAE78(int, int); // retail 823BAE78
 extern int LinearHelper_823C4458(int, int); // retail 823C4458
-extern int LinearHelper_823C4728(int, int); // retail 823C4728
+extern void cGameSessionManager_SetName_823C4728(void*, const char*); // retail 823C4728
 extern int LinearHelper_823CF528(); // retail 823CF528
 extern int LinearHelper_823D2798(); // retail 823D2798
 extern int LinearHelper_823D37D0(); // retail 823D37D0
@@ -1576,14 +1576,12 @@ extern int LinearHelper_82711348(int, int, int, int, int); // retail 82711348
 extern int LinearHelper_82711D98(int, int); // retail 82711D98
 extern int LinearHelper_82717FF0(int, int, int); // retail 82717FF0
 extern int LinearHelper_827180F0(int, int); // retail 827180F0
-extern int LinearHelper_8271A400(); // retail 8271A400
 extern int LinearHelper_8271AE68(int, int); // retail 8271AE68
 extern int LinearHelper_8271ECB0(); // retail 8271ECB0
 extern int LinearHelper_8271FA70(int); // retail 8271FA70
 extern int LinearHelper_82726F90(int); // retail 82726F90
 extern int LinearHelper_8272EE88(int); // retail 8272EE88
 extern int LinearHelper_8272EE88_a2(int, int); // retail 8272EE88
-extern int LinearHelper_82736B30(); // retail 82736B30
 extern int LinearHelper_82742448(int); // retail 82742448
 extern int LinearHelper_82742480(int); // retail 82742480
 extern int LinearHelper_82743390(int, int); // retail 82743390
@@ -4347,7 +4345,7 @@ int Linear_82475AF8(int p0, int p1, int p2) // retail 82475AF8
     int t1 = *(int*)(p1 + 16);
     int t2 = *(int*)(p1 + 64);
     *(int*)(p1 + 16) = (t1 + 262);
-    LinearHelper_823C4728(t2, (p2 + 5));
+    cGameSessionManager_SetName_823C4728((void*)t2, (const char*)(p2 + 5));
     LinearHelper_82463AE8(p1);
     *(int*)(p0 + 0) = 1;
     return p0;
@@ -4358,7 +4356,7 @@ int Linear_82475B58(int p0, int p1, int p2) // retail 82475B58
     int t1 = *(int*)(p1 + 16);
     int t2 = *(int*)(p1 + 64);
     *(int*)(p1 + 16) = (t1 + 264);
-    LinearHelper_823C4728(t2, (p2 + 5));
+    cGameSessionManager_SetName_823C4728((void*)t2, (const char*)(p2 + 5));
     int t3 = *(unsigned char*)(p2 + 261);
     LinearHelper_823C4458(t2, t3);
     int t4 = *(unsigned char*)(p2 + 262);
@@ -7240,42 +7238,6 @@ int Linear_82730CE8(int p0) // retail 82730CE8
     *(int*)(p0 + 56) = 0;
     int v10 = LinearHelper_8271FA70(p0);
     return v10;
-}
-
-int Linear_8273EA68(int p0) // retail 8273EA68
-{
-    *(int*)(p0 + 16) = 0;
-    *(int*)(p0 + 20) = 0;
-    *(int*)(p0 + 24) = 0;
-    *(int*)(p0 + 32) = 0;
-    *(int*)(p0 + 36) = 0;
-    *(int*)(p0 + 40) = 0;
-    *(int*)(p0 + 48) = 0;
-    *(int*)(p0 + 52) = 0;
-    *(int*)(p0 + 56) = 0;
-    *(int*)(p0 + 64) = 0;
-    *(int*)(p0 + 68) = 0;
-    *(int*)(p0 + 72) = 0;
-    *(int*)(p0 + 80) = 0;
-    *(int*)(p0 + 84) = 0;
-    *(int*)(p0 + 88) = 0;
-    LinearHelper_82736B30();
-    return p0;
-}
-
-int Linear_8273F438(int p0) // retail 8273F438
-{
-    int v1 = LinearHelper_8271A400();
-    *(int*)(p0 + 4) = v1;
-    *(char*)(v1 + 45) = 1;
-    int t1 = *(int*)(p0 + 4);
-    *(int*)(t1 + 4) = t1;
-    int t2 = *(int*)(p0 + 4);
-    *(int*)(t2 + 0) = t2;
-    int t3 = *(int*)(p0 + 4);
-    *(int*)(t3 + 8) = t3;
-    *(int*)(p0 + 8) = 0;
-    return p0;
 }
 
 int Linear_82741C40(int p0, int p1) // retail 82741C40

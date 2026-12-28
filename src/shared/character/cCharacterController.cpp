@@ -1601,7 +1601,21 @@ void sub_822B0108(char* p, char* pObj, int nArg)
 }
 
 extern char sub_822B2DA0(char* p, int nArg);
-extern void sub_822B0988(char* p);
+// retail 822B0988 (PROVISIONAL name): releases the sub-objects and rebuilds the body at +0x294 from its two cached vectors,
+// preserving the vector at +0x20 across the rebuild
+void cCharacterController_RebuildBody_822B0988(char* p)
+{
+    __vector4 vA = *reinterpret_cast<__vector4*>(sub_829D3550(*reinterpret_cast<void**>(p + 0x294)));
+    __vector4 vB = *reinterpret_cast<__vector4*>(sub_829D3578(*reinterpret_cast<void**>(p + 0x294)));
+    __vector4 vSaved = *reinterpret_cast<__vector4*>(*reinterpret_cast<char**>(p + 0x294) + 0x20);
+    sub_822A8BC8(p, 0);
+    sub_822A8FA0(p, 0, 0);
+    char* pBody = *reinterpret_cast<char**>(p + 0x294);
+    sub_829D3560(pBody, &vA);
+    *reinterpret_cast<__vector4*>(pBody + 0x20) = __vxor(*reinterpret_cast<__vector4*>(pBody + 0x20), *reinterpret_cast<__vector4*>(pBody + 0x20));
+    sub_829D3580(*reinterpret_cast<void**>(p + 0x294), &vB);
+    *reinterpret_cast<__vector4*>(*reinterpret_cast<char**>(p + 0x294) + 0x20) = vSaved;
+}
 
 // retail 822B0A58 (PROVISIONAL name): syncs the controller's mode bits (+0x3E8 / +0x3E9 / +0x3EA / +0x3EB) with the owner
 // character's flags (+0x18C0, +0x18C3, +0x18C6, +0x1551, +0x234D, +0x141C link) and calls 822B0988 when any changed.
@@ -1684,7 +1698,7 @@ void sub_822B0A58(char* p)
     if (bStore)
         *(unsigned char*)(p + 0x3E8) = b;
     if (bChanged)
-        sub_822B0988(p);
+        cCharacterController_RebuildBody_822B0988(p);
 }
 
 extern int g_n8309820C; // retail 8309820C (trait pointer)
@@ -2051,4 +2065,58 @@ bool sub_822B28D0(char* p, float* pPos)
     char bHit = (char)ShapeCast_82496770((int)aEnd, (int)aEnd2, (int)(p + 0x20), 0x2178F857, (int)p, 0,
                                          *(int*)(p + 0x200), 0, g_f82071E78);
     return bHit == 0;
+}
+
+// retail 82297868: PROVISIONAL name; default-initialises the controller state block (position, velocity, up vector, limits).
+void cCharacterController_InitState_82297868(float* p)
+{
+    for (int i = 0; i < 8; i++)
+        p[i] = 0.0f;
+    p[0xC] = 0.0f;
+    p[0xD] = 1.0f;
+    p[0xE] = 0.0f;
+    p[0xF] = 0.0f;
+    *(int*)(p + 0x12) = 0;
+    p[8] = 1.0f;
+    *(int*)(p + 0x15) = 4;
+    p[9] = 0.0f;
+    p[0xA] = 0.1f;
+    p[0x10] = 0.0f;
+    p[0x11] = 0.0f;
+    p[0x13] = 0.05f;
+    p[0x14] = 1.0f;
+    p[0x16] = 10.0f;
+    p[0x17] = FLT_MAX;
+    p[0x18] = 0.0f;
+    p[0x19] = 1.5707964f;
+    p[0x1A] = 1.0f;
+}
+
+void sub_822B0108(char* p, char* pObj, int nArg);
+extern void sub_822AFC20(char* p, char* pObj, int nArg); // retail 822AFC20
+
+// retail 822AF9C0. PROVISIONAL name: push or drive the tracked object (+0x1CC), or drop it from its list
+void cCharacterController_UpdatePush_822AF9C0(char* p, float fForce, int nUnused, char bPush)
+{
+    char* pNode = p + 0x1C0;
+    if (*(int*)(pNode + 0xC) == 0 || *(int*)(pNode + 0xC) - 0x20 == 0) {
+        return;
+    }
+    if (bPush) {
+        int nLink = *(int*)(pNode + 0xC);
+        if (p[0x3EA] & 8) {
+            cCharacterController_PushVehicle_822AFB20(p, nLink ? (char*)(nLink - 0x20) : 0, (int)(p + 0x150), fForce);
+        } else {
+            sub_822B0108(p, nLink ? (char*)(nLink - 0x20) : 0, (int)(p + 0x150));
+        }
+    } else if (p[0x3EA] & 8) {
+        int nLink = *(int*)(pNode + 0xC);
+        sub_822AFC20(p, nLink ? (char*)(nLink - 0x20) : 0, (int)(p + 0x150));
+    } else {
+        if (*(int*)(pNode + 0xC) != 0) {
+            *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+            *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+        }
+        *(int*)(pNode + 0xC) = 0;
+    }
 }

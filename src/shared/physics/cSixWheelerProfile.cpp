@@ -4,6 +4,7 @@
 #include "cSixWheelerProfile.h"
 #include "fundamental/cString.h"
 #include "rws/message.h"
+#include "fundamental/cSafeDeletablePointer.h"
 
 // retail 824B1360 (no .pdata)
 const char* cSixWheelerProfile::RetName() const
@@ -106,10 +107,49 @@ void cSixWheelerProfile_UpdateDriveFlags_824B1778(char* pThis)
 }
 
 extern unsigned char sub_824E74C8(void* pThis, float* pVec);        // retail 824E74C8
-extern void sub_824F2A40(char* pThis, unsigned long long nKey);     // retail 824F2A40
+void cSixWheelerProfile_TrackContact_824F2A40(char* pThis, unsigned long long nKey);            // retail 824F2A40
 extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
 
-// retail 824F25D0 (PROVISIONAL name; vtable slot 23): when the flag at +0x200 is set, picks one of the two sub-objects of pEvent (the one that is not the owner's virtual-0x260 result), looks its key up and, when sub_824E74C8 accepts the position pEvent+0xC, forwards the key to sub_824F2A40.
+// One of the 20 tracked-contact entries at cSixWheelerProfile+0x60 (PROVISIONAL name).
+struct cSixWheelerContact
+{
+    Fun_Runtime::cSafeDeletablePointer<Fun_Runtime::cSafeDeletable> m_pObject; // +0x00
+    unsigned char m_nFrames;                                                   // +0x10
+};
+
+// retail 824F2A40 - PROVISIONAL name (owner: only called by slot 23 below): refreshes the entry that already tracks the
+// object, else puts it in the first free entry.
+void cSixWheelerProfile_TrackContact_824F2A40(char* pThis, unsigned long long nKey)
+{
+    char* pObj = reinterpret_cast<char*>(static_cast<unsigned int>(nKey));
+    cSixWheelerContact* aContact = reinterpret_cast<cSixWheelerContact*>(pThis + 0x60);
+    bool bFound = false;
+    for (int i = 0; i < 20; ++i)
+    {
+        Fun_Runtime::cSafeDeletable* pTarget = reinterpret_cast<Fun_Runtime::cSafeDeletable*>(pObj ? pObj + 0x20 : 0);
+        if (aContact[i].m_pObject.m_pPtr == pTarget)
+        {
+            bFound = true;
+            aContact[i].m_nFrames = 6;
+            break;
+        }
+    }
+    if (bFound)
+        return;
+    for (int i = 0; i < 20; ++i)
+    {
+        char* pUsed = reinterpret_cast<char*>(aContact[i].m_pObject.m_pPtr);
+        if (pUsed == 0 || pUsed - 0x20 == 0)
+        {
+            aContact[i].m_pObject = Fun_Runtime::cSafeDeletablePointer<Fun_Runtime::cSafeDeletable>(
+                reinterpret_cast<Fun_Runtime::cSafeDeletable*>(pObj ? pObj + 0x20 : 0));
+            aContact[i].m_nFrames = 6;
+            return;
+        }
+    }
+}
+
+// retail 824F25D0 (PROVISIONAL name; vtable slot 23): when the flag at +0x200 is set, picks one of the two sub-objects of pEvent (the one that is not the owner's virtual-0x260 result), looks its key up and, when sub_824E74C8 accepts the position pEvent+0xC, forwards the key to cSixWheelerProfile_TrackContact_824F2A40.
 void cSixWheelerProfile_Slot23_824F25D0(char* pThis, char** pEvent)
 {
     if (*(unsigned char*)(pThis + 0x200) == 0)
@@ -132,7 +172,7 @@ void cSixWheelerProfile_Slot23_824F25D0(char* pThis, char** pEvent)
     aVec[1] = pSrc[1];
     aVec[2] = pSrc[2];
     if (sub_824E74C8(pThis + 0x10, aVec) != 0)
-        sub_824F2A40(pThis, (unsigned long long)nKey);
+        cSixWheelerProfile_TrackContact_824F2A40(pThis, (unsigned long long)nKey);
 }
 
 // retail 824F2BD0 (PROVISIONAL name; vtable slot 22): when the flag at +0x200 is set and sub_824E74C8 accepts the position pEvent[4], stores 0xA00 into the halfword at +4 of pEvent[5].

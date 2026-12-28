@@ -40,6 +40,7 @@ char sub_82544950(cSkillSet* pThis, int nSkill)
     void AddProgress(int nSkill, float fAmount);                                  // retail 82543BB0 (PROVISIONAL name)
     void AddBonusProgress(int nSkill, float fAmount);                             // retail 82543A28 (PROVISIONAL name)
     void ResetPending();                                                          // retail 82544830 (PROVISIONAL name)
+    void SelectEntry(unsigned int nIndex);                                        // retail 825443E0 (PROVISIONAL name)
 
     char m_Unknown00[8];
     char* m_pOwner;           // +0x08, owning character (vtable slot 0x31 = bool query; +0x184 = sound/effect handle)
@@ -474,4 +475,18 @@ int sub_825443A8(cSkillSet* pThis)
             return 0;
     }
     return 1;
+}
+
+// retail 825443E0 - PROVISIONAL name: selects the 64-byte entry nIndex (flag at +0x4D) unless the current one is locked
+void cSkillSet::SelectEntry(unsigned int nIndex)
+{
+    char* p = (char*)this;
+    bool bLocked = false;
+    if ((unsigned char)m_nCurrent148 < m_nCount14C && p[0x4D + (unsigned char)m_nCurrent148 * 0x40]) {
+        bLocked = (signed char)p[0x16] > 0;
+    }
+    if (!bLocked && nIndex < (unsigned int)m_nCount14C && p[0x4D + nIndex * 0x40]) {
+        m_nCurrent148 = (char)nIndex;
+        m_f150 = g_f820722DC;
+    }
 }

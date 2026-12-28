@@ -1128,7 +1128,7 @@ extern char* sub_82284C40(void* pCameras);        // retail 82284C40 (Ret2ndPlay
 extern float g_f82BA84F0;                         // retail 82BA84F0
 extern float g_f82BA9090;                         // retail 82BA9090
 extern void AI_cAiPlayer_OnStateChange_821552F8(char* pThis, int nA, int nB, int nC); // cAiPlayer.cpp
-extern int sub_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0 (cCharacterEntityIF.cpp)
+extern int cActionManager_GetEquipment_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0 (cCharacterEntityIF.cpp)
 extern char* sub_82644A50(int nArg);                // retail 82644A50
 
 // retail 82642650 (PROVISIONAL name): only for the local player; returns false when one of the character's entries (count at +0x1610,
@@ -1148,7 +1148,7 @@ bool sub_82642650(cPlayer* pPlayer)
         unsigned nIdx = 0;
         do
         {
-            char* pEntry = sub_82644A50(sub_822D8FD0(pChar + 0x1430, nIdx));
+            char* pEntry = sub_82644A50(cActionManager_GetEquipment_822D8FD0(pChar + 0x1430, nIdx));
             if (pEntry == 0 || pEntry[9] != 0)
             {
                 ++nIdx;
@@ -2287,7 +2287,7 @@ void cPlayer::Unknown824F6B78()
 
 // ---- vtable 820C9F20/820C9F30/820C9F38 helper-object slots (PROVISIONAL names; +4 = target object with float at +0xC) ----
 extern void sub_8256A5E8(char* pTarget);
-extern void sub_8256A818(char* pTarget, char* pSrc, int nArg);
+void cPlayer_SampleDistance_8256A818(char* pTarget, char* pSrc, int nMode);
 extern float g_f820722DC;   // 0.0f
 
 // retail 8256A7A8: vtable 820C9F20 slot 1 - add/subtract the int at +8 to/from the float at target+0xC, depending on the flag at +0xC
@@ -2304,6 +2304,33 @@ void cPlayer_Slot1_8256A7A8(char* pThis)
     sub_8256A5E8(pTarget);
 }
 
+// retail 8256A818 - PROVISIONAL name (owner: only called by the cPlayer.cpp slot 1 forwarder 8256A938): accumulates the
+// distance travelled (+0xC) between samples of the position (+0x20), by mode: 0 restart, 1 keep sampling, 2 last sample.
+void cPlayer_SampleDistance_8256A818(char* pTarget, char* pSrc, int nMode)
+{
+    switch (static_cast<unsigned int>(nMode))
+    {
+    case 0:
+        *reinterpret_cast<float*>(pTarget + 0xC) = 0.0f;
+        __stvx(__lvx(pSrc, 0), pTarget + 0x20, 0);
+        pTarget[0x30] = 1;
+        break;
+    case 1:
+    case 2:
+        if (pTarget[0x30] != 0)
+        {
+            __vector4 vDelta = __vsubfp(__lvx(pSrc, 0), __lvx(pTarget + 0x20, 0));
+            __declspec(align(16)) float aSq[4];
+            __stvx(__vmsum3fp(vDelta, vDelta), aSq, 0);
+            *reinterpret_cast<float*>(pTarget + 0xC) = sqrtf(aSq[0]) + *reinterpret_cast<float*>(pTarget + 0xC);
+        }
+        __stvx(__lvx(pSrc, 0), pTarget + 0x20, 0);
+        pTarget[0x30] = static_cast<char>(nMode == 1);
+        break;
+    }
+    sub_8256A5E8(pTarget);
+}
+
 // retail 8256A9D0: vtable 820C9F20 slot 3 - store the float at +8 to target+0xC
 void cPlayer_Slot3_8256A9D0(char* pThis)
 {
@@ -2315,7 +2342,7 @@ void cPlayer_Slot3_8256A9D0(char* pThis)
 // retail 8256A938: vtable 820C9F30 slot 1 - forwards (target, this+0x10, int at +0x20)
 void cPlayer_Slot1_8256A938(char* pThis)
 {
-    sub_8256A818(*(char**)(pThis + 4), pThis + 0x10, *(int*)(pThis + 0x20));
+    cPlayer_SampleDistance_8256A818(*(char**)(pThis + 4), pThis + 0x10, *(int*)(pThis + 0x20));
 }
 
 // retail 8256A948: vtable 820C9F38 slot 1 - apply the float at +8 according to the mode at +0xC

@@ -786,3 +786,17 @@ void* cGrenade_Slot0_8236BA18(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82353328(pThis - 0x40, nFlags);
 }
+
+#include "gameobjectmanager/SpawnClassAtMatrix.h"
+
+extern float g_fZero_820722DC; // retail 820722DC (0.0f)
+
+// retail 82362F20 - PROVISIONAL name: spawns a grenade-class object at m with the prototype's name (+0x98 -> +0x34),
+// or the object's own name (vtable slot 11) when it has no prototype.
+void cGrenade_SpawnAt_82362F20(char* pThis, const Fun_Runtime::Mtx& m, int nArg)
+{
+    char* pProto = *(char**)(pThis + 0x98);
+    const char* pName = pProto ? *(const char**)(pProto + 0x34)
+                               : (*(const char* (**)(char*))(*(char**)pThis + 0x2C))(pThis);
+    SpawnClassAtMatrix(g_pClass_cGrenade, pName, m, nArg, true, 0, 0, 2, g_fZero_820722DC);
+}

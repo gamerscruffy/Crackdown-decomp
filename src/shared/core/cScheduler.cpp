@@ -261,3 +261,41 @@ void cScheduler::Unknown823260C8()
     }
     }
 }
+
+// retail 823263D8: cScheduler vtable slot (PROVISIONAL name); one tick of the scheduler's virtual steps.
+extern unsigned char g_b82DE3FB0; // retail 82DE3FB0
+struct sSchedulerOverrun { int m_nUnknown0; int m_nUnknown4; int m_nUnknown8; };
+extern sSchedulerOverrun g_Unknown82D99128; // retail 82D99128
+extern float g_f82BAEC44;         // retail 82BAEC44
+void cScheduler_Update_823263D8(char* pThis, unsigned char* pRan, unsigned char* pDone, float* pTime)
+{
+    if (*(unsigned char*)(pThis + 0xD) != 0)
+    {
+        *(int*)(pThis + 0x28) = 0x21;
+        *(int*)(pThis + 0x2C) = 0x21;
+    }
+    *pRan = 0;
+    *pDone = 1;
+    void** pVT = *(void***)pThis;
+    ((void (*)(char*))pVT[0xC / 4])(pThis);
+    unsigned int nTicks[1];
+    unsigned char nClamped;
+    unsigned char bStop;
+    ((void (*)(char*, unsigned int*))(*(void***)pThis)[0x14 / 4])(pThis, nTicks);
+    ((void (*)(char*, unsigned int*, unsigned char*))(*(void***)pThis)[0x18 / 4])(pThis, nTicks, &nClamped);
+    ((void (*)(char*, unsigned int*, unsigned char*))(*(void***)pThis)[0x1C / 4])(pThis, nTicks, &bStop);
+    if (bStop)
+    {
+        *pDone = 0;
+        g_b82DE3FB0 = 1;
+        g_Unknown82D99128.m_nUnknown0 = 0;
+        *pTime = g_f82BAEC44;
+        g_Unknown82D99128.m_nUnknown8 = *(int*)(pThis + 0x1C);
+        return;
+    }
+    unsigned char bRan = 0;
+    ((void (*)(char*, unsigned int*, unsigned char*))(*(void***)pThis)[0x20 / 4])(pThis, nTicks, &bRan);
+    if (bRan)
+        *pRan = 1;
+    ((void (*)(char*, unsigned int, float*))(*(void***)pThis)[0x24 / 4])(pThis, nTicks[0], pTime);
+}

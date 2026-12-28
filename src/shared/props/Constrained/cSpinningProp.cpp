@@ -565,3 +565,46 @@ void* cSpinningProp_Slot0_8252DFC0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82526B28(pThis - 0x2D0, nFlags);
 }
+
+extern bool cDynamicBody_CheckLimit_82488208(void* pThis, void* pOther);
+
+// retail 82526F38: cSpinningProp vtable 820C1420 slot 204 (PROVISIONAL name)
+bool cSpinningProp_Slot204_82526F38(char* pThis, void* pOther)
+{
+    typedef bool (*Fn0)(char*);
+    typedef bool (*Fn1)(char*, void*);
+    if (cDynamicBody_CheckLimit_82488208(pThis, pOther))
+    {
+        if ((*reinterpret_cast<Fn0**>(pThis))[0x4C0 / 4](pThis))
+            return true;
+        switch (*reinterpret_cast<unsigned*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x200))
+        {
+        case 1:
+            return (*reinterpret_cast<Fn1**>(pThis))[0x434 / 4](pThis, pOther);
+        case 0:
+            break;
+        case 2:
+            return true;
+        }
+    }
+    return false;
+}
+
+extern char* g_pWorld82DE3EEC;
+extern void** g_pUnknown82D1AEE8;
+extern void* sub_8298AB28(void* pObj, void* pArg1, unsigned nArg2, void* pArg3, int nA, int nB);
+extern void sub_82980818(void* pObj);
+
+// retail 825272D8: cSpinningProp vtable 820C1420 slot 250 (PROVISIONAL name)
+void cSpinningProp_Slot250_825272D8(char* pThis)
+{
+    typedef void* (*AllocFn)(void*, int, int);
+    typedef void (*Fn)(char*, int, int, int);
+    char* pWorld = g_pWorld82DE3EEC;
+    void* pMem = (*reinterpret_cast<AllocFn**>(g_pUnknown82D1AEE8))[4](g_pUnknown82D1AEE8, 0x28, 0x29);
+    *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(pMem) + 4) = 0x28;
+    *reinterpret_cast<void**>(pThis + 0x888) = sub_8298AB28(pMem, *reinterpret_cast<void**>(pThis + 0x2A4),
+        *reinterpret_cast<unsigned*>(pWorld + 0x34), *reinterpret_cast<void**>(pThis + 0x880), 1, 1);
+    sub_82980818(pWorld);
+    (*reinterpret_cast<Fn**>(pThis))[0x28C / 4](pThis, 7, 1, 1);
+}

@@ -53,7 +53,20 @@ int objectRender_CompileNGDShaders_8233B428(int, const sShaderMacro* pMacros, in
 }
 
 extern void D3DResource_Release(void* pResource);  // retail 826ACD08
-extern void sub_8233B520();                        // retail 8233B520 (declared only)
+// retail 8233B520 (PROVISIONAL name): creates the vertex declaration of the object shader
+extern IDirect3DVertexDeclaration9* g_pUnknown83058CB0; // retail 83058CB0
+void objectRender_CreateVertexDecl_8233B520()
+{
+    D3DVERTEXELEMENT9 aElements[] = {
+        { 0, 0x00, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+        { 0, 0x0C, (DWORD)0x2A2187, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_NORMAL, 0 },
+        { 0, 0x10, (DWORD)0x2A2187, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TANGENT, 0 },
+        { 0, 0x14, (DWORD)0x2A2187, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_BINORMAL, 0 },
+        { 0, 0x18, D3DDECLTYPE_FLOAT16_2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+        D3DDECL_END()
+    };
+    g_pUnknown83058CB0 = D3DDevice_CreateVertexDeclaration(aElements);
+}
 extern char g_ObjectRenderMacros_82BAA1A0[];       // retail 82BAA1A0 (0x50-byte macro lists, one per shader permutation)
 
 // retail 8233B2A0 (PROVISIONAL name): (re)builds the two NGD object shader pairs (vs +0x1E8[2], ps +0x1F0[2] of the object-render
@@ -85,7 +98,7 @@ void objectRender_InitShaders_8233B2A0()
         ++pVS;
         pMacros += 0x50;
     }
-    sub_8233B520();
+    objectRender_CreateVertexDecl_8233B520();
     *(float*)(pState + 0x80) = *(float*)0x820EDBE0;
     *(float*)(pState + 0x84) = *(float*)0x820EDBE8;
     *(float*)(pState + 0x88) = *(float*)(0x8207047C + 0x1E60);

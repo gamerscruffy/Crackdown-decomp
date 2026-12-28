@@ -374,3 +374,54 @@ bool cCharacterPickup_TryPickUp_8247E238(char* pThis, char* pOther)
         pThis[0x1D4] = (char)0xFF;
     return true;
 }
+
+extern char* g_pUnknown82DE2674;             // retail 82DE2674 (clock owner)
+extern int g_nUnknown8307107C;               // retail 8307107C
+extern void* g_pUnknown8309E218;             // retail 8309E218 (class descriptor: cVehicle)
+extern void* g_pUnknown82E523F0;             // retail 82E523F0 (class descriptor)
+extern int* g_pUnknown830A33AC;              // retail 830A33AC
+
+// retail 8247D0C8 - PROVISIONAL name: a character (or a vehicle's driver) touching the pickup collects it when the
+// character's vslot 0 id matches and vslot 0x1DC accepts it; hides the effect (+0xB0) and marks it taken (+0x1C0).
+void cCharacterPickup_Touch_8247D0C8(char* pThis, char* pObject)
+{
+    if (g_pUnknown82DE2674 == 0 || (unsigned int)g_nUnknown8307107C < 200)
+        return;
+    char* pIf = pObject + 0x34;
+    if ((*(bool (**)(char*, void*))(*(char**)pIf + 4))(pIf, g_pUnknown8309E218))
+    {
+        if (pThis[0x1C2] == 0)
+            return;
+        char* pSeat = *(char**)(*(char**)(pObject + 0xC40) + 0xBC);
+        char* pRider = pSeat != 0 ? pSeat - 0x20 : 0;
+        char* pHeld = *(char**)(pRider + 0x124);
+        if (pHeld == 0)
+            return;
+        pObject = pHeld - 0x20;
+    }
+    else
+    {
+        if (!(*(bool (**)(char*, void*))(*(char**)pIf + 4))(pIf, g_pUnknown82E523F0))
+            return;
+        if (pThis[0x1C1] == 0)
+            return;
+    }
+    if (pObject == 0)
+        return;
+    char* pRef = *(char**)(pObject + 0x141C);
+    if (pRef == 0 || pRef - 0x20 == 0)
+        return;
+    pRef = *(char**)(pObject + 0x141C);
+    char* pOwner = pRef != 0 ? pRef - 0x20 : 0;
+    char* pOwnerIf = pOwner + 0x34;
+    int* pId = g_pUnknown830A33AC;
+    int* pOwnerId = (*(int* (**)(char*))(*(char**)pOwnerIf))(pOwnerIf);
+    if (*pOwnerId != *pId)
+        return;
+    if (!(*(bool (**)(char*, char*))(*(char**)pThis + 0x1DC))(pThis, pObject))
+        return;
+    char* pEffect = *(char**)(pThis + 0xB0);
+    if (pEffect != 0)
+        pEffect[0x41] &= 0xFE;
+    pThis[0x1C0] = 1;
+}

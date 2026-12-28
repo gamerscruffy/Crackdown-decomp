@@ -900,3 +900,56 @@ void cGlobalLightManager_SetShaderConstants_825BF8C0()
 {
     D3DDevice_SetVertexShaderConstantFN(g_pUnknown82DE2774, 0x10, g_Unknown83078100, 4, 1ui64 << 59);
 }
+
+// retail 825B9B40 - PROVISIONAL name: event handler subobject (+0x18). Dawn gives each flagged light without a
+// renderable one; dusk releases the renderables of lights whose slot entry is not flagged at +0x34.
+void cGlobalLightManager_HandleTimeOfDay_825B9B40(char* pThis, unsigned int* pEventId)
+{
+    if (*pEventId == *(unsigned int*)g_Unknown830C0598)
+    {
+        char** ppEnd = (char**)(pThis + 0x128);
+        for (unsigned int i = 0; i < (unsigned int)((*ppEnd - (char*)ppEnd - 0x10) >> 2); i++)
+        {
+            char* pLight = *(char**)(pThis + 0x138 + i * 4);
+            if (*(void**)(pLight + 0x70) == 0 && pLight[0x7D] == 1)
+            {
+                char* pManager = pThis - 0x18;
+                int nSlot = *(signed char*)(pLight + 0x7C);
+                char* pEntry = 0;
+                if (nSlot >= 0)
+                {
+                    char** pBegin = *(char***)(pManager + 0x130);
+                    int nCount = pBegin != 0 ? *(char***)(pManager + 0x134) - pBegin : 0;
+                    if (nSlot < nCount)
+                        pEntry = (*(char***)(pManager + 0x130))[nSlot];
+                }
+                char* p = *(char**)(pThis + 0x138 + i * 4);
+                sub_825BA090(pManager, (void**)(p + 0x70), pEntry, p);
+            }
+        }
+    }
+    else if (*pEventId == *(unsigned int*)g_Unknown830C0590)
+    {
+        char** ppEnd = (char**)(pThis + 0x128);
+        char* pManager = pThis - 0x18;
+        for (unsigned int i = 0; i < (unsigned int)((*ppEnd - (char*)ppEnd - 0x10) >> 2); i++)
+        {
+            char* pLight = *(char**)(pThis + 0x138 + i * 4);
+            int nSlot = *(signed char*)(pLight + 0x7C);
+            char* pEntry = 0;
+            if (nSlot >= 0)
+            {
+                char** pBegin = *(char***)(pManager + 0x130);
+                int nCount = pBegin != 0 ? *(char***)(pManager + 0x134) - pBegin : 0;
+                if (nSlot < nCount)
+                    pEntry = (*(char***)(pManager + 0x130))[nSlot];
+            }
+            if (pEntry[0x34] == 0)
+            {
+                void** ppLight = (void**)(pLight + 0x70);
+                if (*ppLight != 0)
+                    cGlobalLightManager_FreeLight_825BA280(pManager, ppLight, pEntry);
+            }
+        }
+    }
+}

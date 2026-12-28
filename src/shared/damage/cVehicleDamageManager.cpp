@@ -645,14 +645,14 @@ extern char g_aPool_82BD3000[];                               // retail 82BD3000
 extern int sub_8234E768(char* pPool);                         // retail 8234E768, declared only
 
 extern char g_aPool_82BCE5E0[];                               // retail 82BCE5E0 (fifth entry pool object)
-extern int sub_8234E5B8(char* pPool);                         // retail 8234E5B8, declared only
+int VehicleDamageManager_AllocEntryE_8234E5B8(char* pPool);    // retail 8234E5B8
 extern void sub_8234C370(char* pEntry, float* pMatrix, int nA, int nOwner);  // retail 8234C370, declared only
 
 // retail 8234A888 - PROVISIONAL name: adds a component: takes one entry from the 82BD3000 pool (list +0xBC) and one from the 82BCE5E0 pool (list +0xAC, shared count byte +0x315), sets the owner (+0x18), kind (+0x14: nKind) and scale (+8 from pParams[0], 82BAF160 / 82BAF164 clamp), initialises the second via 8234C370, sets its +0x80 = nType, +8 = scale, +0x84 = pMatrix[0x10] and +0x88 = the first entry, then also appends it to the +0x94 list (count byte +0x314).
 void VehicleDamageManager_AddComponent_8234A888(char* pThis, int nA, unsigned char nKind, unsigned char nType, float* pMatrix, float* pParams)
 {
     reinterpret_cast<int*>(pThis + 0xBC)[static_cast<unsigned char>(pThis[0x315])] = sub_8234E768(g_aPool_82BD3000);
-    reinterpret_cast<int*>(pThis + 0xAC)[static_cast<unsigned char>(pThis[0x315])] = sub_8234E5B8(g_aPool_82BCE5E0);
+    reinterpret_cast<int*>(pThis + 0xAC)[static_cast<unsigned char>(pThis[0x315])] = VehicleDamageManager_AllocEntryE_8234E5B8(g_aPool_82BCE5E0);
     char* pEntry = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0xBC)[static_cast<unsigned char>(pThis[0x315])]);
     *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
     pEntry[0x14] = nKind;
@@ -747,6 +747,43 @@ int VehicleDamageManager_AllocEntryC_8234EC58(char* pUnusedPool)
         }
         pSlots[nCursor] = 0;
         nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC) + 1;
+        *reinterpret_cast<unsigned int*>(pPool + 0xC) = nCursor;
+        if (nCursor >= *reinterpret_cast<unsigned int*>(pPool + 4))
+            *reinterpret_cast<unsigned int*>(pPool + 0xC) = 0;
+        *reinterpret_cast<unsigned int*>(pPool + 8) += 1;
+    }
+    return reinterpret_cast<int>(pEntry);
+}
+
+extern char* sub_8234C078(char* pEntry);                        // retail 8234C078 (base constructor of the entry)
+extern char g_Vtbl_820E69FC[], g_Vtbl_82096F14[], g_Vtbl_82096F34[], g_Vtbl_82096F3C[], g_Vtbl_82096F50[];
+extern float g_f820709A8;                                        // retail 820709A8
+
+// retail 8234E5B8 - PROVISIONAL name: takes an entry from the 82BCE5E0 pool and constructs it; 0 when the pool is full.
+int VehicleDamageManager_AllocEntryE_8234E5B8(char* pUnusedPool)
+{
+    char* pPool = g_aPool_82BCE5E0;
+    char* pEntry = 0;
+    if (*reinterpret_cast<unsigned int*>(pPool + 8) < *reinterpret_cast<unsigned int*>(pPool + 4))
+    {
+        char* pFree = reinterpret_cast<char*>((*reinterpret_cast<int**>(pPool + 0x14))[*reinterpret_cast<unsigned int*>(pPool + 0xC)]);
+        if (pFree)
+        {
+            pEntry = sub_8234C078(pFree);
+            *reinterpret_cast<char**>(pEntry + 0x70) = g_Vtbl_820E69FC;
+            *reinterpret_cast<char**>(pEntry) = g_Vtbl_82096F14;
+            *reinterpret_cast<char**>(pEntry + 0x1C) = g_Vtbl_82096F34;
+            *reinterpret_cast<char**>(pEntry + 0x20) = g_Vtbl_82096F3C;
+            *reinterpret_cast<char**>(pEntry + 0x70) = g_Vtbl_82096F50;
+            *reinterpret_cast<int*>(pEntry + 0x74) = 0;
+            *reinterpret_cast<int*>(pEntry + 0x78) = 0;
+            *reinterpret_cast<float*>(pEntry + 0x7C) = g_fUnknown_82BAF160;
+            pEntry[0x80] = static_cast<char>(0xFF);
+            *reinterpret_cast<float*>(pEntry + 0x84) = g_f820709A8;
+            *reinterpret_cast<int*>(pEntry + 0x88) = 0;
+        }
+        (*reinterpret_cast<int**>(pPool + 0x14))[*reinterpret_cast<unsigned int*>(pPool + 0xC)] = 0;
+        unsigned int nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC) + 1;
         *reinterpret_cast<unsigned int*>(pPool + 0xC) = nCursor;
         if (nCursor >= *reinterpret_cast<unsigned int*>(pPool + 4))
             *reinterpret_cast<unsigned int*>(pPool + 0xC) = 0;
@@ -1090,7 +1127,7 @@ void cVehicleDamageManager_Update_8234BB48(char* pThis, float fTime)
 
 extern void* g_pUnknown82D1AEE8;             // retail 82D1AEE8 (allocator object; virtual slot 4 allocates a chunk)
 extern char g_Vtbl82096EF0[];                // vtable of the cloned object
-extern void sub_8234B350(void* pThis, void* pEntity, const void* pVec, float fA, float fB); // retail 8234B350 (constructor)
+extern void* sub_8234B350(void* pThis, void* pEntity, const void* pVec, float fA, float fB); // retail 8234B350 (constructor)
 
 // retail 8234D440 (PROVISIONAL name): clone for new entities (vtable 82096EB4 slot 21)
 char* cVehicleDamageManager_Clone_8234D440(char* pThis, void*** pNewEntities)
@@ -1123,4 +1160,97 @@ void cVehicleDamageManager_Attach_82348B90(char* pThis, void* pOwner)
     pThis[0xD8] = 0;
     char* pSub = pThis + 8;
     ((void (*)(void*))(*(void***)pSub)[1])(pSub);
+}
+
+// retail 829D9F70 (PROVISIONAL name; vtable 82096F80 slot 8): clone for a single new entity.
+char* cVehicleDamageManager_Clone_829D9F70(char* pThis, const int* pNewEntities, const int* pNewPhantoms)
+{
+    if (pNewEntities[1] != 1 || pNewPhantoms[1] != 0)
+        return 0;
+    void* pMem = g_pUnknown82D1AEE8;
+    char* pNew = (char*)((void* (*)(void*, int, int))(*(void***)pMem)[4])(pMem, 0x40, 0x26);
+    *(unsigned short*)(pNew + 4) = 0x40;
+    char* p = (char*)sub_8234B350(pNew, **(void***)pNewEntities, pThis + 0x20, *(float*)(pThis + 0x30), *(float*)(pThis + 0x34));
+    p[0x38] = pThis[0x38];
+    *(int*)(p + 0x10) = *(int*)(pThis + 0x10);
+    return p;
+}
+
+extern unsigned g_uDamagePoolSize_82BD3004;
+extern unsigned g_uDamagePoolUsed_82BD3008;
+extern unsigned g_uDamagePoolNext_82BD300C;
+extern void** g_ppDamagePool_82BD3014;
+extern "C" void* vtbl_82096F0C[];
+
+// retail 8234E768: PROVISIONAL name; takes the next entry from the damage-entry ring pool and default-initialises it.
+void* cVehicleDamageManager_PoolAlloc_8234E768()
+{
+    if (g_uDamagePoolSize_82BD3004 <= g_uDamagePoolUsed_82BD3008)
+        return 0;
+    char* p = (char*)g_ppDamagePool_82BD3014[g_uDamagePoolNext_82BD300C];
+    if (p != 0)
+    {
+        p[0x11] = (char)0xFF;
+        *(float*)(p + 8) = 0.01f;
+        *(int*)(p + 4) = 0;
+        *(int*)(p + 0xC) = 0;
+        p[0x10] = 0;
+        p[0x12] = 0;
+        p[0x14] = 0x62;
+        *(int*)(p + 0x18) = 0;
+        *(void**)p = vtbl_82096F0C;
+        *(int*)(p + 0x1C) = 0;
+    }
+    g_ppDamagePool_82BD3014[g_uDamagePoolNext_82BD300C] = 0;
+    g_uDamagePoolNext_82BD300C++;
+    if (g_uDamagePoolSize_82BD3004 <= g_uDamagePoolNext_82BD300C)
+        g_uDamagePoolNext_82BD300C = 0;
+    g_uDamagePoolUsed_82BD3008++;
+    return p;
+}
+
+
+// retail 8234DE30: PROVISIONAL name; selects the entry with the given id and flags those that conflict with it.
+void cVehicleDamageManager_Select_8234DE30(char* pThis, int nId)
+{
+    char nIndex = 0;
+    char*** ppBegin = (char***)(pThis + 8);
+    char*** ppEnd = ppBegin + *(unsigned char*)(pThis + 0x108);
+    char*** ppFound = ppBegin;
+    while (ppFound != ppEnd && *(int*)(**ppFound + 0x40) != nId)
+    {
+        ++ppFound;
+        ++nIndex;
+    }
+    if (ppFound == ppEnd)
+        return;
+    *(pThis + 0x109) = nIndex;
+    for (char*** ppSlot = ppBegin; ppSlot != ppEnd; ++ppSlot)
+    {
+        char** pEntry = *ppSlot;
+        if (!sub_8234E300(*(int*)(*(char**)(pThis + 4) + 0x170), *(unsigned char*)(*pEntry + 0x114),
+                          *(unsigned char*)(**ppFound + 0x114)))
+            *((char*)pEntry + 0xE) = 1;
+    }
+}
+
+// retail 82348680: PROVISIONAL name; point-versus-box test with 0.2 tolerance, also returning the distance to the box centre.
+bool cVehicleDamageManager_PointNearBox_82348680(const float* pPoint, float fUnused, const float* pBox, float* pDistance)
+{
+    float fX = pPoint[0] - (pBox[4] + pBox[0]) * 0.5f;
+    float fY = pPoint[1] - (pBox[5] + pBox[1]) * 0.5f;
+    float fZ = pPoint[2] - (pBox[6] + pBox[2]) * 0.5f;
+    *pDistance = sqrtf(fX * fX + fY * fY + fZ * fZ);
+    if (*pDistance <= 0.2f)
+        return true;
+    float fSqr = 0.0f;
+    for (int i = 0; i < 3; i++)
+    {
+        float f = pPoint[i];
+        if (f < pBox[i])
+            fSqr += (f - pBox[i]) * (f - pBox[i]);
+        else if (f > pBox[i + 4])
+            fSqr += (f - pBox[i + 4]) * (f - pBox[i + 4]);
+    }
+    return fSqr <= 0.040000003f;
 }

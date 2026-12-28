@@ -137,6 +137,79 @@ void sub_8238E750(void* pThis, unsigned int nState)
 
 extern char* g_p82DE27E4; // retail 82DE27E4 (game state object)
 extern void sub_8238F298(void* pThis); // retail 8238F298
+
+class cRollItTarget_
+{
+public:
+    void SetHealth(float fHealth); // retail cGameBase::SetHealth
+};
+
+class cRollItZoneBase_
+{
+public:
+#define RZ_(n) virtual void Slot##n();
+#define RZ10_(n) RZ_(n##0) RZ_(n##1) RZ_(n##2) RZ_(n##3) RZ_(n##4) RZ_(n##5) RZ_(n##6) RZ_(n##7) RZ_(n##8) RZ_(n##9)
+    RZ_(0) RZ_(1) RZ_(2) RZ_(3) RZ_(4) RZ_(5) RZ_(6) RZ_(7) RZ_(8) RZ_(9)
+    RZ10_(1) RZ10_(2) RZ10_(3) RZ10_(4) RZ10_(5) RZ10_(6) RZ10_(7)
+    RZ_(80) RZ_(81) RZ_(82) RZ_(83) RZ_(84) RZ_(85) RZ_(86) RZ_(87)
+#undef RZ10_
+#undef RZ_
+    virtual void SetActive(int bActive); // +0x124 (slot 73)
+};
+
+// retail 8238EE18 (PROVISIONAL name): a goal was scored - counts it for the side, hides this zone and zeroes the health
+// of every object on that side's list.
+void cRollItGoalZone_Score_8238EE18(void* pThis, unsigned char nSide)
+{
+    char* pState = g_p82DE27E4;
+    *(unsigned char*)(pState + 0x416) = nSide;
+    if (nSide == 1)
+        ++*(int*)(pState + 0x410);
+    else
+        ++*(int*)(pState + 0x40C);
+    ((cRollItZoneBase_*)pThis)->SetActive(0);
+    pState = g_p82DE27E4;
+    char* pEntry;
+    if (nSide == 1)
+    {
+        *(unsigned char*)(pState + 0x2FF) = 0;
+        pEntry = *(char**)(pState + 0x458);
+        *(unsigned char*)(pState + 0x2FF) = 1;
+    }
+    else
+    {
+        *(unsigned char*)(pState + 0x2FE) = 0;
+        pEntry = *(char**)(pState + 0x498);
+        *(unsigned char*)(pState + 0x2FE) = 1;
+    }
+    while (pEntry != 0)
+    {
+        char* pObj = *(char**)(pEntry + 0x1DC);
+        if (pObj != 0 && *(char**)(pObj + 0x124) != 0 && *(char**)(pObj + 0x124) - 0x20 != 0)
+        {
+            char* pTarget = *(char**)(pObj + 0x124);
+            pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
+            ((cRollItTarget_*)pTarget)->SetHealth(0.0f);
+        }
+        if (nSide == 1)
+        {
+            unsigned char nNext = *(unsigned char*)(pState + 0x2FF);
+            if (nNext >= 0x10)
+                break;
+            pEntry = ((char**)pState)[0x116 + nNext];
+            *(unsigned char*)(pState + 0x2FF) = nNext + 1;
+        }
+        else
+        {
+            unsigned char nNext = *(unsigned char*)(pState + 0x2FE);
+            if (nNext >= 0x10)
+                break;
+            pEntry = ((char**)pState)[0x126 + nNext];
+            *(unsigned char*)(pState + 0x2FE) = nNext + 1;
+        }
+    }
+}
+
 // retail 8238F260 (PROVISIONAL name; vtable 820A0C74 slot 5, handler at +0x18): when the game state at (82DE27E4)+0x304 is 7
 // and the message id is the one the handler listens for (831A4680), runs 8238F298 on the owning zone (handler - 0x18).
 void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)

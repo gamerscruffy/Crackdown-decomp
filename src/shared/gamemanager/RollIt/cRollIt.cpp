@@ -192,3 +192,37 @@ void cRollIt::HandleEvents(RWS::CMsg& msg)
             ((sRollItInterface*)(nSecond + 0x20))->Slot3();
     }
 }
+
+extern void* g_pUnknown82DE267C; // retail 82DE267C (object manager instance)
+extern char* sub_8213BD68(void* pMgr, Fun_Runtime::cClass* pClass); // returns object with vector begin at +4, end at +8
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0
+extern char* g_82DE27E4;         // retail 82DE27E4
+
+// retail 8238EC38 (vtable +0x118): resets the player-tracking state, runs Virtual_164 for every character, starts the match.
+void cRollIt::Virtual_118()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    typedef unsigned char (*tCanStart)(char*);
+    if (!(*reinterpret_cast<tCanStart**>(pThis + 0x18))[2](pThis + 0x18))
+        return;
+    char* pState = *reinterpret_cast<char**>(pThis + 0x2C0);
+    if (pState == 0)
+        return;
+    *(int*)(pState + 0xA8) = 0;
+    *(pState + 0x74) = 0;
+    *(pState + 0x75) = 0;
+    *(int*)(pState + 0xA4) = *(int*)(pState + 0x98);
+    m_pGameTimer->m_nState = 1;
+    m_pGameTimer->m_nUnknown20 = 0;
+    char* pGlobal = g_82DE27E4;
+    pGlobal[0x416] = 0;
+    pGlobal[0x417] = 0;
+    char* pList = sub_8213BD68(g_pUnknown82DE267C, g_pClass_cCharacter);
+    typedef void (*tVirtual164)(cRollIt*, int);
+    for (int* p = *reinterpret_cast<int**>(pList + 4); *reinterpret_cast<int**>(pList + 8) != p; ++p)
+    {
+        reinterpret_cast<tVirtual164*>(*reinterpret_cast<void***>(this))[0x164 / 4](this, *p);
+    }
+    RWS::CMsg msg(iMsgStartMatch, 0);
+    RWS::SendMsg(msg);
+}

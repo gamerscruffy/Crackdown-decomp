@@ -556,3 +556,326 @@ void cActionManager_Thunk_822DF358(char* pThis, char* pTarget, int nArg1, int nA
 {
     cActionManager_SendBodyRequest_822DBE70(*(char**)(pThis + 16), pTarget, nArg1, nArg2);
 }
+
+// retail 822D6970 (PROVISIONAL name): passes an event (nType, nValue, nState) to the owner's linked object, to both
+// action lists (counts at +0xA4 / +0xA5) and, for a non-zero type, to the extra action at +0xF4 / +0xF8
+void cActionManager_SendEvent_822D6970(char* pThis, unsigned char nType, short nValue, unsigned char nState)
+{
+    typedef void (*tNotify)(void*, int*, unsigned char, short);
+    int nEvent = nType;
+    char* pOwner = *(char**)(pThis + 0x104);
+    int nLink = *(int*)(pOwner + 0x141C);
+    if (nLink != 0 && nLink != 0x20) {
+        nLink = *(int*)(pOwner + 0x141C);
+        void* pLinked = nLink ? (void*)(nLink - 0x20) : 0;
+        ((tNotify)(*(void***)pLinked)[0x11C / 4])(pLinked, &nEvent, nState, nValue);
+    }
+    for (unsigned int i = 0; i < *(unsigned char*)(pThis + 0xA4); ++i) {
+        void* pAction = ((void**)pThis)[i];
+        ((tNotify)(*(void***)pAction)[0x38 / 4])(pAction, &nEvent, nState, nValue);
+    }
+    for (unsigned int j = 0; j < *(unsigned char*)(pThis + 0xA5); ++j) {
+        void* pAction = ((void**)(pThis + 8))[j];
+        ((tNotify)(*(void***)pAction)[0x38 / 4])(pAction, &nEvent, nState, nValue);
+    }
+    if (nType != 0) {
+        void* pExtra;
+        if (nType == 1) {
+            pExtra = *(void**)(pThis + 0xF4);
+            if (!pExtra)
+                return;
+        }
+        else {
+            pExtra = *(void**)(pThis + 0xF8);
+            if (!pExtra)
+                return;
+        }
+        ((tNotify)(*(void***)pExtra)[0x38 / 4])(pExtra, &nEvent, nState, nValue);
+    }
+}
+
+// retail 822D8FD0 (PROVISIONAL name): the nPosition-th entry of the equipment list at +0x1DC, or 0. A temporary safe
+// pointer is linked into the object's pointer list (+4) and unlinked again while the result is formed
+struct sTempSafeLink
+{
+    int m_nUnknown0;
+    sTempSafeLink* m_pPrev;
+    sTempSafeLink* m_pNext;
+};
+
+int cActionManager_GetEquipment_822D8FD0(void* pThis, int nPosition)
+{
+    int* pNode = *(int**)((char*)pThis + 0x1DC);
+    int i = 0;
+    for (;;) {
+        if (!pNode)
+            return 0;
+        if (i == nPosition)
+            break;
+        pNode = (int*)*pNode;
+        ++i;
+    }
+    char* pObject = pNode[2] ? (char*)pNode[2] + 0x20 : 0;
+    sTempSafeLink temp;
+    char* pHead = 0;
+    char* pNext = 0;
+    if (pObject) {
+        pHead = pObject + 4;
+        pNext = *(char**)(pObject + 8);
+        *(sTempSafeLink**)(pObject + 8) = &temp;
+        *(sTempSafeLink**)(pNext + 8) = &temp;
+    }
+    int nResult = pObject ? (int)(pObject - 0x20) : 0;
+    if (pObject) {
+        *(char**)(pHead + 4) = pNext;
+        *(char**)(pNext + 8) = pHead;
+    }
+    return nResult;
+}
+
+// retail 822DC248 (PROVISIONAL name): resets the two carry records (+0x2C.. and +0x60..), detaches the attached
+// objects and clears the state header
+extern const float g_f82BADF60, g_f82071FE0, g_f82BAE744; // retail 82BADF60 / 82071FE0 / 82BAE744
+void cActionManager_ResetCarry_822DC248(char* pThis)
+{
+    *(int*)(pThis + 0x2C) = 0;
+    pThis[0x3C] = 0;
+    *(float*)(pThis + 0x30) = g_f82BADF60;
+    pThis[0x3D] = 0;
+    *(float*)(pThis + 0x34) = g_f82071FE0;
+    pThis[0x3E] = 0;
+    *(float*)(pThis + 0x38) = g_f82071FE0;
+    pThis[0x3F] = 0;
+    pThis[0x40] = 0;
+    pThis[0x41] = 0;
+    pThis[0x42] = 0;
+    *(int*)(pThis + 0x60) = 0;
+    *(float*)(pThis + 0x64) = g_f82BADF60;
+    pThis[0x70] = 0;
+    *(float*)(pThis + 0x68) = g_f82071FE0;
+    pThis[0x71] = 0;
+    *(float*)(pThis + 0x6C) = g_f82071FE0;
+    pThis[0x72] = 0;
+    pThis[0x73] = 0;
+    pThis[0x74] = 0;
+    pThis[0x75] = 0;
+    pThis[0x76] = 0;
+    cActionManager_ClearAttachedObject_822DCD50(pThis);
+    cNonGameBase* pOld = *(cNonGameBase**)(pThis + 0x8C);
+    if (pOld) {
+        if ((unsigned char)sub_823577A0(pThis + 0xA0, pOld) == 0) {
+            typedef void (*tSetActive)(void*, int);
+            pOld = *(cNonGameBase**)(pThis + 0x8C);
+            ((tSetActive)(*(void***)pOld)[0x21C / 4])(pOld, 0);
+            (*(cNonGameBase**)(pThis + 0x8C))->SetOwner(0);
+        }
+        *(int*)(pThis + 0x8C) = 0;
+    }
+    pThis[0] = 2;
+    *(int*)(pThis + 0x94) = -1;
+    *(float*)(pThis + 0x90) = g_f82BAE744;
+    pThis[4] = 0;
+    pThis[5] = 0;
+    *(short*)(pThis + 6) = 0;
+    *(int*)(pThis + 8) = 0;
+    *(short*)(pThis + 0xC) = 0;
+    *(int*)(pThis + 0x80) = 0;
+    pThis[0x88] = 0;
+    pThis[0xE] = 0;
+    pThis[0xF] = 0;
+    *(int*)(pThis + 0x7C) = 0;
+    *(int*)(pThis + 0x78) = 0;
+    pThis[1] = (char)0x84;
+    pThis[2] = (pThis[2] & 0xF) | 0x10;
+}
+
+// retail 822DB298 (PROVISIONAL name): when the character is of the class at 82E523F0 (test through +0x34), offers the
+// "stop" message to its action manager; otherwise, for the other classes, sends state 0x16 to its animation object
+extern void* g_pUnknown82E523F0;    // retail 82E523F0
+extern void* g_pUnknown8306BC4C;    // retail 8306BC4C
+extern void* g_pUnknown8306BBFC;    // retail 8306BBFC
+extern void sub_822CE7E8(void* pThis);                          // retail 822CE7E8
+extern void sub_82989808(void* pThis, int a, int b, int c);     // retail 82989808
+void cActionManager_Interrupt_822DB298(void* pUnused, char* pCharacter)
+{
+    typedef char (*tIsA)(void*, void*);
+    typedef void (*tVoid)(void*);
+    typedef void* (*tGet)(void*);
+    typedef void (*tSetState)(void*, int, int, int);
+    void* pClassInfo = pCharacter + 0x34;
+    if (((tIsA)(*(void***)pClassInfo)[1])(pClassInfo, g_pUnknown82E523F0)) {
+        ((tVoid)(*(void***)pCharacter)[0x3A0 / 4])(pCharacter);
+        void* pItems = ((tGet)(*(void***)pCharacter)[0x260 / 4])(pCharacter);
+        if (pItems)
+            cActionManager_ForEachSubItem_822DB220((char*)pItems);
+        char* pMsg = (char*)&Glob_82BAE87C;
+        pMsg[9] = 0;
+        pMsg[0xB] &= 0x1F;
+        *(int*)(pMsg + 4) = 0;
+        pMsg[0xA] = 10;
+        cActionManager_OfferToHandlers_822DB978(pCharacter + 0x1430);
+        char* pVehicle = *(char**)(pCharacter + 0x934);
+        if (pVehicle && pVehicle[0x524])
+            sub_822CE7E8(pVehicle);
+    }
+    else {
+        ((tVoid)(*(void***)pCharacter)[0x3A0 / 4])(pCharacter);
+        void* pItems = ((tGet)(*(void***)pCharacter)[0x260 / 4])(pCharacter);
+        if (pItems)
+            cActionManager_ForEachSubItem_822DB220((char*)pItems);
+        if (((tIsA)(*(void***)pClassInfo)[1])(pClassInfo, g_pUnknown8306BC4C) ||
+            !((tIsA)(*(void***)pClassInfo)[1])(pClassInfo, g_pUnknown8306BBFC)) {
+            void* pAnim = ((tGet)(*(void***)pCharacter)[0x260 / 4])(pCharacter);
+            if (pAnim) {
+                sub_82989808(pAnim, 6, 1, 0);
+                ((tSetState)(*(void***)pCharacter)[0x28C / 4])(pCharacter, 0x16, 1, 1);
+            }
+        }
+    }
+}
+
+// retail 822DB440 (PROVISIONAL name): the counterpart of 822DB298: puts the character (class at 82E523F0) or its
+// animation object back into the normal state
+extern char g_Unknown82E508C0[];                                 // retail 82E508C0
+extern void sub_822CE448(void* pThis, void* pArg);               // retail 822CE448
+extern void cDynamicBody_PromoteBodyState_82489F50(void* pThis); // retail 82489F50
+void cActionManager_Restore_822DB440(char* pCharacter)
+{
+    typedef char (*tIsA)(void*, void*);
+    typedef void (*tVoid)(void*);
+    typedef void* (*tGet)(void*);
+    typedef unsigned short (*tGetShort)(void*);
+    typedef unsigned char (*tGetByte)(void*);
+    typedef void (*tSetState)(void*, int, int, int);
+    void* pClassInfo = pCharacter + 0x34;
+    if (((tIsA)(*(void***)pClassInfo)[1])(pClassInfo, g_pUnknown82E523F0)) {
+        ((tVoid)(*(void***)pCharacter)[0x3A4 / 4])(pCharacter);
+        char* pMsg = (char*)&Glob_82BAE87C;
+        pMsg[9] = 0;
+        pMsg[0xB] &= 0x1F;
+        *(int*)(pMsg + 4) = 0;
+        pMsg[0xA] = 10;
+        cActionManager_OfferToHandlers_822DB978(pCharacter + 0x1430);
+        void* pVehicle = *(void**)(pCharacter + 0x934);
+        if (pVehicle)
+            sub_822CE448(pVehicle, g_Unknown82E508C0);
+    }
+    else {
+        ((tVoid)(*(void***)pCharacter)[0x3A4 / 4])(pCharacter);
+        if (!((tIsA)(*(void***)pClassInfo)[1])(pClassInfo, g_pUnknown8306BBFC)) {
+            if (((tGet)(*(void***)pCharacter)[0x260 / 4])(pCharacter)) {
+                sub_82989808(((tGet)(*(void***)pCharacter)[0x260 / 4])(pCharacter), 4, 1, 0);
+                unsigned int nHigh = ((tGetShort)(*(void***)pCharacter)[0x2C0 / 4])(pCharacter);
+                unsigned int nLow = ((tGetByte)(*(void***)pCharacter)[0x2BC / 4])(pCharacter);
+                ((tSetState)(*(void***)pCharacter)[0x28C / 4])(pCharacter, (nHigh << 16) | nLow, 1, 1);
+            }
+        }
+    }
+    cDynamicBody_PromoteBodyState_82489F50(pCharacter);
+}
+
+// retail 822DB680 (PROVISIONAL name): detaches the owner from what it is using, restores its health and resets its
+// action state
+extern void sub_822D92D0(char* pThis);                           // retail 822D92D0
+extern void sub_822D39C0(char* pThis);                           // retail 822D39C0
+void cActionManager_Revive_822DB680(char* pThis)
+{
+    typedef char (*tBool)(void*);
+    typedef void* (*tGet)(void*);
+    typedef void (*tVoid)(void*);
+    typedef char (*tIsA)(void*, void*);
+    typedef void (*tArg)(void*, void*);
+    char* pOwner = *(char**)(pThis + 0x104);
+    char bDead = ((tBool)(*(void***)pOwner)[0xC4 / 4])(pOwner);
+    pOwner = *(char**)(pThis + 0x104);
+    if (!bDead && ((tBool)(*(void***)pOwner)[0x214 / 4])(pOwner)) {
+        pOwner = *(char**)(pThis + 0x104);
+        char* pUsed = (char*)((tGet)(*(void***)pOwner)[0x218 / 4])(pOwner);
+        if (pUsed && !((tIsA)(*(void***)(pUsed + 0x34))[1])(pUsed + 0x34, g_pClass_cDynamicBody))
+            pUsed = 0;
+        // ORIGINAL BUG: called even when the object is null or not a dynamic body
+        ((tArg)(*(void***)pUsed)[0x220 / 4])(pUsed, *(void**)(pThis + 0x104));
+    }
+    if (*(void**)(*(char**)(pThis + 0x104) + 0x934))
+        sub_822D92D0(pThis);
+    if (!bDead) {
+        pOwner = *(char**)(pThis + 0x104);
+        ((cGameBase*)pOwner)->SetHealth(*(float*)(pOwner + 0x198) * *(float*)(pOwner + 0x194));
+        pOwner = *(char**)(pThis + 0x104);
+        *(float*)(pOwner + 0x2330) = *(float*)(*(char**)(pOwner + 0x1354) + 0x224);
+    }
+    pOwner = *(char**)(pThis + 0x104);
+    ((tVoid)(*(void***)pOwner)[0x170 / 4])(pOwner);
+    if (!bDead)
+        sub_822D39C0(pThis);
+    int nLink = *(int*)(*(char**)(pThis + 0x104) + 0x141C);
+    if (nLink != 0 && nLink != 0x20) {
+        nLink = *(int*)(*(char**)(pThis + 0x104) + 0x141C);
+        void* pLinked = nLink ? (void*)(nLink - 0x20) : 0;
+        ((tVoid)(*(void***)pLinked)[0x14C / 4])(pLinked);
+    }
+}
+
+// retail 822D6AD0 (PROVISIONAL name): delivers a hit/message to every listening action (+0x20 negative) of both action
+// lists, the 21 fixed slots (+0x1C) and the extra list (+0x70, count at +0xA6)
+extern unsigned int g_nUnknown8307107C;                          // retail 8307107C
+static __forceinline void DeliverHit(void* pAction, void* pMsg)
+{
+    typedef void (*tHit)(void*, void*);
+    if (*(int*)((char*)pAction + 0x20) < 0)
+        ((tHit)(*(void***)pAction)[0x3C / 4])(pAction, pMsg);
+}
+
+void cActionManager_OfferHit_822D6AD0(char* pThis, void* pMsg)
+{
+    typedef char (*tBool)(void*);
+    if ((*(char**)(pThis + 0x104))[0x234E] & 0x20)
+        return;
+    for (unsigned int i = 0; i < *(unsigned char*)(pThis + 0xA4); ++i)
+        DeliverHit(((void**)pThis)[i], pMsg);
+    for (unsigned int j = 0; j < *(unsigned char*)(pThis + 0xA5); ++j)
+        DeliverHit(((void**)(pThis + 8))[j], pMsg);
+    bool bSkip = false;
+    if (g_nUnknown8307107C <= *(unsigned int*)(pThis + 0x10C) && *(int*)((char*)pMsg + 0x80) != 3) {
+        void* pOwner = *(void**)(pThis + 0x104);
+        if (((tBool)(*(void***)pOwner)[0xC4 / 4])(pOwner))
+            bSkip = true;
+    }
+    if (bSkip)
+        return;
+    void** ppSlot = (void**)(pThis + 0x1C);
+    for (int n = 0; n < 0x15; ++n, ++ppSlot) {
+        if (*ppSlot)
+            DeliverHit(*ppSlot, pMsg);
+    }
+    for (unsigned int k = 0; k < *(unsigned char*)(pThis + 0xA6); ++k)
+        DeliverHit(((void**)(pThis + 0x70))[k], pMsg);
+}
+
+// retail 822DCBB0. PROVISIONAL name
+void cActionManager_SetUserObject_822DCBB0(char* pThis, char* pObject, int nUser)
+{
+    char* pOld = *(char**)(pThis + 0x7C);
+    if (pOld == 0) {
+        if (pObject == 0) {
+            return;
+        }
+        *(char**)(pThis + 0x7C) = pObject;
+        int* pSlots = (int*)(pObject + 0x1170);
+        for (unsigned int i = 0; i < 12; i++) {
+            if (pSlots[i] == 0 || pSlots[i] == nUser) {
+                pSlots[i] = nUser;
+                return;
+            }
+        }
+        return;
+    }
+    int* pSlots = (int*)(pOld + 0x1170);
+    for (unsigned int i = 0; i < 12; i++) {
+        if (pSlots[i] == nUser) {
+            pSlots[i] = 0;
+            break;
+        }
+    }
+    *(char**)(pThis + 0x7C) = pObject;
+}

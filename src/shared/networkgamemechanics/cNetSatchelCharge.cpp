@@ -5,7 +5,7 @@
 extern void sub_82475E40(void* pTemp); // retail 82475E40 (cNetGrenade.cpp), declared only
 extern unsigned int g_NetSatchelOk_8309153C;
 extern const float g_f820722CC; // retail 820722CC (1.0f) // DAT_8309153C
-extern char* sub_82463380(char* pThis); // retail 82463380, declared only (base ctor)
+extern char* cNetBase_Ctor_82463380(char* pThis); // retail 82463380, declared only (base ctor)
 extern char g_vtbl_820AE890[]; // retail 820AE890 vtable
 extern float g_f82BAB4F8; // retail 82BAB4F8 (default float)
 extern unsigned g_u_8306BC2C;
@@ -135,7 +135,7 @@ unsigned int* cNetSatchelCharge_ApplyRecord_82479430(unsigned int* pOut, char* p
 // 824794E8 - PROVISIONAL name: constructor; sets vtable 820AE890 and zero/default-initialises the state block (+0x120..+0x156).
 char* cNetSatchelCharge_Ctor_824794E8(char* pThis)
 {
-    char* p = sub_82463380(pThis);
+    char* p = cNetBase_Ctor_82463380(pThis);
     *(char**)p = g_vtbl_820AE890;
     *(float*)(p + 0x120) = g_f82BAB4F8;
     *(float*)(p + 0x124) = g_f82BAB4F8;

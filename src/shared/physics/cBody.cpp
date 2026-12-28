@@ -669,3 +669,90 @@ void cBody_Slot266_8249F5A8(char* pThis, const float* pVecA, const float* pVecB)
     *(BodyVec4*)(pThis + 0x50) = *(const BodyVec4*)pVecA;
     *(BodyVec4*)(pThis + 0x40) = *(const BodyVec4*)pVecB;
 }
+
+#include <string.h>
+
+// retail 8298DED0: cBody vtable 820B49A4 slot 25 (PROVISIONAL name): forwards the collidable's owner to slot 2 of the primary base.
+void cBody_Slot25_8298DED0(char* pThis, const char* pEvent)
+{
+    const char* pCollidable = *(const char* const*)(pEvent + 4);
+    const char* pOwner = *(const unsigned char*)(pCollidable + 0x18) == 1 ? pCollidable + *(const int*)(pCollidable + 0x10) : 0;
+    if (pOwner)
+    {
+        char* pPrimary = pThis - 0xC;
+        (*(void (**)(char*, const char*))(*(char**)pPrimary + 8))(pPrimary, pOwner);
+    }
+}
+
+// retail 824E46E0: cBody vtable 820B49A4 slot 48 (PROVISIONAL name): whether the chunk name is a collision chunk.
+bool cBody_Slot48_824E46E0(void*, const char* pName)
+{
+    return strcmp(pName, "SCOL") == 0 || strcmp(pName, "COL") == 0;
+}
+
+extern void sub_82986680(void* p, void** ppEntries, int nCount);
+extern void sub_8298CED0(void* pEntry, void** ppOwner);
+extern void sub_82987B38(void* pEntry);
+
+// retail 8298D9A0 (PROVISIONAL name; vtable 820B49A4 slot 22): releases the six entries and the object at +0x10.
+void cBody_Slot22_8298D9A0(char* pThis)
+{
+    if (*(void**)(pThis + 0x10) != 0)
+    {
+        void** ppEntries = (void**)(pThis + 0x14);
+        sub_82986680(*(void**)(pThis + 0x10), ppEntries, 6);
+        for (int i = 0; i < 6; ++i)
+        {
+            sub_8298CED0(ppEntries[i], (void**)(pThis + 0xC));
+            sub_82987B38(ppEntries[i]);
+            ppEntries[i] = 0;
+        }
+        void* pOwner = pThis + 8;
+        (*(void (***)(void*, void*))pOwner)[1](pOwner, *(void**)(pThis + 0x10));
+        *(void**)(pThis + 0x10) = 0;
+    }
+}
+
+extern long long* sub_8213BD00(long long* pOut, void* pEntity, int nKey); // retail 8213BD00
+
+// property list (+0x44, stride 0x10, count +0x48) holds an entry with a null key
+static bool cBody_HasNullKey(char* pEntity)
+{
+    int n = *(int*)(pEntity + 0x48);
+    int* p = *(int**)(pEntity + 0x44);
+    for (int i = 0; i < n; ++i, p += 4)
+    {
+        if (*p == 0)
+            return true;
+    }
+    return false;
+}
+
+// retail 8248D060 - PROVISIONAL name: tells the owner (+4) which other object it touched (virtual 0x22C).
+void cBody_ForwardContact_8248D060(char* pThis, char** pEvent)
+{
+    char* pA = pEvent[0] + *(int*)(pEvent[0] + 0x10);
+    char* pB = pEvent[1] + *(int*)(pEvent[1] + 0x10);
+    if (pA == 0 || pB == 0)
+        return;
+    long long uA = 0;
+    long long uB = 0;
+    if (cBody_HasNullKey(pA))
+    {
+        long long aTmp;
+        uA = *sub_8213BD00(&aTmp, pA, 0);
+    }
+    if (cBody_HasNullKey(pB))
+    {
+        long long aTmp;
+        uB = *sub_8213BD00(&aTmp, pB, 0);
+    }
+    void* pOwner = *(void**)(pThis + 4);
+    void* pOther = 0;
+    if (pOwner == (void*)uA)
+        pOther = (void*)uB;
+    else if (pOwner == (void*)uB)
+        pOther = (void*)uA;
+    typedef void (*tContact)(void*, void*, char*);
+    (*(tContact**)pOwner)[0x22C / 4](pOwner, pOther, pEvent[3]);
+}

@@ -174,7 +174,7 @@ void sub_82346E28(void* pQueue)
 #include "fundamental/cThread.h"
 extern HANDLE g_hCrowdDoneEvent_82BAEFA8;                     // retail 82BAEFA8
 extern HANDLE g_hCrowdWorkEvent_82BAEFB0;                     // retail 82BAEFB0
-extern void sub_82335928();                                   // retail 82335928, declared only
+extern int CrowdCache_ResolveQueued_82335928();                // retail 82335928, crowdCacheRTW.cpp
 extern void sub_82343B50();                                   // retail 82343B50, declared only
 
 // retail 8232FA40 - PROVISIONAL name: resets the crowd init block, then walks the manager's active-character index list (+0x6370, data at +0x6380) running sub_82331AD0 for each active one, empties the list and, if the player's world state exists, refreshes the range-squared global and runs the two follow-up updates.
@@ -633,7 +633,7 @@ void CrowdPhysicsManager_SyncWorkThread_82344E50()
                 && *(char*)((char*)Fun_Runtime::cThreadManager::RetCurrentThread() + 9) == 0)
                 break;
         }
-        sub_82335928();
+        CrowdCache_ResolveQueued_82335928();
         if (g_pCrowdPhysicsManager_82DE2624 == 0)
         {
             void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
@@ -940,4 +940,27 @@ void CrowdPhysicsManager_SignalSync_82343600()
 void CrowdPhysicsManager_Slot0_82347170(char* pThis, unsigned flags)
 {
     CrowdPhysicsManager_DeletingDtor_82342DB0(pThis - 0x58, flags);
+}
+
+// retail 8236F120 (PROVISIONAL name): false when pPos is further from the player's view position than the range (longer
+// for objects with flag bit 7 at +0x234D) or lies behind it; also returns the squared distance and the projection
+extern const float g_f820716F0, g_f820716F4; // retail 820716F0 / 820716F4
+extern float g_f820722DC;                       // retail 820722DC
+bool CrowdPhysics_IsInView_8236F120(const void* pObject, const __vector4* pPos, float* pfDot, float* pfDistSq)
+{
+    float fRangeSq = g_f820716F0;
+    if (pObject && (((const unsigned char*)pObject)[0x234D] & 0x80))
+        fRangeSq = g_f820716F4;
+    char* pPlayer = (char*)g_pUnknown82DE3F3C;
+    if (!pPlayer)
+        return false;
+    char* pView = *(char**)(pPlayer + 0x163C) + 0x110;
+    XMVECTOR vDiff = XMVectorSubtract(*pPos, *(XMVECTOR*)(pView + 0x30));
+    XMStoreScalar(pfDistSq, XMVector3Dot(vDiff, vDiff));
+    if (*pfDistSq > fRangeSq)
+        return false;
+    XMVECTOR vForward = *(XMVECTOR*)(pView + 0x20);
+    XMVECTOR vDir = XMVectorScale(vDiff, 1.0f / sqrtf(*pfDistSq));
+    XMStoreScalar(pfDot, XMVector3Dot(vDir, vForward));
+    return *pfDot >= g_f820722DC;
 }

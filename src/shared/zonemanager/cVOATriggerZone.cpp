@@ -564,3 +564,56 @@ void cVOATriggerZone_Slot2_826A1698(void** pRet, char* pThis)
     }
     *pRet = 0;
 }
+
+extern void sub_824E7470(void* pOut, const void* pA, const void* pB);
+extern int* cVehicleTrainer_MemberInit_824EA158(int* pResult, char* pThis, const __vector4* pIn, int nType);
+extern unsigned char g_b82CFE1D0;
+
+struct sVOATriggerResult
+{
+    int m_nValue;
+    sVOATriggerResult() {}
+};
+
+// retail 826A1608: cVOATriggerZone vtable 820E7EC8 slot 13 (PROVISIONAL name): builds the result once enough calls
+// have arrived
+sVOATriggerResult cVOATriggerZone_Slot13_826A1608(char* pThis)
+{
+    sVOATriggerResult result;
+    if (++*reinterpret_cast<unsigned char*>(pThis + 0x310) == g_b82CFE1D0)
+    {
+        __vector4 aBox[5];
+        sub_824E7470(aBox, pThis + 0x2C0, pThis + 0x300);
+        cVehicleTrainer_MemberInit_824EA158(&result.m_nValue, pThis + 0x40, aBox,
+            *reinterpret_cast<int*>(pThis + 0x314));
+    }
+    else
+    {
+        result.m_nValue = 0;
+    }
+    return result;
+}
+
+// retail 8269EBA0: vtable 820E7EC8 slot 4 (PROVISIONAL name): the inline-or-heap name buffer.
+char* cVOATriggerZone_Slot4_8269EBA0(char* pThis)
+{
+    if (*(unsigned*)(pThis + 0x34) < 0x10)
+        return pThis + 0x20;
+    return *(char**)(pThis + 0x20);
+}
+
+// retail 826A45F0 - PROVISIONAL name (vtable 820E7F18 slot 36): whether pQuery's condition holds for this zone
+bool cVOATriggerZone_TestCondition_826A45F0(char* pThis, char* pQuery)
+{
+    if (*(int*)(pThis + 0x38) == *(int*)(pQuery + 0x28)) {
+        switch (*(unsigned*)(pQuery + 0x30)) {
+        case 0:
+            return *(bool*)(pThis + 0x50);
+        case 1:
+            return !*(bool*)(pThis + 0x50);
+        case 2:
+            return true;
+        }
+    }
+    return false;
+}

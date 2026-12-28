@@ -128,3 +128,76 @@ void cTimeTrialGame_Slot0_82390C48(char* pThis, unsigned nFlags)
 {
     sub_8238FCC8(pThis - 0x18, nFlags);
 }
+
+// retail 82390090: cTimeTrialGame vtable 8209FC20 slot 92 (PROVISIONAL name)
+int cTimeTrialGame_Slot92_82390090()
+{
+    const unsigned char* pGame = reinterpret_cast<const unsigned char*>(g_pUnknown82DE27E4);
+    const unsigned char* pObject = *reinterpret_cast<unsigned char* const*>(pGame + 0x4DC);
+    return *reinterpret_cast<const int*>(pObject + 0x190);
+}
+
+extern char* XUIFE_SingletonInstance_8232EAB8();
+extern char* XUIFE_SingletonInstance_8268DA10();
+extern char* XUIFE_SingletonInstance_823508F8();
+extern void sub_82628918(int nMgr, int nScreen, int a, int b, int c);
+extern void* g_pUnknown82DE267C; // retail 82DE267C (object manager instance)
+extern char* sub_8213BD68(void* pMgr, int nType); // returns object with vector begin at +4, end at +8
+extern int g_n830A33AC;                // retail 830A33AC
+extern unsigned char* g_pUnknown82D85298; // retail 82D85298
+extern char* g_82DE27E4;               // retail 82DE27E4
+
+static bool TimeTrialUpdateBest(unsigned int* pBest, int nIndex, unsigned long long nTime)
+{
+    unsigned int nBest = pBest[nIndex];
+    bool bNew = nBest == 0 || nTime < nBest;
+    if (bNew)
+        pBest[nIndex] = (unsigned int)nTime;
+    return bNew;
+}
+
+// retail 8238FE78 (vtable +0x124): finishes the time trial: records the best times and opens the results screen.
+void cTimeTrialGame::Virtual_124()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    unsigned long long& nElapsed = *reinterpret_cast<unsigned long long*>(pThis + 0x2C8);
+    if (nElapsed == 0)
+        nElapsed = (unsigned int)(*(unsigned int*)(*(char**)(pThis + 0x274) + 0x20) - *(unsigned int*)(pThis + 0x2C4));
+    unsigned long long nTime = nElapsed;
+    if (nTime > 86400000)
+        nTime = 86400000;
+    nElapsed = nTime;
+    char* pGlobal = g_82DE27E4;
+    char* pFirst = *(char**)(pGlobal + 0x418) ? *(char**)(*(char**)(pGlobal + 0x418) + 0x1DC) : 0;
+    bool bNewBest = TimeTrialUpdateBest(*reinterpret_cast<unsigned int**>(pFirst + 0x1318),
+                                        *(int*)(*(char**)(pThis + 0x2C0) + 0x20), nTime);
+    char* pSecondOwner = *(char**)(pGlobal + 0x41C);
+    if (pSecondOwner != 0)
+    {
+        char* pSecond = *(char**)(pSecondOwner + 0x1DC);
+        if (pSecond != 0)
+            TimeTrialUpdateBest(*reinterpret_cast<unsigned int**>(pSecond + 0x1318),
+                                *(int*)(*(char**)(pThis + 0x2C0) + 0x20), nElapsed);
+    }
+    unsigned long long nResult = nElapsed;
+    int nTrial = *(int*)(pThis + 0x2C0);
+    if (XUIFE_SingletonInstance_8232EAB8()[4] != 0)
+    {
+        *(int*)(XUIFE_SingletonInstance_8268DA10() + 4) = nTrial;
+        *(unsigned long long*)(XUIFE_SingletonInstance_8268DA10() + 8) = nResult;
+        *(XUIFE_SingletonInstance_8268DA10() + 0x10) = bNewBest;
+        sub_82628918((int)XUIFE_SingletonInstance_823508F8(), 0x34, 0, 0, 0);
+    }
+    char* pList = sub_8213BD68(g_pUnknown82DE267C, g_n830A33AC);
+    for (int* p = *reinterpret_cast<int**>(pList + 4); *reinterpret_cast<int**>(pList + 8) != p; ++p)
+    {
+        char* pObj = (char*)*p;
+        if (pObj != 0 && *(int*)(pObj + 0x124) != 0 && *(int*)(pObj + 0x124) != 0x20)
+        {
+            char* pTarget = *(int*)(pObj + 0x124) ? (char*)(*(int*)(pObj + 0x124) - 0x20) : 0;
+            *(unsigned char*)(pTarget + 0x234E) |= 0x20;
+        }
+    }
+    if (g_pUnknown82D85298 != 0)
+        g_pUnknown82D85298[0x48] = 0;
+}

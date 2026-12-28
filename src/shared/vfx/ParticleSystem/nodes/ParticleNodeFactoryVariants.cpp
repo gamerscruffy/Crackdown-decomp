@@ -3,6 +3,10 @@
 
 
 // cParticleEffectNodeFactory::Create overrides that also patch the node's vptr after construction (PROVISIONAL names).
+#include <xtl.h>
+#include <xtl.h>
+#include <xboxmath.h>
+#include <xtl.h>
 #include "fundamental/Memory.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 
@@ -526,4 +530,15 @@ void ParticleNodeFixup_825F7D38(void* pThis, unsigned* pCursor)
     int nScaled = (int)(*(float*)(nBlock + 8) * Glob_820ED6E4);
     char* pRes = (char*)VFX::cParticleEffectResource::ms_pFixupResource;
     *(unsigned*)(pRes + 0x38) = ((0xB0 - (nScaled << 5)) / 0x30) + *(unsigned*)(pRes + 0x38);
+}
+
+extern const float Glob_820722DC;
+extern const float Glob_82C63FD0[];
+// retail 825EA2C8 - PROVISIONAL name (vtable 820DACBC slot 3): fills the constant (scale / object size, c, c, c)
+void ParticleNodeFactoryVariant_BuildConstant_825EA2C8(char* pThis, char* pOut)
+{
+    *(int*)pOut = 0;
+    float fValue = Glob_820722DC;
+    float fScale = Glob_82C63FD0[5] / *(float*)(*(char**)(pThis + 0x9C) + 0x40);
+    *(XMVECTOR*)(pOut + 0x10) = XMVectorSet(fScale, fValue, fValue, fValue);
 }

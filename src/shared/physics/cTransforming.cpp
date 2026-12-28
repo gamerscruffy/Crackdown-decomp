@@ -315,3 +315,215 @@ void cTransforming_Thunk_824F1D90(char* pThis, int nValue)
 {
     sub_824B2DE8(pThis - 13872, nValue);
 }
+
+// retail 8248C230 - PROVISIONAL name (vtable 820B4AB8 slot 41): makes every group in nMaskA collide with every group
+// in nMaskB and the reverse, in the 64-entry mask table at +0xD0
+void cTransforming_EnableGroupPairs_8248C230(char* pThis, unsigned __int64 nMaskA, unsigned __int64 nMaskB)
+{
+    unsigned __int64* pTable = (unsigned __int64*)(pThis + 0xD0);
+    for (int i = 0; i < 0x40; i++) {
+        unsigned __int64 nBit = (unsigned __int64)1 << i;
+        if (nBit & nMaskA)
+            pTable[i] |= nMaskB;
+        if (nBit & nMaskB)
+            pTable[i] |= nMaskA;
+    }
+}
+
+struct sFilterResult
+{
+    char m_bEnabled;
+};
+
+// retail 8248C180 - PROVISIONAL name: clears the pair (a, b) in the 64x64 group matrix (+0xD0).
+void cTransforming_DisablePair_8248C180(char* pThis, int nA, int nB, int nSetA, int nSetB)
+{
+    if (nSetA == 1)
+        nA += 32;
+    if (nSetB == 1)
+        nB += 32;
+    unsigned __int64* pMatrix = (unsigned __int64*)(pThis + 0xD0);
+    pMatrix[nA] &= ~((unsigned __int64)1 << nB);
+    pMatrix[nB] &= ~((unsigned __int64)1 << nA);
+}
+
+// retail 8248C1D8 - PROVISIONAL name: sets the pair (a, b) in the group matrix.
+void cTransforming_EnablePair_8248C1D8(char* pThis, int nA, int nB, int nSetA, int nSetB)
+{
+    if (nSetA == 1)
+        nA += 32;
+    if (nSetB == 1)
+        nB += 32;
+    unsigned __int64* pMatrix = (unsigned __int64*)(pThis + 0xD0);
+    pMatrix[nA] |= (unsigned __int64)1 << nB;
+    pMatrix[nB] |= (unsigned __int64)1 << nA;
+}
+
+// retail 8248C290 - PROVISIONAL name: clears every pair between the two group masks.
+void cTransforming_DisableGroupPairs_8248C290(char* pThis, unsigned __int64 uMaskA, unsigned __int64 uMaskB)
+{
+    unsigned __int64* pRow = (unsigned __int64*)(pThis + 0xD0);
+    for (int i = 0; i < 64; ++i)
+    {
+        unsigned __int64 uBit = (unsigned __int64)1 << i;
+        if (uBit & uMaskA)
+            pRow[i] &= ~uMaskB;
+        if (uBit & uMaskB)
+            pRow[i] &= ~uMaskA;
+    }
+}
+
+// retail 8248BC20 - PROVISIONAL name: 32-bit group/system filter test.
+sFilterResult cTransforming_IsFilterEnabled_8248BC20(char* pThis, unsigned int uA, unsigned int uB)
+{
+    sFilterResult r;
+    if (((uA ^ uB) & 0xFFFF0000) == 0 && (uA & 0xFFFF0000) != 0)
+    {
+        if ((((uB >> 5) ^ uA) & 0x3E0) == 0 || (((uA >> 5) ^ uB) & 0x3E0) == 0)
+            r.m_bEnabled = 0;
+        else
+            r.m_bEnabled = 1;
+        return r;
+    }
+    r.m_bEnabled = (*(unsigned int*)(pThis + ((uA & 31) + 7) * 4) & (1 << (uB & 31))) != 0;
+    return r;
+}
+
+// retail 8248BB68 - PROVISIONAL name: group matrix filter test; +0xB9 switches to mask mode.
+sFilterResult cTransforming_IsPairEnabled_8248BB68(char* pThis, unsigned int uA, unsigned int uB, int nSetA, int nSetB)
+{
+    sFilterResult r;
+    unsigned char bMaskMode = *(unsigned char*)(pThis + 0xB9);
+    if (bMaskMode != 0 || ((uA ^ uB) & 0xFFFF0000) != 0 || (uA & 0xFFFF0000) == 0)
+    {
+        unsigned __int64 uRow = uA;
+        unsigned int nA = uA & 31;
+        unsigned int nB = uB & 31;
+        bool bTest = true;
+        if (bMaskMode == 0)
+        {
+            if (nSetA == 2)
+                nA += 32;
+            if (nSetB == 2)
+                nB += 32;
+            uRow = ((unsigned __int64*)(pThis + 0xD0))[nA];
+        }
+        else if (nSetB == 2 && nB != 1 && nB != 2 && nB != 0x16 && nB != 5)
+        {
+            bTest = false;
+        }
+        if (bTest && (((unsigned __int64)1 << nB) & uRow) != 0)
+        {
+            r.m_bEnabled = 1;
+            return r;
+        }
+    }
+    r.m_bEnabled = 0;
+    return r;
+}
+
+extern bool sub_8248B860(char* pThis, char* pCollidable); // retail 8248B860 (excluded collidable)
+extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
+
+typedef sFilterResult* (*tIsPairEnabled)(sFilterResult*, char*, int, int, int, int);
+
+// retail 8248BA70 - PROVISIONAL name: collidable pair filter (interface at +8).
+sFilterResult cTransforming_IsCollidablePairEnabled_8248BA70(char* pIface, char* pA, char* pB)
+{
+    sFilterResult r;
+    char* pThis = pIface - 8;
+    if (*(unsigned char*)(pIface + 0xB1) != 0)
+    {
+        if (*(char**)(pIface + 0x98) == pA)
+        {
+            if (sub_8248B860(pThis, pB))
+                r.m_bEnabled = 0;
+            else
+                (*(tIsPairEnabled**)pThis)[4](&r, pThis, *(int*)(pA + 0x1C), *(int*)(pB + 0x1C),
+                    *(signed char*)(pA + 0x18), *(signed char*)(pB + 0x18));
+        }
+        else
+        {
+            if (sub_8248B860(pThis, pA))
+                r.m_bEnabled = 0;
+            else
+                (*(tIsPairEnabled**)pThis)[4](&r, pThis, *(int*)(pB + 0x1C), *(int*)(pA + 0x1C),
+                    *(signed char*)(pB + 0x18), *(signed char*)(pA + 0x18));
+        }
+    }
+    else
+    {
+        (*(tIsPairEnabled**)pThis)[4](&r, pThis, *(int*)(pB + 0x1C), *(int*)(pA + 0x1C),
+            *(signed char*)(pB + 0x18), *(signed char*)(pA + 0x18));
+    }
+    return r;
+}
+
+// retail 8248BD48 - PROVISIONAL name: collidable filter against a shape's filter info (interface at +0x14).
+sFilterResult cTransforming_IsShapeEnabled_8248BD48(char* pIface, char* pShape, char* pCollidable)
+{
+    sFilterResult r;
+    char* pThis = pIface - 0x14;
+    if (*(unsigned char*)(pIface + 0xA7) != 0)
+    {
+        r.m_bEnabled = !sub_8248B860(pThis, pCollidable);
+        return r;
+    }
+    if (*(unsigned char*)(pIface + 0xA5) != 0 && sub_8248B860(pThis, pCollidable))
+    {
+        r.m_bEnabled = 0;
+        return r;
+    }
+    (*(tIsPairEnabled**)pThis)[4](&r, pThis, *(int*)(pShape + 0x24), *(int*)(pCollidable + 0x1C),
+        0, *(signed char*)(pCollidable + 0x18));
+    return r;
+}
+
+// retail 8249AA40 - PROVISIONAL name: forwards a contact event to both game objects (virtual 0x300).
+void cTransforming_NotifyContact_8249AA40(void* pThis, char* pEvent)
+{
+    char* pA = *(char**)(pEvent + 8) + 0x14;
+    char* pB = *(char**)(pEvent + 0xC) + 0x14;
+    char* pColA = pA + *(int*)(pA + 0x10);
+    char* pColB = pB + *(int*)(pB + 0x10);
+    if (pColA == 0 || pColB == 0)
+        return;
+    long long aTmpA;
+    long long aTmpB;
+    void* pObjA = (void*)*sub_8213BD00(&aTmpA, pColA, 0);
+    void* pObjB = (void*)*sub_8213BD00(&aTmpB, pColB, 0);
+    if (pObjA == 0 || pObjB == 0)
+        return;
+    (*(void (***)(void*, char*))pObjA)[0x300 / 4](pObjA, pEvent);
+    (*(void (***)(void*, char*))pObjB)[0x300 / 4](pObjB, pEvent);
+}
+
+// retail 82499EE8 - PROVISIONAL name: forwards a contact event with empty contact data (virtual 0x304).
+void cTransforming_NotifyContactData_82499EE8(void* pThis, char** pEvent)
+{
+    struct sContact
+    {
+        unsigned int a;
+        unsigned short b, c;
+        unsigned char d, e, f, g;
+    };
+    char* pA = pEvent[0];
+    char* pB = pEvent[1];
+    long long aTmpA;
+    long long aTmpB;
+    void* pObjA = (void*)*sub_8213BD00(&aTmpA, pA + *(int*)(pA + 0x10), 0);
+    void* pObjB = (void*)*sub_8213BD00(&aTmpB, pB + *(int*)(pB + 0x10), 0);
+    sContact s;
+    s.b = 0;
+    s.c = 0;
+    s.d = 0;
+    s.e = 0;
+    s.f = 0;
+    s.g = 0;
+    s.a = 0;
+    typedef void (*tNotify)(void*, char**, sContact*, float);
+    if (pObjA != 0)
+        (*(tNotify**)pObjA)[0x304 / 4](pObjA, pEvent, &s, 0.0f);
+    if (pObjB != 0)
+        (*(tNotify**)pObjB)[0x304 / 4](pObjB, pEvent, &s, 0.0f);
+}

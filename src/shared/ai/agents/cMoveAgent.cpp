@@ -1,3 +1,7 @@
+#include <xtl.h>
+#include <xboxmath.h>
+#include <math.h>
+#include <string.h>
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cMoveAgent.cpp (part)
 #include "fundamental/Memory.h"
 #include "fundamental/Vector.h"
@@ -1020,4 +1024,68 @@ void AI_cMoveAgentSub_Slot7_82192018(char* pThis)
         *(float*)(pComp + 0xC) = afAngles[1];
         pComp[4] = 1;
     }
+}
+
+extern void sub_82A13D68();   // retail 82A13D68
+extern float sub_8254C568();  // retail 8254C568 (frame time)
+extern void cCharacter_GetConcatMatrix_822A34E0(char* pCharacter, float* pOut);
+extern float g_Unknown82D30FF4; // retail 82D30FF4
+extern float g_Unknown82D1FF20; // retail 82D1FF20
+
+// retail 82160348 - PROVISIONAL name: tracks the followed character's position, facing and speed.
+int cMoveAgent_UpdateFollow_82160348(char* pThis)
+{
+    float fStep = g_Unknown82D30FF4;
+    sub_82A13D68();
+    char* pOwner = *(char**)(pThis + 0x128);
+    g_Unknown82D1FF20 += fStep;
+    char* pHandle = *(char**)(pOwner + 0x124);
+    char* pCharacter = pHandle != 0 ? pHandle - 0x20 : 0;
+    *(int*)(pThis + 0x124) = *(unsigned char*)(pCharacter + 0x234B);
+
+    float aPos[4];
+    void* pBase = pCharacter + 0x20;
+    typedef void (*tGetPosition)(float*, void*);
+    (*(tGetPosition**)pBase)[0xC / 4](aPos, pBase);
+    typedef float (*tGetSpeed)(char*);
+    float fSpeed = (*(tGetSpeed**)pCharacter)[0x2A0 / 4](pCharacter);
+    *(float*)(pThis + 0x3C) = 0.0f;
+    *(float*)(pThis + 0x44) = 0.0f;
+    *(float*)(pThis + 0x40) = fSpeed * 57.2957763671875f;
+    typedef char* (*tGetBody)(char*);
+    char* pVec = (*(tGetBody**)pCharacter)[0xA0 / 4](pCharacter);
+    __declspec(align(16)) float aVel[4];
+    memcpy(aVel, pVec + 0x20, 16);
+    *(float*)(pThis + 0x48) = aVel[0];
+    *(float*)(pThis + 0x4C) = aVel[1];
+    *(float*)(pThis + 0x50) = aVel[2];
+
+    if (*(int*)(pThis + 0x124) != 5 && (*(unsigned char*)(pOwner + 0xBB) & 1) != 0)
+    {
+        __declspec(align(16)) float m[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 };
+        cCharacter_GetConcatMatrix_822A34E0(pCharacter, m);
+        *(XMVECTOR*)(pThis + 0x100) = XMVectorSet(-m[8], -m[9], -m[10], 0.0f);
+        *(XMVECTOR*)(pThis + 0x110) = *(XMVECTOR*)&m[12];
+    }
+    else
+    {
+        float* pDir = (float*)(pThis + 0x48);
+        float* pOld = (float*)(pThis + 0x30);
+        *(XMVECTOR*)(pThis + 0x100) = XMVectorSet(pDir[0], pDir[1], pDir[2], 0.0f);
+        *(XMVECTOR*)(pThis + 0x110) = XMVectorSet(pOld[0], pOld[1], pOld[2], 0.0f);
+    }
+
+    aPos[1] += 0.8999999761581421f;
+    *(float*)(pThis + 0xD4) = *(float*)(pThis + 0x30);
+    *(float*)(pThis + 0xD8) = *(float*)(pThis + 0x34);
+    *(float*)(pThis + 0xDC) = *(float*)(pThis + 0x38);
+    *(float*)(pThis + 0x30) = aPos[0];
+    *(float*)(pThis + 0x34) = aPos[1];
+    *(float*)(pThis + 0x38) = aPos[2];
+    float dz = aPos[2] - *(float*)(pThis + 0xDC);
+    float dx = *(float*)(pThis + 0x30) - *(float*)(pThis + 0xD4);
+    float fDist = sqrtf(dz * dz + dx * dx);
+    *(float*)(pThis + 0x54) = fDist / sub_8254C568();
+    sub_821605A0(pThis);
+    return 1;
 }

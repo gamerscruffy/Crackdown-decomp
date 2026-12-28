@@ -824,7 +824,7 @@ void cPopulationManager::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
-extern char sub_82516790(void* pSlotList, void* pObj);
+extern char cVehicleSlotManager_Add_82516790(void* pSlotList, void* pObj);
 // retail 825168A0 (PROVISIONAL): starting at a random slot of the list (count = min(bytes +5, +7)), returns the first object
 // whose +0x254 value is <= that of pObj (2 when pObj is null), wrapping around; null when none
 void* sub_825168A0(void* pSlotList, void* pObj = 0) // retail calls it with one or two args (r4 unset on one path)
@@ -863,7 +863,7 @@ void* cPopulationManager_ResolveSlotObject(void* pObj, char bSkip)
         if (pObj == 0)
             return sub_825168A0(pBase + 0x19C, 0);
         char* pList = pBase + 0x19C + *(int*)((char*)pObj + 0x258) * 8;
-        if (sub_82516790(pList, pObj) == 0)
+        if (cVehicleSlotManager_Add_82516790(pList, pObj) == 0)
         {
             void* pNew = sub_825168A0(pList);
             if (pNew != 0)

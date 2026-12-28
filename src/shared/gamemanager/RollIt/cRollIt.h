@@ -30,6 +30,7 @@ public:
         m_nUnknown2C8 = 0;
     }
     virtual void InitGameTimer(); // +0x108 retail 8238E9F0
+    virtual void Virtual_118();   // +0x118 retail 8238EC38
     virtual ~cRollIt(); // retail 8238E928 (deleting)
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled

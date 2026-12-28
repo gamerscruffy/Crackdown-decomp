@@ -394,3 +394,70 @@ int AI_cNavigationAgent_TryContinue_821967B0(char* pThis, float* pArg)
     }
     return ((int (*)(char*, float*))(*(void***)pThis)[0x54 / 4])(pThis, pArg);
 }
+
+// retail 82196090 - PROVISIONAL name: tops the candidate list (+0xF0, paired list +0x110) up to
+// three entries from virtual 0x6C; leaves the state (virtual 0x44) when it stays empty.
+void AI_cNavigationAgent_FillCandidates_82196090(char* pThis)
+{
+    typedef char (*tNext)(char*, int*, int*);
+    int** ppEnd = (int**)(pThis + 0xF0);
+    while ((unsigned int)((*(char**)ppEnd - (char*)ppEnd - 0x10) >> 2) < 3)
+    {
+        int nNode = 0;
+        int nExtra = 0;
+        if ((*(tNext**)pThis)[0x6C / 4](pThis, &nNode, &nExtra) == 0)
+            break;
+        if (*ppEnd != 0)
+            **ppEnd = nNode;
+        ++*ppEnd;
+        if (*(int**)(pThis + 0x110) != 0)
+            **(int**)(pThis + 0x110) = nExtra;
+        ++*(int**)(pThis + 0x110);
+        *(unsigned char*)(pThis + 0x155) = 1;
+    }
+    if (((*(char**)ppEnd - (char*)ppEnd - 0x10) >> 2) == 0)
+        (*(void (***)(char*, int))pThis)[0x44 / 4](pThis, 0);
+}
+
+extern unsigned int sub_82186A98(void* pSet); // retail 82186A98 (count)
+extern int* sub_82186C88(void* pSet, unsigned int nIndex); // retail 82186C88
+extern unsigned int g_nFirstCandidate_82BAB350[2];
+
+// retail 821963D8 - PROVISIONAL name: collects up to ten entries of pSet (from the first
+// candidate index on) passing virtual 0x70 and pFilter, then returns one of them at random.
+int AI_cNavigationAgent_PickRandom_821963D8(char* pThis, void* pSet, int* ppNode, int* ppEntry, char (*pFilter)(char*, char*))
+{
+    typedef char (*tAccept)(char*, int*);
+    int* aEntries[10];
+    char* aNodes[10];
+    unsigned int nFound = 0;
+    for (unsigned int i = g_nFirstCandidate_82BAB350[0]; i < sub_82186A98(pSet); ++i)
+    {
+        if (nFound >= 10)
+            break;
+        int* pEntry = sub_82186C88(pSet, i);
+        char* pData = (char*)pEntry[1];
+        char* pNode = *(char**)(pData + 0x18) + (*(int**)(pData + 0x3C))[pEntry[0]] * 20;
+        if ((*(tAccept**)pThis)[0x70 / 4](pThis, pEntry) && pFilter(pThis, pNode))
+        {
+            aNodes[nFound] = pNode;
+            aEntries[nFound] = pEntry;
+            ++nFound;
+        }
+    }
+    if (nFound != 0)
+    {
+        char* pMgr = g_pUnknown82DE2368;
+        unsigned int nFirst = g_nFirstCandidate_82BAB350[0];
+        unsigned int nRange = nFound - g_nFirstCandidate_82BAB350[1] - nFirst + 1;
+        unsigned int nSeed = *(unsigned int*)(pMgr + 0x23C);
+        *(int*)(pMgr + 0x240) = 0;
+        nSeed = nSeed * 0x41C64E6D + 0x3039;
+        *(unsigned int*)(pMgr + 0x23C) = nSeed;
+        unsigned int nPick = ((nSeed >> 16) & 0x7FFF) % nRange + nFirst;
+        *ppNode = (int)aNodes[nPick];
+        *ppEntry = (int)aEntries[nPick];
+        return 1;
+    }
+    return 0;
+}

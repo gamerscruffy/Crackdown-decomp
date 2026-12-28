@@ -150,6 +150,58 @@ extern char* sub_82284C40(void* pObj);   // retail 82284C40
 extern void sub_825683A0(cSpeedTree* pTree); // retail 825683A0
 extern void sub_825694F0(cSpeedTree* pTree, cSpeedTreeVec16* pPos, void* pExtra, int nFlag); // retail 825694F0
 
+extern void sub_82989CC8(void* pBody, float* pVec4); // retail 82989CC8 (sets the rigid body position)
+extern float g_f820722DC;                            // retail 820722DC (0.0f)
+
+struct __declspec(align(16)) cSpeedTreeBodyVec
+{
+    float x, y, z, w;
+};
+
+// retail 825699C8 (PROVISIONAL name): moves the first of the 20 bodies of type nType that is further than fMaxDistSq from both
+// points onto the entry's position and hands it to the entry; returns it, or 0
+void* cSpeedTreeBodySlots_Claim_825699C8(char* pSlots, char* pEntry, char nType, int /*nUnused*/, const __vector4* pPosA,
+                                          const __vector4* pPosB, unsigned char bTwoPoints, float fMaxDistSq)
+{
+    char** ppBody = reinterpret_cast<char**>(pSlots + nType * 0x50 + 8);
+    for (int i = 0; i < 0x14; ++i, ++ppBody)
+    {
+        const float* pMotion = reinterpret_cast<const float*>(*reinterpret_cast<char**>(*ppBody + 0x50) + 0x40);
+        cSpeedTreeBodyVec vBody;
+        vBody.x = pMotion[0];
+        vBody.y = pMotion[1];
+        vBody.z = pMotion[2];
+        __vector4 v = *reinterpret_cast<__vector4*>(&vBody);
+        __vector4 d = __vsubfp(*pPosA, v);
+        cSpeedTreeBodyVec vSq;
+        *reinterpret_cast<__vector4*>(&vSq) = __vmsum3fp(d, d);
+        float fDistSq = vSq.x;
+        if (bTwoPoints)
+        {
+            __vector4 d2 = __vsubfp(*pPosB, v);
+            cSpeedTreeBodyVec vSq2;
+            *reinterpret_cast<__vector4*>(&vSq2) = __vmsum3fp(d2, d2);
+            if (vSq2.x < fDistSq)
+                fDistSq = vSq2.x;
+        }
+        if (fDistSq > fMaxDistSq)
+        {
+            char** ppSlot = reinterpret_cast<char**>(pSlots + (nType * 0x14 + i + 2) * 4);
+            *(*reinterpret_cast<char**>(*ppSlot + 0xC) + 1) = -1;
+            pEntry[1] = static_cast<char>(i);
+            cSpeedTreeBodyVec vPos;
+            vPos.x = *reinterpret_cast<float*>(pEntry + 0x10);
+            vPos.y = *reinterpret_cast<float*>(pEntry + 0x14);
+            vPos.z = *reinterpret_cast<float*>(pEntry + 0x18);
+            vPos.w = g_f820722DC;
+            sub_82989CC8(*ppSlot, &vPos.x);
+            *reinterpret_cast<char**>(*ppSlot + 0xC) = pEntry;
+            return *ppSlot;
+        }
+    }
+    return 0;
+}
+
 extern void sub_82569370(char* pTree);              // retail 82569370 (cSpeedTreeBodySlots::Reset on the tree's slot table at +0)
 extern void sub_82569B28(char* pTree, int nEntry);   // retail 82569B28 (collision-shape builder, Physics.cpp, deferred)
 

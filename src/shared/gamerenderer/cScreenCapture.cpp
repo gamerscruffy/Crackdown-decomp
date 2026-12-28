@@ -452,3 +452,29 @@ int sub_823B0698(cScreenCapture* pThis, void** ppTexture, void* pLockInfo, void*
     *(D3DLOCKED_RECT*)pLockInfo = lock;
     return hr;
 }
+
+extern const unsigned int* g_pIdentityRows_82B9E754; // retail 82B9E754, four 16-byte rows
+
+// retail 82932800: PROVISIONAL name; resets the capture parameter block (identity transform and defaults).
+void cScreenCapture_InitParams_82932800(unsigned int** ppParams)
+{
+    const unsigned int* pSrc = g_pIdentityRows_82B9E754;
+    unsigned int* p = *ppParams;
+    for (int i = 0; i < 16; i++)
+        p[i] = pSrc[i];
+    for (int j = 0x10; j < 0x17; j++)
+        p[j] = 0;
+    float* f = (float*)p;
+    f[0x17] = 1.0f;
+    f[0x18] = 1.0f;
+    f[0x19] = 1.0f;
+    f[0x1A] = 1.0f;
+    p[0x1B] = 1;
+    f[0x1C] = 1.0f;
+    p[0x1E] = 0;
+    f[0x1D] = 10.0f;
+    p[0x1F] = 0;
+    p[0x20] = 0;
+    p[0x21] = 0;
+    p[0x22] = 0;
+}

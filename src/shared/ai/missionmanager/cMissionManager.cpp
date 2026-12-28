@@ -218,3 +218,143 @@ void* AI_cMissionManager_Slot47_82213340(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_822026C8(pThis - 0x1C, nFlags);
 }
+
+extern "C" void* vtbl_820A1900[];
+extern void sub_82210770(void* pMap, void* pNode); // retail 82210770, declared only
+
+// retail 8220F050: PROVISIONAL name; empties and detaches the owned list (vtable 820A1900).
+void cMissionManager_ResetList_8220F050(void** pThis)
+{
+    pThis[0] = vtbl_820A1900;
+    if (pThis[1] != 0)
+    {
+        void* pNode = pThis[2];
+        while (pNode != 0)
+        {
+            void* pNext = ((void**)pNode)[1];
+            sub_82210770(pThis[1], pNode);
+            pNode = pNext;
+        }
+        pThis[4] = 0;
+        pThis[3] = 0;
+        pThis[2] = 0;
+        ((void**)pThis[1])[7] = 0;
+    }
+    pThis[3] = 0;
+    pThis[2] = 0;
+    pThis[4] = 0;
+    pThis[1] = 0;
+}
+
+extern "C" void* vtbl_82084188[];
+extern "C" void* vtbl_8208418C[];
+
+// retail 8220ECE8: PROVISIONAL name; constructs the small fixed pool (4 embedded lists).
+void cMissionManager_SmallPoolCtor_8220ECE8(int* p)
+{
+    p[1] = 2;
+    p[0] = (int)vtbl_82084188;
+    p[5] = (int)(p + 8);
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[7] = 0;
+    p[6] = (int)(p + 12);
+    p[8] = (int)(p + 12);
+    p[9] = (int)(p + 18);
+    for (int i = 0x18; i < 0x2C; i += 5)
+    {
+        p[i] = (int)vtbl_820A1900;
+        p[i + 3] = 0;
+        p[i + 2] = 0;
+        p[i + 4] = 0;
+        p[i + 1] = 0;
+    }
+    p[0x2C] = 4;
+    p[0x2D] = 3;
+    int* pList = p + 0x18;
+    unsigned n = 0;
+    do
+    {
+        pList[1] = (int)p;
+        n++;
+        p[7] = (int)pList;
+        pList += 5;
+    } while (n < (unsigned)p[0x2C]);
+}
+
+// retail 8220EEC8: PROVISIONAL name; constructs the large pool (64 slots, 256 embedded lists).
+void cMissionManager_LargePoolCtor_8220EEC8(int* p)
+{
+    int* pSlot = p + 8;
+    p[5] = (int)pSlot;
+    p[0] = (int)vtbl_8208418C;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[1] = 0x40;
+    p[7] = 0;
+    p[6] = (int)(p + 0x48);
+    int* pBlock = p + 0x48;
+    for (int i = 0x40; i != 0; i--)
+    {
+        *pSlot++ = (int)pBlock;
+        pBlock += 0x10;
+    }
+    int* pList = p + 0x448;
+    for (int j = 0xFF; j >= 0; j--)
+    {
+        pList[3] = 0;
+        pList[0] = (int)vtbl_820A1900;
+        pList[2] = 0;
+        pList[4] = 0;
+        pList[1] = 0;
+        pList += 5;
+    }
+    p[0x948] = 0x100;
+    p[0x949] = 0xFF;
+    pList = p + 0x448;
+    unsigned n = 0;
+    do
+    {
+        pList[1] = (int)p;
+        n++;
+        p[7] = (int)pList;
+        pList += 5;
+    } while (n < (unsigned)p[0x948]);
+}
+
+// retail 8220EDC0. PROVISIONAL name: unlink the entry keyed *pKey from its hash bucket (stride 0x14, mask +0xB4) and
+// return the node to the bucket's ring pool. Node: prev +0, next +4, key +8 and +0x10.
+void cMissionManager_RemoveEntry_8220EDC0(char* pThis, const unsigned int* pKey)
+{
+    unsigned int nKey = *pKey;
+    char* pBucket = pThis + (*(unsigned int*)(pThis + 0xB4) & nKey) * 0x14;
+    for (int* pNode = *(int**)(pBucket + 0x68); pNode != 0; pNode = (int*)pNode[1]) {
+        if ((unsigned int)pNode[2] == nKey && *pKey == (unsigned int)pNode[4]) {
+            if (*(int**)(pBucket + 0x6C) == pNode) {
+                *(int*)(pBucket + 0x6C) = pNode[0];
+            }
+            if (*(int**)(pBucket + 0x68) == pNode) {
+                *(int*)(pBucket + 0x68) = pNode[1];
+            }
+            if (pNode[0] != 0) {
+                ((int*)pNode[0])[1] = pNode[1];
+            }
+            if (pNode[1] != 0) {
+                *(int*)pNode[1] = pNode[0];
+            }
+            pNode[1] = 0;
+            pNode[0] = 0;
+            char* pPool = *(char**)(pBucket + 0x64);
+            *(int*)(pBucket + 0x70) -= 1;
+            (*(int***)(pPool + 0x14))[*(int*)(pPool + 0x10)] = pNode;
+            unsigned int nNext = *(int*)(pPool + 0x10) + 1;
+            *(unsigned int*)(pPool + 0x10) = nNext;
+            *(int*)(pPool + 8) -= 1;
+            if (*(unsigned int*)(pPool + 4) <= nNext) {
+                *(int*)(pPool + 0x10) = 0;
+            }
+        }
+    }
+}

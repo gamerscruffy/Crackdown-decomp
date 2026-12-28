@@ -13,6 +13,7 @@
 #include "fundamental/cParser.h"
 #include "fundamental/Memory.h"
 #include "physics/PhysicsDefaults.h"
+#include "graphicaldebug/console.h"
 
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
 extern void* sub_824E9FA0(void* pThis);  // retail 824E9FA0 (base constructor), declared only
@@ -630,4 +631,249 @@ int* cVehicleTrainer_MemberInit_824EA158(int* pResult, char* pThis, const __vect
     }
     *pResult = 0;
     return pResult;
+}
+
+extern void cVehicleTrainer_Phase2_8259B268(char* pThis); // retail 8259B268
+extern void cVehicleTrainer_Phase3_8259B440(char* pThis, float fTime); // retail 8259B440
+extern void cVehicleTrainer_Phase4_8259B5C8(char* pThis); // retail 8259B5C8
+extern void cVehicleTrainer_Phase5_8259B7A0(char* pThis, float fTime); // retail 8259B7A0
+extern char* g_pUnknown82DE27E4;                          // retail 82DE27E4 (unmodeled global object)
+
+// retail 8259B008 - PROVISIONAL name (owner: its callees log the cVehicleTrainer.cpp training values): the training state
+// machine at +0x49C.
+void cVehicleTrainer_Update_8259B008(char* pThis, float fTime)
+{
+    if (pThis[0x16F] != 0)
+        *reinterpret_cast<int*>(pThis + 0x100) = 5;
+    switch (static_cast<unsigned char>(pThis[0x49C]))
+    {
+    case 1:
+    {
+        typedef void* (*GetVecFn)(void*, char*);
+        char* pObj = *reinterpret_cast<char**>(pThis + 0x114) + 0x20;
+        __declspec(align(16)) char aTemp[16];
+        void* pVec = (*reinterpret_cast<GetVecFn*>(*reinterpret_cast<char**>(pObj) + 0xC))(aTemp, pObj);
+        __stvx(__lvx(pVec, 0), pThis + 0x480, 0);
+        pThis[0x49C] = 2;
+        break;
+    }
+    case 2:
+        cVehicleTrainer_Phase2_8259B268(pThis);
+        break;
+    case 3:
+        cVehicleTrainer_Phase3_8259B440(pThis, fTime);
+        break;
+    case 4:
+        cVehicleTrainer_Phase4_8259B5C8(pThis);
+        break;
+    case 5:
+        cVehicleTrainer_Phase5_8259B7A0(pThis, fTime);
+        break;
+    case 6:
+    {
+        *reinterpret_cast<int*>(pThis + 0x100) = 5;
+        char* pMgr = *reinterpret_cast<char**>(g_pUnknown82DE27E4 + 0x418);
+        char* pTarget = pMgr ? *reinterpret_cast<char**>(pMgr + 0x1DC) : 0;
+        typedef void (*SetFn)(char*, void*, int);
+        (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pTarget) + 0x178))(pTarget, *reinterpret_cast<void**>(pThis + 0x114), 0);
+        break;
+    }
+    }
+}
+
+// retail 8259BCE0 - PROVISIONAL name (owner: only called by the cVehicleTrainer.cpp lap display 8259A738): shows the current
+// message (wstring array +0x108, index +0x118) on the HUD of the player in the vehicle (+0x114) and enters state 7.
+void cVehicleTrainer_ShowMessage_8259BCE0(char* pThis)
+{
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x114);
+    if (pVehicle)
+    {
+        int nDriver = reinterpret_cast<int*>(pVehicle)[0x214];
+        if (nDriver != 0 && nDriver != 0x20)
+        {
+            typedef char (*BoolFn)(char*);
+            unsigned char nFlag = 0;
+            if ((*reinterpret_cast<BoolFn*>(*reinterpret_cast<char**>(pVehicle) + 0x498))(pVehicle) != 0)
+                nFlag = *reinterpret_cast<unsigned char*>(pThis + 0x123);
+            int nLink = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x114) + 0x850);
+            char* pDriver = nLink ? reinterpret_cast<char*>(nLink - 0x20) : 0;
+            char* pString = *reinterpret_cast<char**>(pThis + 0x108) + *reinterpret_cast<int*>(pThis + 0x118) * 0x1C;
+            const wchar_t* pText = *reinterpret_cast<unsigned int*>(pString + 0x18) < 8
+                                       ? reinterpret_cast<const wchar_t*>(pString + 4)
+                                       : *reinterpret_cast<const wchar_t**>(pString + 4);
+            typedef void (*ShowFn)(char*, const wchar_t*, unsigned char);
+            (*reinterpret_cast<ShowFn*>(*reinterpret_cast<char**>(pDriver) + 0x138))(pDriver, pText, nFlag);
+        }
+    }
+    *reinterpret_cast<int*>(pThis + 0x100) = 7;
+}
+
+extern bool sub_8259B178(char* pThis);                                            // retail 8259B178
+extern void cVehicle_Unknown824D22A0(char* pVehicle, const void* pInput);         // retail 824D22A0
+extern const float g_f82BAB4F8;                                                   // retail 82BAB4F8
+
+struct sTrainerInput
+{
+    float m_afAxis[3];
+    unsigned char m_abState[16];
+};
+
+// Stops the vehicle's controls, waits until it is at rest and then pushes it along one of its axes.
+static __forceinline void cVehicleTrainer_PushWhenStill(char* pThis, int nRow, unsigned char nNextState)
+{
+    sTrainerInput input;
+    input.m_afAxis[0] = g_f82BAB4F8;
+    input.m_afAxis[1] = g_f82BAB4F8;
+    input.m_afAxis[2] = g_f82BAB4F8;
+    for (int i = 0; i < 15; i++)
+        input.m_abState[i] = 0;
+    input.m_abState[4] = 0xFF;
+    cVehicle_Unknown824D22A0(*(char**)(pThis + 0x114), &input);
+
+    char* pVeh = *(char**)(pThis + 0x114);
+    char* pBody = *(char**)((*(char* (**)(char*))(*(char**)pVeh + 0x260))(pVeh) + 0x50);
+    __declspec(align(16)) float afPos[4];
+    afPos[0] = *(float*)(pBody + 0xD0);
+    afPos[1] = *(float*)(pBody + 0xD4);
+    afPos[2] = *(float*)(pBody + 0xD8);
+    __vector4 vPos = __lvx(afPos, 0);
+    __vector4 vDelta = __vsubfp(vPos, __lvx(pThis + 0x130, 0));
+    __declspec(align(16)) float afDist[4];
+    __stvx(__vmsum3fp(vDelta, vDelta), afDist, 0);
+    if (afDist[0] < 0.001f && !sub_8259B178(pThis))
+    {
+        __declspec(align(16)) float aMtx[16];
+        aMtx[0] = 1.0f; aMtx[1] = 0.0f; aMtx[2] = 0.0f;
+        aMtx[4] = 0.0f; aMtx[5] = 1.0f; aMtx[6] = 0.0f;
+        aMtx[8] = 0.0f; aMtx[9] = 0.0f; aMtx[10] = 1.0f;
+        aMtx[12] = 0.0f; aMtx[13] = 0.0f; aMtx[14] = 0.0f;
+        pVeh = *(char**)(pThis + 0x114);
+        (*(void (**)(char*, float*))(*(char**)pVeh + 0x14C))(pVeh, aMtx);
+        pVeh = *(char**)(pThis + 0x114);
+        float fScale = *(const float*)0x820EDB7C;
+        __vector4 vScale = __vspltw(__lvlx(&fScale, 0), 0);
+        __declspec(align(16)) float afPush[4];
+        __stvx(__vmulfp(__lvx(aMtx + nRow * 4, 0), vScale), afPush, 0);
+        (*(void (**)(char*, float*))(*(char**)pVeh + 0x174))(pVeh, afPush);
+        *(unsigned char*)(pThis + 0x49C) = nNextState;
+        *(float*)(pThis + 0x498) = g_f82C63D5C;
+    }
+    __stvx(vPos, pThis + 0x130, 0);
+}
+
+// retail 8259B268 - PROVISIONAL name: training state 2.
+void cVehicleTrainer_Phase2_8259B268(char* pThis)
+{
+    cVehicleTrainer_PushWhenStill(pThis, 0, 3);
+}
+
+// retail 8259B5C8 - PROVISIONAL name: training state 4.
+void cVehicleTrainer_Phase4_8259B5C8(char* pThis)
+{
+    cVehicleTrainer_PushWhenStill(pThis, 2, 5);
+}
+
+// retail 8259B440 - PROVISIONAL name: training state 3, times the run until the speed along the right axis is reached.
+void cVehicleTrainer_Phase3_8259B440(char* pThis, float fTime)
+{
+    char* pVeh = *(char**)(pThis + 0x114);
+    *(float*)(pThis + 0x498) = fTime + *(float*)(pThis + 0x498);
+    __declspec(align(16)) float afZero[4];
+    afZero[0] = g_f82C63D5C;
+    afZero[1] = g_f82C63D5C;
+    afZero[2] = g_f82C63D5C;
+    (*(void (**)(char*, float*))(*(char**)pVeh + 0x17C))(pVeh, afZero);
+
+    pVeh = *(char**)(pThis + 0x114);
+    __declspec(align(16)) float aMtx[16];
+    aMtx[0] = 1.0f; aMtx[1] = 0.0f; aMtx[2] = 0.0f;
+    aMtx[4] = 0.0f; aMtx[5] = 1.0f; aMtx[6] = 0.0f;
+    aMtx[8] = 0.0f; aMtx[9] = 0.0f; aMtx[10] = 1.0f;
+    aMtx[12] = 0.0f; aMtx[13] = 0.0f; aMtx[14] = 0.0f;
+    (*(void (**)(char*, float*))(*(char**)pVeh + 0x14C))(pVeh, aMtx);
+    pVeh = *(char**)(pThis + 0x114);
+    const float* pVel = (*(const float* (**)(char*))(*(char**)pVeh + 0xBC))(pVeh);
+    __declspec(align(16)) float afAxis[4] = { aMtx[0], aMtx[1], aMtx[2], 1.0f };
+    __declspec(align(16)) float afVel[4] = { pVel[0], pVel[1], pVel[2], 1.0f };
+    __declspec(align(16)) float afDot[4];
+    __stvx(__vmsum3fp(__lvx(afVel, 0), __lvx(afAxis, 0)), afDot, 0);
+    if (afDot[0] < *(const float*)0x8206F394)
+    {
+        pVeh = *(char**)(pThis + 0x114);
+        *(float*)(pThis + 0x490) = *(const float*)0x8207288C / *(float*)(pThis + 0x498);
+        (*(void (**)(char*, void*))(*(char**)pVeh + 0xA4))(pVeh, pThis + 0x480);
+        pVeh = *(char**)(pThis + 0x114);
+        (*(void (**)(char*))(*(char**)pVeh + 0x170))(pVeh);
+        *(unsigned char*)(pThis + 0x49C) = 4;
+    }
+}
+
+// retail 8259B7A0 - PROVISIONAL name: training state 5. Once at rest, derives the lateral (+0x490) and braking
+// (+0x494) accelerations, prints them and hands them to the linked driver object; then goes to state 6.
+void cVehicleTrainer_Phase5_8259B7A0(char* pThis, float fTime)
+{
+    *(float*)(pThis + 0x498) = fTime + *(float*)(pThis + 0x498);
+
+    sTrainerInput input;
+    input.m_afAxis[0] = g_f82BAB4F8;
+    input.m_afAxis[1] = g_f82BAB4F8;
+    input.m_afAxis[2] = g_f82BAB4F8;
+    for (int i = 0; i < 15; i++)
+        input.m_abState[i] = 0;
+    input.m_abState[3] = 0xFF;
+    cVehicle_Unknown824D22A0(*(char**)(pThis + 0x114), &input);
+
+    __declspec(align(16)) float afMatrix[16];
+    for (int r = 0; r < 4; r++)
+        for (int c = 0; c < 3; c++)
+            afMatrix[r * 4 + c] = r == c ? 1.0f : 0.0f;
+
+    char* pVeh = *(char**)(pThis + 0x114);
+    (*(void (**)(char*, float*))(*(char**)pVeh + 0x14C))(pVeh, afMatrix);
+    pVeh = *(char**)(pThis + 0x114);
+    float* pVelocity = (*(float* (**)(char*))(*(char**)pVeh + 0xBC))(pVeh);
+
+    __declspec(align(16)) float afForward[4];
+    afForward[0] = afMatrix[8];
+    afForward[1] = afMatrix[9];
+    afForward[2] = afMatrix[10];
+    afForward[3] = 1.0f;
+    __declspec(align(16)) float afSpeed[4];
+    afSpeed[0] = pVelocity[0];
+    afSpeed[1] = pVelocity[1];
+    afSpeed[2] = pVelocity[2];
+    afSpeed[3] = 1.0f;
+    __stvx(__vmsum3fp(*(__vector4*)afSpeed, *(__vector4*)afForward), afSpeed, 0);
+    if (afSpeed[0] >= 0.1f)
+        return;
+
+    pVeh = *(char**)(pThis + 0x114);
+    *(float*)(pThis + 0x494) = 10.0f / *(float*)(pThis + 0x498);
+    (*(void (**)(char*))(*(char**)pVeh + 0x29C))(pVeh);
+    pVeh = *(char**)(pThis + 0x114);
+    (*(void (**)(char*, char*))(*(char**)pVeh + 0xA4))(pVeh, pThis + 0x480);
+    pVeh = *(char**)(pThis + 0x114);
+    (*(void (**)(char*))(*(char**)pVeh + 0x170))(pVeh);
+
+    wchar_t szLine[0x20];
+    Fun_Runtime::Fun_snwprintf(szLine, 0x20, L"m_fLateralAccel = %f", *(float*)(pThis + 0x490));
+    GDb::ConsoleOutputChannel(0, szLine);
+    Fun_Runtime::Fun_snwprintf(szLine, 0x20, L"m_fBrakeAccel = %f", *(float*)(pThis + 0x494));
+    GDb::ConsoleOutputChannel(0, szLine);
+
+    char* pLinked = 0;
+    if (*(char**)(*(char**)(pThis + 0x114) + 0x850) != 0)
+        pLinked = *(char**)(*(char**)(pThis + 0x114) + 0x850) - 0x20;
+    (*(void (**)(char*, float))(*(char**)pLinked + 0x160))(pLinked, *(float*)(pThis + 0x490));
+    (*(void (**)(char*, float))(*(char**)pLinked + 0x164))(pLinked, *(float*)(pThis + 0x494));
+
+    pVeh = *(char**)(pThis + 0x114);
+    const char* szName = *(char**)(pVeh + 0x98) != 0 ? *(const char**)(*(char**)(pVeh + 0x98) + 0x34)
+                                                    : (*(const char* (**)(char*))(*(char**)pVeh + 0x2C))(pVeh);
+    if (strcmp(szName, "G2_060_LargeRigidTruck") == 0)
+    {
+        (*(void (**)(char*, float))(*(char**)pLinked + 0x164))(pLinked, *(float*)(pThis + 0x490) * 0.5f);
+        (*(void (**)(char*, float))(*(char**)pLinked + 0x164))(pLinked, *(float*)(pThis + 0x494) * 0.2f);
+    }
+    *(unsigned char*)(pThis + 0x49C) = 6;
 }

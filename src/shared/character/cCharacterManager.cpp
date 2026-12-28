@@ -814,3 +814,104 @@ char* AI_cCharacterManager_Slot0_82317440(char* pThis, int nFlags)
 {
     return AI_cCharacterManager_Destruct_822994E0(pThis - 0x54, nFlags);
 }
+
+#include <xtl.h>
+
+extern void Linear_82297E40(void* pProfile);                    // retail 82297E40 (ragdoll profile constructor)
+extern void cRagdollProfile_DtorBody_82297F10(void* pProfile);  // retail 82297F10
+extern void sub_829D3560(void* pThis, void* pTransform);        // retail 829D3560
+
+// retail 822BE400: cCharacterManager vtable 8208A748 slot 15 (PROVISIONAL name): runs slot 0x14 with a fresh profile.
+void cCharacterManager_Slot15_822BE400(char* pThis, void* pA, void* pB)
+{
+    __declspec(align(16)) char acProfile[0x1C0];
+    Linear_82297E40(acProfile);
+    (*(void (**)(char*, void*, void*, void*))(*(char**)pThis + 0x14))(pThis, pA, pB, acProfile);
+    cRagdollProfile_DtorBody_82297F10(acProfile);
+}
+
+// retail 822BE368: cCharacterManager vtable 8208A748 slot 13 (PROVISIONAL name): leaves the pending state, then runs slot 0xC.
+void cCharacterManager_Slot13_822BE368(char* pThis, void* pA, void* pB)
+{
+    if (*(unsigned char*)(pThis + 0xB0))
+    {
+        sub_829D3560(pThis, *(char**)(*(char**)(pThis + 0x30) + 0x1C) + 0x30);
+        __stvx(__vzero(), pThis, 0x20);
+        *(unsigned char*)(pThis + 0xB0) = 0;
+    }
+    __declspec(align(16)) char acProfileA[0x1C0];
+    __declspec(align(16)) char acProfileB[0x1C0];
+    Linear_82297E40(acProfileA);
+    Linear_82297E40(acProfileB);
+    (*(void (**)(char*, void*, void*, void*, void*))(*(char**)pThis + 0xC))(pThis, pA, pB, acProfileA, acProfileB);
+    cRagdollProfile_DtorBody_82297F10(acProfileB);
+    cRagdollProfile_DtorBody_82297F10(acProfileA);
+}
+
+extern "C" void* vtbl_PoolList_820A1900[];
+extern void Dtor_8229D9D8(void* p);                    // retail 8229D9D8, declared only
+extern void sub_823C7310(void* pPool, void* pNode);    // retail 823C7310, declared only
+
+// retail 82316B58: PROVISIONAL name; destroys a pooled node and returns it to the pool's ring of free slots.
+void cCharacterManager_PoolFree_82316B58(unsigned* pPool, char* pNode)
+{
+    Dtor_8229D9D8(pNode + 8);
+    ((char**)pPool[5])[pPool[4]] = pNode;
+    unsigned n = pPool[4] + 1;
+    pPool[4] = n;
+    pPool[2]--;
+    if (n >= pPool[1])
+        pPool[4] = 0;
+}
+
+#define CHARMGR_RESET_LIST(NAME, FREE, CAST)                  \
+    void NAME(void** pThis)                                   \
+    {                                                         \
+        pThis[0] = vtbl_PoolList_820A1900;                    \
+        if (pThis[1] != 0)                                    \
+        {                                                     \
+            void* pNode = pThis[2];                           \
+            while (pNode != 0)                                \
+            {                                                 \
+                void* pNext = ((void**)pNode)[1];             \
+                FREE((CAST)pThis[1], (char*)pNode);           \
+                pNode = pNext;                                \
+            }                                                 \
+            pThis[4] = 0;                                     \
+            pThis[3] = 0;                                     \
+            pThis[2] = 0;                                     \
+            ((void**)pThis[1])[7] = 0;                        \
+        }                                                     \
+        pThis[3] = 0;                                         \
+        pThis[2] = 0;                                         \
+        pThis[4] = 0;                                         \
+        pThis[1] = 0;                                         \
+    }
+
+// retail 82316548 / 823163D0: PROVISIONAL names; empty and detach a pooled list.
+CHARMGR_RESET_LIST(cCharacterManager_ResetList_82316548, sub_823C7310, void*)
+CHARMGR_RESET_LIST(cCharacterManager_ResetList_823163D0, cCharacterManager_PoolFree_82316B58, unsigned*)
+
+extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
+extern void sub_822BDB70(void* pThis, void* pArg1, void* pArg2, void* pArg3); // retail 822BDB70
+extern void sub_822BCE60(void* pThis, void* pArg1, void* pArg2, void* pArg3); // retail 822BCE60
+extern float Glob_82BAE744;
+
+// retail 822BCDB0 - PROVISIONAL name: unless the hit object belongs to this manager's owner,
+// notifies it (virtual 0x228) and runs the two handlers.
+void cCharacterManager_HandleHit_822BCDB0(char* pThis, void* pArg1, char* pHit, void* pArg3)
+{
+    if (*(unsigned char*)(pThis + 0x26F) == 0)
+        return;
+    void* pBody = *(void**)(pHit + 0x30);
+    if (pBody == 0)
+        return;
+    long long aTmp[1];
+    void* pObj = (void*)*sub_8213BD00(aTmp, pBody, 0);
+    if (*(void**)(pThis + 4) == pObj)
+        return;
+    (*(void (***)(void*, float))pObj)[0x228 / 4](pObj, Glob_82BAE744);
+    sub_822BDB70(pThis, pArg1, pHit, pArg3);
+    if ((*(unsigned char*)(*(char**)(pThis + 4) + 0x234E) & 0x20) == 0)
+        sub_822BCE60(pThis, pArg1, pHit, pArg3);
+}

@@ -265,3 +265,64 @@ void cSphereGame_Slot0_82390C78(char* pThis, unsigned nFlags)
 {
     sub_8238D100(pThis - 0x18, nFlags);
 }
+
+#include "gamemanager/cGameManager.h"
+
+extern char* g_pUnknown82DE2674;
+
+// retail 8238DE98 (PROVISIONAL name; vtable 820A099C slot 25): writes the timer state, then four byte values of the two players' records.
+void cSphereGame_Slot25_8238DE98(char* pThis)
+{
+    *(int*)(pThis + 4) = 0;
+    ((cGameTimer*)pThis)->cGameTimer::Virtual_08();
+    char* pGame = g_pUnknown82DE2674;
+    char* pFirst = *(char**)(pGame + 0x2C4);
+    char c = (char)*(int*)(pFirst + 0xB4);
+    **(char**)(pThis + 8) = *(volatile char*)&c;
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    c = (char)*(int*)(pFirst + 0xA0);
+    **(char**)(pThis + 8) = *(volatile char*)&c;
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    char* pSecond = *(char**)(pGame + 0x2C0);
+    c = (char)*(int*)(pSecond + 0xB4);
+    **(char**)(pThis + 8) = *(volatile char*)&c;
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    c = (char)*(int*)(pSecond + 0xA0);
+    **(char**)(pThis + 8) = *(volatile char*)&c;
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+}
+
+#include <string.h>
+
+extern void sub_8238E750(void* pZone, unsigned int nState); // retail 8238E750
+
+// retail 8238DF88 (PROVISIONAL name; vtable 820A099C slot 24): reads back what slot 25 wrote.
+void cSphereGame_Slot24_8238DF88(char* pThis)
+{
+    *(int*)(pThis + 4) = 0;
+    ((cGameTimer*)pThis)->cGameTimer::Virtual_04();
+    char* pGame = g_pUnknown82DE2674;
+    char* pFirst = *(char**)(pGame + 0x2C4);
+    unsigned char c;
+    memcpy(&c, *(char**)(pThis + 8), 1);
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    sub_8238E750(pFirst, c);
+    memcpy(&c, *(char**)(pThis + 8), 1);
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    *(int*)(pFirst + 0xA0) = c;
+    char* pSecond = *(char**)(pGame + 0x2C0);
+    memcpy(&c, *(char**)(pThis + 8), 1);
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    sub_8238E750(pSecond, c);
+    memcpy(&c, *(char**)(pThis + 8), 1);
+    ++*(char**)(pThis + 8);
+    ++*(int*)(pThis + 4);
+    *(int*)(pSecond + 0xA0) = c;
+}

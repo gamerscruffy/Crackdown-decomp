@@ -71,3 +71,37 @@ bool _SendMsg(CMsg& message)
 }
 
 } // namespace RWS
+
+extern char* g_pUnknown82DE2330; // retail 82DE2330, event-list node pool
+
+struct sEventNode // PROVISIONAL name
+{
+    sEventNode* m_pNext;
+    sEventNode* m_pPrev;
+    int m_nRefs;
+};
+
+// retail 82710580: PROVISIONAL name; returns every unreferenced node in the chain to the pool.
+void RWS_ReleaseEventNodes_82710580(sEventNode* pNode)
+{
+    char* pPool = g_pUnknown82DE2330;
+    while (pNode != 0)
+    {
+        sEventNode* pNext = pNode->m_pNext;
+        if (pNode->m_nRefs == 0)
+        {
+            sEventNode* pPrev = pNode->m_pPrev;
+            if (pPrev != 0)
+                pPrev->m_pNext = pNext;
+            if (pNext != 0)
+                pNext->m_pPrev = pPrev;
+            (*(sEventNode***)(pPool + 0x14))[*(unsigned*)(pPool + 0x10)] = pNode;
+            unsigned uIndex = *(unsigned*)(pPool + 0x10) + 1;
+            *(unsigned*)(pPool + 0x10) = uIndex;
+            --*(int*)(pPool + 8);
+            if (uIndex >= *(unsigned*)(pPool + 4))
+                *(unsigned*)(pPool + 0x10) = 0;
+        }
+        pNode = pNext;
+    }
+}

@@ -272,3 +272,120 @@ void* cMoveToObjectAgent_DeletingDtor_8219AFC0(char* pThis, unsigned nFlags)
     }
     return pThis;
 }
+
+extern char g_aUnknown8306F480[];                  // retail 8306F480 (vec4)
+extern void* g_pClass_cVehicle;           // retail 8309E218
+
+struct MoveToSafeNode_
+{
+    void* pVtbl;
+    MoveToSafeNode_* pPrev;
+    MoveToSafeNode_* pNext;
+    char* pTarget;
+};
+
+// retail 821936D0 - PROVISIONAL name: sets the object to move to (safe pointer at +0x1C4), zeroes the vector at
+// +0x70, raises +0x220 and latches the object's bit 0 of +0xBB at +0x221.
+void AI_cMoveToObjectAgent_SetObject_821936D0(char* pThis, char* pObject)
+{
+    __stvx(__lvx(g_aUnknown8306F480, 0), pThis + 0x70, 0);
+    MoveToSafeNode_ tmp;
+    char* t = pObject != 0 ? pObject + 0x20 : 0;
+    tmp.pVtbl = Vtbl_8207B734;
+    tmp.pTarget = t;
+    if (t != 0)
+    {
+        MoveToSafeNode_* pList = reinterpret_cast<MoveToSafeNode_*>(t + 4);
+        tmp.pNext = pList;
+        tmp.pPrev = pList->pPrev;
+        pList->pPrev = &tmp;
+        tmp.pPrev->pNext = &tmp;
+    }
+    MoveToSafeNode_* n = reinterpret_cast<MoveToSafeNode_*>(pThis + 0x1C4);
+    if (n->pTarget != 0)
+    {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pTarget = t;
+    if (t != 0)
+    {
+        MoveToSafeNode_* pList = reinterpret_cast<MoveToSafeNode_*>(t + 4);
+        n->pNext = pList;
+        n->pPrev = pList->pPrev;
+        pList->pPrev = n;
+        n->pPrev->pNext = n;
+        tmp.pNext->pPrev = tmp.pPrev;
+        tmp.pPrev->pNext = tmp.pNext;
+    }
+    pThis[0x220] = 1;
+    pThis[0x221] = pObject[0xBB] & 1;
+}
+
+// retail 82192FF8 - PROVISIONAL name: true if the target object holds pArg (vslot 0xFC), or, for a vehicle, any of
+// its four occupants does.
+bool AI_cMoveToObjectAgent_TargetHolds_82192FF8(char* pThis, void* pArg)
+{
+    char* pTarget = *(char**)(pThis + 0x1D0);
+    char* pObject = pTarget != 0 ? pTarget - 0x20 : 0;
+    if ((*(bool (**)(char*, void*))(*(char**)pObject + 0xFC))(pObject, pArg))
+        return true;
+    char* pIf = pObject + 0x34;
+    if ((*(bool (**)(char*, void*))(*(char**)pIf + 4))(pIf, g_pClass_cVehicle))
+    {
+        char* pSeats = (*(char* (**)(char*))(*(char**)pObject + 0x4D8))(pObject);
+        bool bHeld = false;
+        for (unsigned char i = 0; i < 4; ++i)
+        {
+            char* pSeat = *(char**)(pSeats + (i + 0x2B) * 4);
+            if (pSeat == 0)
+                continue;
+            char* pRider = *(char**)(pSeat + 0x38);
+            if (pRider == 0 || pRider == (char*)0x20)
+                continue;
+            pRider -= 0x20;
+            if ((*(bool (**)(char*, void*))(*(char**)pRider + 0xFC))(pRider, pArg))
+            {
+                bHeld = true;
+                break;
+            }
+        }
+        if (bHeld)
+            return true;
+    }
+    return false;
+}
+
+extern void sub_821A09D0(); // retail 821A09D0 (candidate filter)
+extern void sub_821A09F0(); // retail 821A09F0 (candidate filter)
+extern int* sub_8215C2C8(void* pThis, void* pPos, float fRadius); // retail 8215C2C8
+extern void AI_cNavigationAgent_PushRecent_82196878(char* pThis, int* pVal);
+
+// retail 82196910 - PROVISIONAL name: picks the next node from the last entry of the candidate
+// list (+0xF0) with either filter, or from the position query when the list is empty.
+int cMoveToObjectAgent_PickNext_82196910(char* pThis, int** ppOut, int* pOutExtra)
+{
+    typedef char (*tPick)(char*, void*, int**, int*, void (*)());
+    int nCount = (*(char**)(pThis + 0xF0) - (pThis + 0xF0) - 0x10) >> 2;
+    if (nCount != 0)
+    {
+        void* pLast = *(*(void***)(pThis + 0xF0) - 1);
+        if ((*(tPick**)pThis)[0x68 / 4](pThis, pLast, ppOut, pOutExtra, sub_821A09D0) == 0 &&
+            (*(tPick**)pThis)[0x68 / 4](pThis, pLast, ppOut, pOutExtra, sub_821A09F0) == 0)
+            return 0;
+        AI_cNavigationAgent_PushRecent_82196878(pThis, *ppOut);
+        return 1;
+    }
+    struct sPos { float x, y, z, w; };
+    char* pObj = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    void* pQuery = *(void**)(*(char**)(pThis + 0x130) + 8);
+    float fRadius = *(float*)(*(char**)(pThis + 0x68) + 0x40);
+    sPos pos;
+    typedef sPos* (*tGetPos)(sPos*, void*);
+    *ppOut = sub_8215C2C8(pQuery, (*(tGetPos**)pObj)[0xB8 / 4](&pos, pObj), fRadius);
+    *pOutExtra = 0;
+    if (*ppOut == 0)
+        return 0;
+    AI_cNavigationAgent_PushRecent_82196878(pThis, *ppOut);
+    return 1;
+}

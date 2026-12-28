@@ -2363,7 +2363,7 @@ void CWNet_OpenNetworkLog_82461260(char* pThis)
     *reinterpret_cast<Fun_Runtime::cLog**>(pThis + 0x78) = &Fun_Runtime::cLog::AddNewLog(sFileName.c_str(), 0x7fff);
 }
 
-extern void sub_82461F78(int* pRead, int* pWrite, int* pExcept); // retail 82461F78 (builds the three fd sets)
+extern void sub_82461F78(char* pThis, int* pRead, int* pWrite, int* pExcept); // retail 82461F78 (builds the three fd sets)
 extern int sub_829296E0(int nSocket, void* pAddr, int* pAddrLen); // retail 829296E0 (accept)
 
 // retail 824617A8 - PROVISIONAL name: one poll step of the listening/discovery sockets. Selects (3 s) on the sets built by 82461F78; a
@@ -2387,7 +2387,7 @@ int* sub_824617A8(int* pResult, char* pThis)
     char* pGlobal = g_pCWNetSocketOwner_82DE3E98;
     if (*(int*)(pGlobal + 0x7c) != -1)
     {
-        sub_82461F78(aRead, aWrite, aExcept);
+        sub_82461F78(pThis, aRead, aWrite, aExcept);
         if (sub_829296F8(0, aRead, aWrite, aExcept, aTimeout) == -1)
             goto Failed;
         if (sub_829297C8(*(int*)(g_pCWNetSocketOwner_82DE3E98 + 0x7c), aRead) != 0)
@@ -2448,4 +2448,38 @@ void CWNet_RetFlagResult_824636B0(int* pResult, char* pThis)
         return;
     }
     *pResult = g_nCWNetDefault_8308DEBC;
+}
+
+// winsock FD_SET on a 64-entry set laid out as {count, sockets[64]}
+static __inline void FdSet_82461F78(unsigned int nSocket, unsigned int* pSet)
+{
+    unsigned int i;
+    for (i = 0; i < pSet[0]; i++)
+        if (pSet[i + 1] == nSocket)
+            break;
+    if (i == pSet[0] && pSet[0] < 64)
+    {
+        pSet[i + 1] = nSocket;
+        pSet[0]++;
+    }
+}
+
+// retail 82461F78 - PROVISIONAL name: builds the read and except sets from the manager's two listening sockets
+// (+0x7C, +0x78); the write set is only cleared.
+void cSockets_BuildSets_82461F78(char* pThis, unsigned int* pRead, unsigned int* pWrite, unsigned int* pExcept)
+{
+    char* pManager = g_pCWNetSocketOwner_82DE3E98;
+    pRead[0] = 0;
+    pWrite[0] = 0;
+    pExcept[0] = 0;
+    if (*(unsigned int*)(pManager + 0x7C) != 0xFFFFFFFF)
+    {
+        FdSet_82461F78(*(unsigned int*)(pManager + 0x7C), pRead);
+        FdSet_82461F78(*(unsigned int*)(pManager + 0x7C), pExcept);
+    }
+    if (*(unsigned int*)(pManager + 0x78) != 0xFFFFFFFF)
+    {
+        FdSet_82461F78(*(unsigned int*)(pManager + 0x78), pRead);
+        FdSet_82461F78(*(unsigned int*)(pManager + 0x78), pExcept);
+    }
 }

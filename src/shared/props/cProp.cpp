@@ -121,6 +121,7 @@ void sub_82517498(void* pThis)
     void Unknown8251AAA8(float* pBounds); // retail 8251AAA8
     void Unknown8251A488();               // retail 8251A488 PROVISIONAL name: vtable slot 65, places the four attached effects
     void ActivateMotion(unsigned char bForce); // retail 82518F88 PROVISIONAL name
+    Fun_Runtime::RetVal Init(class cObjectPrototypeUnknown* pPrototype); // retail 825172F0 (vtable +0x44 of derived props call it)
     void SetMotionType(int nMotionType); // retail 82518F10 (PROVISIONAL name from the "m_nMotionType < eMT_MAX" assert string)
     void Unknown8251A9D0(float* pAabb);   // retail 8251A9D0 PROVISIONAL name: vtable slot 30, local bounds (min/max pair)
     void Unknown8251ADE8(float* pBounds); // retail 8251ADE8 PROVISIONAL name: vtable slot 32, virtual 0x164 box with w cleared
@@ -149,6 +150,7 @@ class cDynamicBody
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82484738
     void HandleAttributes(const RWS::CAttributePacket& attr);
+    Fun_Runtime::RetVal Init(class cObjectPrototypeUnknown* pPrototype); // retail 82484B08
 };
 
 // retail 82B2F1C8: cProp inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -1630,4 +1632,89 @@ void sub_8251A930(cProp* pThis, signed char nIndex)
     if (--*reinterpret_cast<unsigned int*>(pInstance + 0x8C) == 0)
         sub_822052C8(pInstance, 1);
     *ppEffect = 0;
+}
+
+// retail 82517FF0 - PROVISIONAL name: writes fValue into the four floats at +0x7C of each of the six held objects.
+void cProp_SetHeldScale_82517FF0(char* pThis, float fValue)
+{
+
+#define CPROP_SET_(off)                               \
+    {                                                 \
+        float* p = *reinterpret_cast<float**>(pThis + off); \
+        if (p != 0)                                   \
+        {                                             \
+            p[0x1F] = fValue;                         \
+            p[0x20] = fValue;                         \
+            p[0x21] = fValue;                         \
+            p[0x22] = fValue;                         \
+        }                                             \
+    }
+    CPROP_SET_(0x730)
+    CPROP_SET_(0x780)
+    CPROP_SET_(0x7D0)
+    CPROP_SET_(0x820)
+    CPROP_SET_(0x830)
+    CPROP_SET_(0x834)
+#undef CPROP_SET_
+}
+
+extern float g_fUnknown820722CC;             // retail 820722CC
+extern float g_fUnknown820722DC;             // retail 820722DC
+extern float g_afUnknown82BAE734[];          // retail 82BAE734
+extern int g_nUnknown82C62BE4;               // retail 82C62BE4 (failure result)
+extern int g_nUnknown830A5C0C;               // retail 830A5C0C (success result)
+
+// retail 825172F0 - base initialiser of the props: clears the four effect slots, runs the dynamic body's Init, sets the
+// motion type and reports the health fraction to the +0x498 listener.
+Fun_Runtime::RetVal cProp::Init(cObjectPrototypeUnknown* pPrototype)
+{
+    char* pThis = (char*)this;
+    char* pProto = (char*)pPrototype;
+    Fun_Runtime::RetVal result;
+    char* pSlot = pThis + 0x730;
+    for (unsigned int i = 4; i != 0; i--)
+    {
+        *(int*)pSlot = 0;
+        pSlot += 0x50;
+    }
+    if (reinterpret_cast<cDynamicBody*>(this)->cDynamicBody::Init(pPrototype).m_nCode != g_nUnknown830A5C0C)
+    {
+        result.m_nCode = g_nUnknown82C62BE4;
+        return result;
+    }
+    *(int*)(*(char**)(pThis + 0x170) + 0x690) = 4;
+    char* pSub = pThis + 0x494;
+    (*(void (**)(char*, char*))(*(char**)pSub))(pSub, pThis);
+    char* pSub2 = pThis + 0x638;
+    (*(void (**)(char*, char*))(*(char**)pSub2 + 0x14))(pSub2, pThis);
+    if (pProto[0x291] != 0)
+    {
+        char* pSub3 = pThis + 0x484;
+        (*(void (**)(char*))(*(char**)pSub3))(pSub3);
+    }
+    SetMotionType(*(int*)(pProto + 0x200));
+    float fMax = *(float*)(pThis + 0x198) * *(float*)(pThis + 0x194);
+    float fOne = g_fUnknown820722CC;
+    float fZero = g_fUnknown820722DC;
+    float fRatio;
+    if (fMax == fZero)
+        fRatio = g_afUnknown82BAE734[5];
+    else
+        fRatio = *(float*)(pThis + 0x190) / fMax;
+    const float* pClamped;
+    if (fRatio > fOne)
+        pClamped = &fOne;
+    else if (fRatio < fZero)
+        pClamped = &fZero;
+    else
+        pClamped = &fRatio;
+    char* pListener = pSub + 4;
+    (*(void (**)(char*, float))(*(char**)pListener + 0xC))(pListener, fOne - *pClamped);
+    *(float*)(pThis + 0x6DC) = fZero;
+    pThis[0x6E0] = 0;
+    pThis[0x6E3] = pProto[0x270];
+    pThis[0x6E4] = pProto[0x271];
+    pThis[0x6E5] = pProto[0x272];
+    result.m_nCode = g_nUnknown830A5C0C;
+    return result;
 }

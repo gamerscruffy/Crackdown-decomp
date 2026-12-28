@@ -336,7 +336,7 @@ bool cCharacterAnimSetManager::IsA(const Fun_Runtime::cClass& testClass) const
 }
 
 extern char* g_pUnknown82DE23D4;                   // retail 82DE23D4 (owner object of the handle at +4)
-extern void sub_822213D0(char* pOwner, int nHandle); // retail 822213D0
+void cCharacterAnimSetManager_ReleaseHandle_822213D0(char* pOwner, unsigned int nHandle); // retail 822213D0
 extern void sub_82223780(char* pEntry);              // retail 82223780
 
 // retail 82215F28: vtable 82084BEC slot 8 - releases the handle at +4 (if any) and resets the six 0xB0-byte entries at +0xB0
@@ -345,7 +345,7 @@ void cCharacterAnimSetManager_Slot8_82215F28(char* pThis)
 {
     const int nHandle = *(int*)(pThis + 4);
     if (nHandle != -1)
-        sub_822213D0(g_pUnknown82DE23D4, nHandle);
+        cCharacterAnimSetManager_ReleaseHandle_822213D0(g_pUnknown82DE23D4, nHandle);
     *(int*)(pThis + 4) = -1;
     char* pEntry = pThis + 0xB0;
     for (unsigned n = 6; n != 0; --n)
@@ -356,9 +356,51 @@ void cCharacterAnimSetManager_Slot8_82215F28(char* pThis)
     }
 }
 
-// retail 82221718 (PROVISIONAL name; vtable 82084BEC slot 7): registers pEntry in the singleton's handle table at the index stored at +4, copies that slot's int (+0x1C) and float (+0x8) into +0xC/+0x10 of the record, runs 822218C0 and 822217D8, and returns whether the stored pointer (+0x18) is non-null.
 extern void sub_822218C0(char* pThis, int nArg); // retail 822218C0
-extern void sub_822217D8(char* pThis);           // retail 822217D8
+extern void sub_8233CCF0(char* pSlot);           // retail 8233CCF0
+extern void sub_8233C238(char* pSlot);           // retail 8233C238
+extern float g_fAnimBlendReset82BADF5C;          // retail 82BADF5C (PROVISIONAL name)
+
+struct sAnimBlendScratch822217D8
+{
+    int m_a[13];
+    short m_s;
+    char m_c;
+};
+
+// retail 822217D8 (PROVISIONAL name): applies a pending blend (record +0xC, rate +0x10) to this manager's slot, packing the rate
+// as a half float, then restores the slot's scratch pointer
+void cCharacterAnimSetManager_ApplyBlend_822217D8(char* pThis)
+{
+    char* pMgr = g_pUnknown82DE23D4;
+    char* pSlot = *(char**)(pMgr + (*(int*)(pMgr + 0xFC0) + 0x5B) * 4) + *(int*)(pThis + 4) * 40;
+    int nBlend = *(int*)(pThis + 0xC);
+    if (nBlend == 0)
+        return;
+    int nSaved = *(int*)(pSlot + 0x24);
+    *(int*)(pSlot + 0x1C) = nBlend;
+    sAnimBlendScratch822217D8 scratch;
+    memset(&scratch, 0, sizeof(int) * 13);
+    scratch.m_s = 0;
+    scratch.m_c = 0;
+    __declspec(align(16)) float aRate[4];
+    float fRate = *(float*)(pThis + 0x10);
+    aRate[3] = fRate;
+    *(float*)(pSlot + 8) = fRate;
+    *(sAnimBlendScratch822217D8**)(pSlot + 0x24) = &scratch;
+    __vector4 v = *(__vector4*)aRate;
+    *(__vector4*)aRate = __vpkd3d(v, v, VPACK_FLOAT16_4, VPACK_32, 0);
+    *(short*)(pSlot + 4) = (short)*(int*)&aRate[3];
+    sub_8233CCF0(pSlot);
+    *(int*)(pSlot + 0x24) = nSaved;
+    int nArg = *(int*)(pThis + 8);
+    *(int*)(pThis + 0xC) = 0;
+    *(float*)(pThis + 0x10) = g_fAnimBlendReset82BADF5C;
+    *(int*)(pSlot + 0x14) = nArg;
+    sub_8233C238(pSlot);
+}
+
+// retail 82221718 (PROVISIONAL name; vtable 82084BEC slot 7): registers pEntry in the singleton's handle table at the index stored at +4, copies that slot's int (+0x1C) and float (+0x8) into +0xC/+0x10 of the record, runs 822218C0 and 822217D8, and returns whether the stored pointer (+0x18) is non-null.
 bool cCharacterAnimSetManager_Slot7_82221718(char* pThis, int nEntry, int nArg)
 {
     char* pMgr = g_pUnknown82DE23D4;
@@ -370,7 +412,7 @@ bool cCharacterAnimSetManager_Slot7_82221718(char* pThis, int nEntry, int nArg)
     *(float*)(pThis + 0x10) = *(float*)(pTable + nIndex * 40 + 0x8);
     sub_822218C0(pThis, nArg);
     *(int*)(pThis + 0x18) = nEntry;
-    sub_822217D8(pThis);
+    cCharacterAnimSetManager_ApplyBlend_822217D8(pThis);
     return *(int*)(pThis + 0x18) != 0;
 }
 
@@ -392,4 +434,29 @@ void* cCharacterAnimSetManager_Slot0_8224AC30(char* pThis, unsigned nFlags)
 void* cCharacterAnimSetManager_Slot0_8224AC38(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8221F290(pThis - 0x40, nFlags);
+}
+
+#include <xtl.h>
+#include <xboxmath.h>
+
+// retail 822213D0 - PROVISIONAL name: if the handle's in-use bit (+0x164) is set, clears it and resets both 0x28-byte
+// records (+0x16C, +0x170) and the pointer at +0xFB4.
+void cCharacterAnimSetManager_ReleaseHandle_822213D0(char* pOwner, unsigned int nHandle)
+{
+    int nBit = 1 << (nHandle & 7);
+    if (((*(unsigned char**)(pOwner + 0x164))[nHandle >> 3] & nBit) == 0)
+        return;
+    HALF nA = XMConvertFloatToHalf(0.0f);
+    HALF nB = XMConvertFloatToHalf(0.0f);
+    (*(unsigned char**)(pOwner + 0x164))[nHandle >> 3] &= ~nBit;
+    (*(int**)(pOwner + 0xFB4))[nHandle] = 0;
+    int nOffset = nHandle * 0x28;
+    char* pRecord = *(char**)(pOwner + 0x16C) + nOffset;
+    *(float*)(pRecord + 8) = 0.0f;
+    *(HALF*)(pRecord + 4) = nA;
+    *(int*)(*(char**)(pOwner + 0x16C) + nOffset + 0x1C) = *(int*)(pOwner + 0x19C);
+    pRecord = *(char**)(pOwner + 0x170) + nOffset;
+    *(float*)(pRecord + 8) = 0.0f;
+    *(HALF*)(pRecord + 4) = nB;
+    *(int*)(*(char**)(pOwner + 0x170) + nOffset + 0x1C) = *(int*)(pOwner + 0x19C);
 }

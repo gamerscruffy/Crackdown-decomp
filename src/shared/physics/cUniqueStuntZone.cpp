@@ -309,3 +309,79 @@ int cStuntZone::Unknown824CF788()
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x18C);
 }
+
+extern void* g_pUnknown82D9D8F0; // retail 82D9D8F0 (particle effect manager)
+extern float g_af83198300[];     // retail 83198300
+extern float g_aConsts_820722CC[]; // retail 820722CC
+
+// Fills pMtx with the zone frame (+0x120) scaled by the extents at +0x160.
+static __forceinline void StuntZoneEffectMatrix(__vector4* pMtx, char* pThis)
+{
+    const __vector4* pRows = (const __vector4*)(pThis + 0x120);
+    for (int i = 0; i < 3; ++i)
+    {
+        __declspec(align(16)) float aScale[4];
+        aScale[0] = *(float*)(pThis + 0x160 + i * 4);
+        pMtx[i] = __vmulfp(pRows[i], __vspltw(__lvx(aScale, 0), 0));
+    }
+    pMtx[3] = pRows[3];
+}
+
+// retail 824ECF00: cStuntZone vtable slot 68 (PROVISIONAL name): spawns the zone's idle effect if not running.
+void cStuntZone_Slot68_824ECF00(char* pThis)
+{
+    VFX::cParticleEffectInstance** ppEffect = (VFX::cParticleEffectInstance**)(pThis + 0x1E0);
+    float fZero = g_aConsts_820722CC[4];
+    *(float*)(pThis + 0x114) = fZero;
+    *(int*)(pThis + 0x110) = 1;
+    if (*ppEffect != 0)
+        return;
+    __vector4 aMtx[4];
+    StuntZoneEffectMatrix(aMtx, pThis);
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(pThis + 0x1E4),
+        (const Fun_Runtime::Mtx*)aMtx, 0, ppEffect, g_af83198300[0x20 / 4], true);
+    char* pEffect = (char*)*ppEffect;
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fZero;
+        *(float*)(pEffect + 0x80) = fZero;
+        *(float*)(pEffect + 0x84) = fZero;
+        *(float*)(pEffect + 0x88) = fZero;
+    }
+    *(unsigned char*)(pThis + 0x1F0) = 1;
+}
+
+// retail 824ED068: cStuntZone vtable slot 69 (PROVISIONAL name): stops the idle state and spawns the one-shot effect.
+void cStuntZone_Slot69_824ED068(char* pThis)
+{
+    *(int*)(pThis + 0x110) = 0;
+    *(unsigned char*)(pThis + 0x1F0) = 0;
+    __vector4 aMtx[4];
+    StuntZoneEffectMatrix(aMtx, pThis);
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(pThis + 0x1E8),
+        (const Fun_Runtime::Mtx*)aMtx, 0, 0, g_af83198300[0x10 / 4], true);
+}
+
+extern void sub_8254CCE0(void* pStream, void* pData, int nSize); // retail 8254CCE0 (SaveGame::cLoadStream::Read)
+
+// retail 824ED5D0: cUniqueStuntZone vtable 820B3738 slot 18 (PROVISIONAL name): loads one player's stunt record.
+void cUniqueStuntZone_Slot18_824ED5D0(char* pThis, void* pStream, int nPlayer)
+{
+    char* pRecord = pThis + 0x194 + nPlayer * 400;
+    for (int i = 0; i < 100; ++i, pRecord += 4)
+        sub_8254CCE0(pStream, pRecord, 4);
+    sub_8254CCE0(pStream, pThis + (nPlayer + 0x12D) * 4, 4);
+    sub_8254CCE0(pStream, pThis + (nPlayer + 0x136) * 4, 4);
+}
+
+#include "savegame/cSaveStream.h"
+
+// retail 824ED650 (PROVISIONAL name; vtable 820B3738 slot 19): saves one profile's 100 entries and its two counters.
+void cUniqueStuntZone_Slot19_824ED650(char* pThis, SaveGame::cSaveStream& stream, int nProfile)
+{
+    const int* pEntries = (const int*)(pThis + nProfile * 0x190 + 0x194);
+    for (int i = 0; i < 100; ++i)
+        stream.WriteValue(pEntries[i]);
+    stream.WriteValue(((const int*)pThis)[nProfile + 0x12D]);
+    stream.WriteValue(((const int*)pThis)[nProfile + 0x136]);
+}

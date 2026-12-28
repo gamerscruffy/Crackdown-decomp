@@ -1,3 +1,5 @@
+#include <xtl.h>
+#include <xboxmath.h>
 // z:\rtw\depts\prog\libraries\shared\hud\component\hud_cvehicle.cpp
 // HUD vehicle element. The class is not modeled yet; members are touched through raw offsets.
 struct HUD_cManagerObj;
@@ -370,4 +372,28 @@ void HUD_cVehicle_StopGaugeTimer_823E6D38(char* pThis)
     *(float*)(pThis + 0x524) = 1.0f;
     *(float*)(pThis + 0x688) = 1.0f;
     *(float*)(pThis + 0x7EC) = 1.0f;
+}
+
+// retail 823E6AB8 - PROVISIONAL name: blends the two bar colours by fValue (0..1) and writes them to the
+// alternating element colours (stride 0x164 from +0x1D8).
+void HUD_cVehicle_SetBarColours_823E6AB8(char* pThis, float fValue)
+{
+    *(float*)(pThis + 0x1008) = fValue;
+    HUD_cGlobalConfig_GetInstance();
+    XMVECTOR vHighA = XMVectorSet(0.21960784f, 0.21960784f, 0.60784316f, 0.0f);
+    XMVECTOR vHighB = XMVectorSet(0.70980394f, 0.16078432f, 0.16078432f, 0.0f);
+    HUD_cGlobalConfig_GetInstance();
+    XMVECTOR vLowA = XMVectorSet(0.43137255f, 0.72941178f, 1.0f, 0.0f);
+    XMVECTOR vLowB = XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f);
+    float fRest = 1.0f - fValue;
+    XMVECTOR vFirst = vHighA * XMVectorReplicate(fRest) + vHighB * XMVectorReplicate(fValue);
+    XMVECTOR vSecond = vLowA * XMVectorReplicate(fRest) + vLowB * XMVectorReplicate(fValue);
+    XMFLOAT3* pFirst = (XMFLOAT3*)(pThis + 0x1D8);
+    XMFLOAT3* pSecond = (XMFLOAT3*)(pThis + 0x4A0);
+    XMStoreFloat3(pFirst, vFirst);
+    XMStoreFloat3((XMFLOAT3*)(pThis + 0x33C), vFirst);
+    XMStoreFloat3(pSecond, vSecond);
+    XMStoreFloat3((XMFLOAT3*)(pThis + 0x604), vSecond);
+    XMStoreFloat3((XMFLOAT3*)(pThis + 0x768), vFirst);
+    XMStoreFloat3((XMFLOAT3*)(pThis + 0x8CC), vSecond);
 }

@@ -117,3 +117,50 @@ char* cTraversalService_EvaluatePosition_82169D28(char* pRequest, Fun_Runtime::V
     sub_82166C70(pRequest, pResult, aPosition);
     return pResult;
 }
+
+extern void* kyList_PopEntry_82A20B98(void* pPool, void* pFree);        // retail 82A20B98
+extern void cTraversalCallback_Start_82166368(void* pCallback, void* pRequest); // cTraversalCallback.cpp
+extern void sub_82166168(void* pCallback);                              // retail 82166168
+extern void sub_82140A40(void* pMgr, void* pEvent);                     // cAIEventManager::Post
+
+// retail 82169BD8 - PROVISIONAL name: runs the queued requests (deque at +0x24) through one pooled callback (+0x20),
+// posting its finished event and popping the request until one is still pending.
+void cTraversalService_ProcessQueue_82169BD8(char* pThis)
+{
+    while (*(unsigned int*)(pThis + 0x34) != 0)
+    {
+        char* pDeque = pThis + 0x24;
+        unsigned int nOff = *(unsigned int*)(pDeque + 0xC);
+        unsigned int nBlock = nOff >> 2;
+        if (*(unsigned int*)(pDeque + 8) <= nBlock)
+            nBlock -= *(unsigned int*)(pDeque + 8);
+        void* pPool = *(void**)(g_pAIManager_82DE2368 + 0x1bc);
+        void* pRequest = (*(void****)(pDeque + 4))[nBlock][nOff & 3];
+        if (*(void**)(pThis + 0x20) == 0)
+        {
+            void* pNew = kyList_PopEntry_82A20B98(pPool, *(void**)(g_pAIManager_82DE2368 + 0x230));
+            *(void**)(pThis + 0x20) = pNew;
+            cTraversalCallback_Start_82166368(pNew, pRequest);
+        }
+        sub_82166168(*(void**)(pThis + 0x20));
+        char* pCallback = *(char**)(pThis + 0x20);
+        if (*(int*)(pCallback + 0x38) != 5)
+            break;
+        void* pEvent = *(void**)(pCallback + 0x4C);
+        *(int*)(pCallback + 0x48) = 0;
+        *(int*)(pCallback + 0x38) = 0;
+        *(int*)(pCallback + 0x4C) = 0;
+        sub_82140A40(*(void**)(g_pAIManager_82DE2368 + 0x1cc), pEvent);
+        if (*(unsigned int*)(pThis + 0x34) != 0)
+        {
+            if (*(unsigned int*)(pDeque + 8) * 4 <= ++*(unsigned int*)(pDeque + 0xC))
+                *(unsigned int*)(pDeque + 0xC) = 0;
+            if (--*(unsigned int*)(pDeque + 0x10) == 0)
+                *(unsigned int*)(pDeque + 0xC) = 0;
+        }
+        if (pRequest != 0)
+            (**(void (***)(void*, int))pRequest)(pRequest, 1);
+        sub_82A20C20(pPool, *(void**)(pThis + 0x20));
+        *(void**)(pThis + 0x20) = 0;
+    }
+}

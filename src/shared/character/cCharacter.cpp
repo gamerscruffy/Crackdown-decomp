@@ -124,7 +124,7 @@ void cExposedEnum_eBones::Expose(lua_State* L)
 extern float g_Table_82D7AEAC[]; // retail 82D7AEAC
 extern void sub_82487088(void* pThis, void* pA, void* pB); // retail 82487088 (cDynamicBody base step), declared only
 
-extern void sub_822D6970(unsigned int nDest, unsigned char a, short b, unsigned char c); // retail 822D6970
+extern void cActionManager_SendEvent_822D6970(char* pThis, unsigned char nType, short nValue, unsigned char nState); // retail 822D6970
 extern void sub_8236AE88(void* pList); // retail 8236AE88
 extern void sub_822D4178(float f, void* p); // retail 822D4178
 extern void* sub_82218EE8(float a, float b, float c, float d, void* pPrev, int nFlag, unsigned char nMode, void* pOut); // retail 82218EE8
@@ -302,9 +302,9 @@ void sub_822A0170(char* p, float fTime)
     *(unsigned char*)(p + 0x107A) = 1;
     char* pObj = ((char* (*)(void*))(*(void***)p)[0x448 / 4])(p) + 0xC0;
     for (char* n = *(char**)(pObj + 0x770); n != 0; n = *(char**)(n + 4))
-        sub_822D6970(*(unsigned int*)(pObj + 0x14) + 0x1430, *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
+        cActionManager_SendEvent_822D6970((char*)(*(unsigned int*)(pObj + 0x14) + 0x1430), *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
     for (char* n = *(char**)(pObj + 0x784); n != 0; n = *(char**)(n + 4))
-        sub_822D6970(*(unsigned int*)(pObj + 0x14) + 0x1430, *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
+        cActionManager_SendEvent_822D6970((char*)(*(unsigned int*)(pObj + 0x14) + 0x1430), *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
     sub_8236AE88(pObj + 0x768);
     sub_8236AE88(pObj + 0x77C);
     sub_822D4178(fTime, p + 0x1430);
@@ -3030,7 +3030,7 @@ void cCharacter_OrphanEffect_822A56F0(char* p, int** ppEffect)
 extern void cDynamicBody_ResetTrajectories_82488BF8(char* p);
 extern int sub_822DBF08(char* pObj, char* pData);
 extern void sub_825460A8(char* pObj, int nVal);
-extern void sub_822D6AD0(char* pObj, char* pData);
+extern void cActionManager_OfferHit_822D6AD0(char* pObj, void* pData); // retail 822D6AD0
 extern int g_n8306BC18; // retail 8306BC18 (trait pointer)
 
 // retail 822A36C0 (PROVISIONAL name; cCharacter virtual slot): applies the hit/impact record pData to this character, returns the
@@ -3074,7 +3074,7 @@ float cCharacter_ApplyHit_822A36C0(char* p, char* pData)
                 }
             }
             fRes = ((float (*)(void*, void*))(*(void***)p)[0x504 / 4])(p, pData);
-            sub_822D6AD0(pVec, pData);
+            cActionManager_OfferHit_822D6AD0(pVec, pData);
         }
     }
     char* pA = *(char**)(pData + 0x68);
@@ -3710,7 +3710,7 @@ void cCharacter_UpdateMotion_822A0780(char* p, float fDt)
     }
     char* pBase = p + 0x19A0;
     for (char* pNode = *(char**)(pBase + 0x798); pNode != 0; pNode = *(char**)(pNode + 4))
-        sub_822D6970(*(unsigned int*)(pBase + 0x14) + 0x1430, *(unsigned char*)(pNode + 8), *(short*)(pNode + 0xA), *(unsigned char*)(pNode + 9));
+        cActionManager_SendEvent_822D6970((char*)(*(unsigned int*)(pBase + 0x14) + 0x1430), *(unsigned char*)(pNode + 8), *(short*)(pNode + 0xA), *(unsigned char*)(pNode + 9));
     sub_8236AE88(pBase + 0x790);
 }
 
@@ -4224,4 +4224,36 @@ void cCharacter_Accumulate_82316328(char* pThis)
     *(unsigned short*)(pThis + 0x4A) += 2;
     *(double*)(pThis + 0x38) += (double)(__int64)*(signed char*)(pThis + 0x71)
         + (double)(__int64)*(unsigned char*)(pThis + 0x70);
+}
+
+// retail 822BAF90 (PROVISIONAL): snaps the facing to the horizontal part of pDir (both headings at +0x1040/+0x104C,
+// matrix at +0x110) and flags the body returned by vslot 0x448.
+void sub_822BAF90(char* p, float* pDir)
+{
+    __declspec(align(16)) float vDir[4] = { pDir[0], 0.0f, pDir[2], 0.0f };
+    float fLenSq = vDir[0] * vDir[0] + vDir[2] * vDir[2];
+    if (fLenSq != 0.0f)
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        vDir[0] *= fInv;
+        vDir[1] *= fInv;
+        vDir[2] *= fInv;
+    }
+    float fX = vDir[0];
+    float fZ = vDir[2];
+    float fHeading = (float)atan2(fX, fZ);
+    if (fHeading < 0.0f)
+        fHeading += 6.2831855f;
+    *(float*)(p + 0x1040) = fHeading;
+    *(float*)(p + 0x104C) = fHeading;
+    __declspec(align(16)) float vForward[4] = { fX, vDir[1], fZ, 0.0f };
+    const float* pPos = (const float*)(p + 0x140);
+    float fPosX = pPos[0], fPosY = pPos[1], fPosZ = pPos[2];
+    sub_821858C0(p + 0x110, vForward);
+    float* pOut = (float*)(p + 0x140);
+    pOut[0] = fPosX;
+    pOut[1] = fPosY;
+    pOut[2] = fPosZ;
+    char* pBody = ((char* (*)(void*))(*(void***)p)[0x448 / 4])(p);
+    *(unsigned char*)(pBody + 0xA4C) |= 2;
 }

@@ -150,3 +150,20 @@ void cFollowPatrolAgent_Slot3_8218F130(char* pThis)
     *pCount = *pCount + 4;
     *pSum = (dRest + *(float*)(pThis + 0xF0)) + *pSum;
 }
+
+#include <xtl.h>
+#include <xboxmath.h>
+#include <ppcintrinsics.h>
+
+// retail 8218F610 - PROVISIONAL name: fraction of the way along pFrom->pTo that pPoint projects to
+float cFollowPatrolAgent_ProjectOnSegment_8218F610(void* pThis, const XMVECTOR* pPoint, const XMVECTOR* pFrom,
+                                                   const XMVECTOR* pTo)
+{
+    XMVECTOR vSeg = XMVectorSubtract(*pTo, *pFrom);
+    XMVECTOR vRel = XMVectorSubtract(*pPoint, *pFrom);
+    XMVECTOR vLenSq = XMVector3Dot(vSeg, vSeg);
+    float fInv = 1.0f / __fsqrts(vLenSq.x);
+    XMVECTOR vDir = XMVectorMultiply(vSeg, XMVectorReplicate(fInv));
+    XMVECTOR vDot = XMVector3Dot(vRel, vDir);
+    return fInv * vDot.x;
+}

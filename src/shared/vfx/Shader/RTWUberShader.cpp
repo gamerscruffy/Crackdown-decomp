@@ -3,6 +3,9 @@
 #include "vfx/VFXTexture.h"
 #include "gamerenderer/cLODClump.h"
 #include <xtl.h>
+#include <d3dx9.h>
+#include "fundamental/cString.h"
+#include <string>
 
 extern void sub_82555490(void* pOut, int nVariant);                                     // retail 82555490
 
@@ -21,11 +24,8 @@ struct tShaderHolder
     int      m_nUnknown[3];
 };
 
-extern void* sub_82554990(const char* pFile, void* pDefines, const char* pProfile, const char* pEntry); // retail 82554990: cache key
 extern void* sub_825F40D0(void* pCache, void* pKey);   // retail 825F40D0: vertex shader cache lookup (gap_)
 extern void* sub_825F4158(void* pCache, void* pKey);   // retail 825F4158: pixel shader cache lookup (gap_)
-extern void* sub_82554E50(void* pDefines, const char* pProfile, const char* pEntry, void* pOutBuf, int nBufSize,
-                          const char* pFile, const char* pFullPath, void* pErrors); // retail 82554E50: compile to microcode
 extern void sub_826ACD08();                            // retail 826ACD08 (releases the cached shader)
 extern void* sub_826B3748(void* pMicrocode);           // retail 826B3748: create vertex shader
 extern void* sub_826B3338(void* pMicrocode);           // retail 826B3338: create pixel shader
@@ -33,6 +33,56 @@ extern unsigned char g_bShaderCacheEnabled_82BA7A8F;   // retail 82BA7A8F PROVIS
 extern void* g_pShaderCache_82DE4034;                  // retail 82DE4034 PROVISIONAL name
 extern const char g_UberShaderFile_820C7EF0[];         // "RTWUberShader.fx"
 extern const char g_UberShaderPath_820A4068[];         // "d:\\ScreenRenderer\\RTWUberShader.fx"
+
+extern unsigned int sub_8292D500(const char* pText, unsigned int nSeed); // retail 8292D500 (FNV hash)
+extern unsigned int g_nHashSeed_8203D150;                                // retail 8203D150 (0x811C9DC5)
+
+// retail 82554990 (PROVISIONAL name): shader cache key - the hash of the define names/values, profile, entry point and
+// source file name.
+void* RTWUberShader_CacheKey_82554990(const char* pFile, void* pDefines, const char* pProfile, const char* pEntry)
+{
+    std::string sKey("");
+    if (pDefines != 0)
+    {
+        for (tDefine* pDefine = (tDefine*)pDefines; pDefine->m_pName != 0; ++pDefine)
+        {
+            sKey.append(pDefine->m_pName);
+            if (pDefine->m_pValue != 0)
+                sKey.append(pDefine->m_pValue);
+        }
+    }
+    sKey.append(pProfile);
+    sKey.append(pEntry);
+    sKey.append("RTWUberShader.fx");
+    return (void*)sub_8292D500(sKey.c_str(), g_nHashSeed_8203D150);
+}
+
+// retail 82554E50 (PROVISIONAL name): compiles one variant from d:\ScreenRenderer into pOutBuf and returns it (0 on
+// failure). pKeyOut receives the cache key.
+void* RTWUberShader_Compile_82554E50(void* pDefines, const char* pEntry, const char* pProfile, void* pOutBuf, int nBufSize,
+                                     const char* pFile, const char* pFullPath, void** pKeyOut)
+{
+    *pKeyOut = RTWUberShader_CacheKey_82554990("RTWUberShader.fx", pDefines, pEntry, pProfile);
+    ID3DXBuffer* pShader = 0;
+    ID3DXBuffer* pErrors = 0;
+    void* pResult = 0;
+    D3DXCompileShaderFromFileA("d:\\ScreenRenderer\\RTWUberShader.fx", (const D3DXMACRO*)pDefines, 0, pEntry, pProfile, 0,
+                               &pShader, &pErrors, 0);
+    if (pShader != 0)
+    {
+        DWORD nSize = pShader->GetBufferSize();
+        memcpy(pOutBuf, pShader->GetBufferPointer(), nSize);
+        pShader->Release();
+        pResult = pOutBuf;
+    }
+    if (pErrors != 0)
+    {
+        char szError[0x400];
+        Fun_Runtime::Fun_snprintf(szError, 0x400, "Errors : %s\n", (const char*)pErrors->GetBufferPointer());
+        pErrors->Release();
+    }
+    return pResult;
+}
 
 // retail 82554F80 (PROVISIONAL name): compiles (or fetches from the cache) the vertex and pixel shader of one variant.
 // pDefines is a {name,value}... list terminated by {0,0}; it is copied and "COMPILE_VS" / "COMPILE_PS" is appended for each
@@ -69,13 +119,13 @@ unsigned char RTWUberShader_CompileShaderPair(void* pDefinesIn, const char* pVS,
     pOut[0] = 0;
     if (g_bShaderCacheEnabled_82BA7A8F)
     {
-        void* pKey = sub_82554990(g_UberShaderFile_820C7EF0, aDefines, aVSProfile, pVS);
+        void* pKey = RTWUberShader_CacheKey_82554990(g_UberShaderFile_820C7EF0, aDefines, aVSProfile, pVS);
         pOut[0] = g_pShaderCache_82DE4034 ? (int)sub_825F40D0(g_pShaderCache_82DE4034, pKey) : 0;
     }
     if (pOut[0] == 0)
     {
-        void* pCode = sub_82554E50(aDefines, aVSProfile, pVS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
-                                   g_UberShaderPath_820A4068, aErrors);
+        void* pCode = RTWUberShader_Compile_82554E50(aDefines, aVSProfile, pVS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
+                                   g_UberShaderPath_820A4068, (void**)aErrors);
         if (pCode)
         {
             if (pOut[0] != 0)
@@ -94,13 +144,13 @@ unsigned char RTWUberShader_CompileShaderPair(void* pDefinesIn, const char* pVS,
         aDefines[nCount - 1].m_pName = aPSName;
     if (g_bShaderCacheEnabled_82BA7A8F)
     {
-        void* pKey = sub_82554990(g_UberShaderFile_820C7EF0, aDefines, aPSProfile, pPS);
+        void* pKey = RTWUberShader_CacheKey_82554990(g_UberShaderFile_820C7EF0, aDefines, aPSProfile, pPS);
         pOut[1] = g_pShaderCache_82DE4034 ? (int)sub_825F4158(g_pShaderCache_82DE4034, pKey) : 0;
     }
     if (pOut[1] == 0)
     {
-        void* pCode = sub_82554E50(aDefines, aPSProfile, pPS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
-                                   g_UberShaderPath_820A4068, aErrors);
+        void* pCode = RTWUberShader_Compile_82554E50(aDefines, aPSProfile, pPS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
+                                   g_UberShaderPath_820A4068, (void**)aErrors);
         if (pCode)
         {
             if (pOut[1] != 0)

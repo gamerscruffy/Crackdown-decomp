@@ -277,8 +277,66 @@ char* sub_82199380(void* pNode)
     }
     return 0;
 }
-extern void sub_82198450(void* pThis, int n);
 extern void sub_821987E0(void* pThis, void* pNode);
+
+class cWanderCheck_
+{
+public:
+    virtual void Slot0();
+    virtual bool Check(const Fun_Runtime::cClass* pClass); // +0x04
+};
+
+class cWanderStop_
+{
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Stop(); // +0x10
+};
+
+class cWanderSelf_
+{
+public:
+#define WS_(n) virtual void Slot##n();
+    WS_(0) WS_(1) WS_(2) WS_(3) WS_(4) WS_(5) WS_(6) WS_(7) WS_(8) WS_(9) WS_(10) WS_(11) WS_(12) WS_(13) WS_(14) WS_(15) WS_(16)
+#undef WS_
+    virtual void SetState(int nState); // +0x44
+};
+
+// retail 82198450 (PROVISIONAL name): heads for the saved node +0xA0, or gives up and reports state 0.
+char* AI_cPedestrianWanderAgent_HeadForNode_82198450(char* pThis, int nArg)
+{
+    *(int*)(pThis + 0x150) = 0;
+    if (*(int*)(*(char**)(pThis + 0x68) + 0x68) != *(int*)(pThis + 0xA0))
+    {
+        char* pOwner = *(char**)(pThis + 0x58);
+        if (((cWanderCheck_*)(*(char**)(pOwner + 0xC0) + 0x34))->Check(g_pClass_cAiPlayer))
+            ((cWanderStop_*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0x20))->Stop();
+        sub_8215FD00(*(int*)(pThis + 0x58), *(int*)(pThis + 0xA0));
+    }
+    char* pNode = sub_82198C20(pThis);
+    if (pNode == 0)
+    {
+        *(int*)(pThis + 0x120) = 0;
+        ((cWanderSelf_*)pThis)->SetState(0);
+        return 0;
+    }
+    char* pResult = sub_82197F10(pThis, pNode, 0, nArg);
+    if (pResult != 0)
+    {
+        sub_82198598(pThis, 1);
+        AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, pResult);
+    }
+    else
+    {
+        *(int*)(pThis + 0x120) = 0;
+        ((cWanderSelf_*)pThis)->SetState(0);
+        ((cWanderCheck_*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0x34))->Check(g_pClass_cAiPlayer);
+    }
+    return pResult;
+}
 
 // retail 82197DC0 - PROVISIONAL name: pick the next wander node from the path at +0x130.
 void sub_82197DC0(void* pThis)
@@ -309,12 +367,12 @@ void sub_82197DC0(void* pThis)
         (*(tUpdate**)pObj)[0x10 / 4](pObj);
         if (*(unsigned int*)(pObj + 0x14) >= 3)
         {
-            sub_82198450(p, 0);
+            AI_cPedestrianWanderAgent_HeadForNode_82198450(p, 0);
             return;
         }
     }
     if (!(*(int*)(pLink + 4) & 0x10))
-        sub_82198450(p, 1);
+        AI_cPedestrianWanderAgent_HeadForNode_82198450(p, 1);
     else
         sub_821987E0(p, pNode);
 }

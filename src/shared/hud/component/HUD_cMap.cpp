@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cMap.cpp (part; PROVISIONAL layout)
+#include "fundamental/Vector.h"
 #include "hud/cHud.h"
 extern char* g_pHUDMapGlobal_82DE3F3C; // PROVISIONAL: object with a pointer at +0x1720
 
@@ -890,10 +891,42 @@ bool HUD_cMap_Slot10_823EBE88(char* pThis)
     return true;
 }
 
-extern float sub_823E8F28(char* pSub);   // retail 823E8F28 (float getter on the sub-object at +0x368)
 extern float g_f820ED5F0;                // retail 820ED5F0
 extern float g_f82BA8A8C;                // retail 82BA8A8C
 extern float g_f820EDC54;                // retail 820EDC54
+
+// retail 823E8F28 (PROVISIONAL name): map heading of the tracked object - its direction vector (vtable +0x2C4) when
+// it has one, otherwise the angle at +0x1040.
+float HUD_cMap_GetHeading_823E8F28(char* pSub)
+{
+    if (sub_823E9118(pSub) == 0)
+        return 0.0f;
+    char* pObj = *(char**)(sub_823E9118(pSub) + 0x124);
+    if (pObj == 0 || pObj - 0x20 == 0)
+        return 0.0f;
+    pObj = *(char**)(sub_823E9118(pSub) + 0x124);
+    pObj = (pObj != 0) ? pObj - 0x20 : 0;
+    char* pDir = *(char**)(pObj + 0x15CC);
+    float fX = 0.0f;
+    float fZ = 0.0f;
+    if (pDir != 0)
+    {
+        if ((*(unsigned char*)(pDir + 0xBB) & 1) == 0)
+            return 0.0f;
+        float* pVec = ((float* (*)(char*))(*(void***)pDir)[0x2C4 / 4])(pDir);
+        fX = pVec[0];
+        fZ = pVec[2];
+    }
+    else
+    {
+        pObj = *(char**)(sub_823E9118(pSub) + 0x124);
+        pObj = (pObj != 0) ? pObj - 0x20 : 0;
+        Fun_Runtime::Vec3 vHeading = Fun_Runtime::HeadingFromAngle(*(float*)(pObj + 0x1040));
+        fX = ((float*)&vHeading)[0];
+        fZ = ((float*)&vHeading)[2];
+    }
+    return (float)atan2(fZ, fX);
+}
 
 // retail 823EA198 (vtable 820A8428 slot 10): updates the two cached extents (+0xC4, +0x3A8) from the sub-object at +0x368 and
 // sets the colour triple at +0x180..+0x188 depending on whether the tracked object is the global map object
@@ -902,8 +935,8 @@ bool HUD_cMap_Slot10_823EA198(char* pThis, char* pOther)
     if (!sub_823E9C30(pThis))
         return false;
     char* pSub = pThis + 0x368;
-    *(float*)(pThis + 0xC4) = (sub_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
-    *(float*)(pThis + 0x3A8) = (sub_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
+    *(float*)(pThis + 0xC4) = (HUD_cMap_GetHeading_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
+    *(float*)(pThis + 0x3A8) = (HUD_cMap_GetHeading_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
     char* pTracked = sub_823E9118(pSub);
     *(float*)(pThis + 0x180) = g_f820722CC;
     if (pTracked == g_pHUDMapGlobal_82DE3F3C)
@@ -995,4 +1028,87 @@ char* HUD_cMap_DeletingDtor_823EB3D8(char* pThis, unsigned nFlags)
     if ((nFlags & 1) && pThis)
         operator delete(pThis);
     return pThis;
+}
+
+extern char g_cUnknown82DE282E; // retail 82DE282E
+
+// retail 823EAA00: PROVISIONAL name; picks the visibility flag, colour and layer for a map blip type.
+void HUD_cMap_GetBlipStyle_823EAA00(int nType, bool* pVisible, float* pColour, int* pLayer)
+{
+    switch (nType)
+    {
+    case 1:
+        pColour[2] = 1.0f;
+        pColour[0] = 1.0f;
+        *pVisible = true;
+        pColour[1] = 1.0f;
+        *pLayer = 0;
+        g_cUnknown82DE282E++;
+        break;
+    case 2:
+    case 4:
+        pColour[0] = 1.0f;
+        *pVisible = true;
+        pColour[2] = 0.0f;
+        *pLayer = 2;
+        pColour[1] = 0.0f;
+        g_cUnknown82DE282E++;
+        break;
+    case 3:
+        pColour[2] = 0.0f;
+        *pVisible = true;
+        pColour[0] = 1.0f;
+        *pLayer = 1;
+        pColour[1] = 1.0f;
+        g_cUnknown82DE282E++;
+        break;
+    default:
+        *pVisible = true;
+        pColour[2] = 1.0f;
+        pColour[0] = 1.0f;
+        pColour[1] = 1.0f;
+        *pLayer = 0;
+        break;
+    }
+}
+
+extern unsigned char g_bUnknown82DE262F; // retail 82DE262F
+
+// retail 823EE0B8 - PROVISIONAL name: returns the entry of +0x1B8..+0x1BC nearest to the map owner on the map plane,
+// skipping entries already flagged in the map owner's table.
+void* HUD_cMap_FindNearestTarget_823EE0B8(char* pThis)
+{
+    if (g_pMapOwner_82DE2678 == 0 || g_pHUDMap_82DE3F3C == 0)
+        return 0;
+    float fBest = 0.0f;
+    void* pBest = 0;
+    char** pEnd = *(char***)(pThis + 0x1BC);
+    for (char** it = *(char***)(pThis + 0x1B8); it != pEnd; ++it)
+    {
+        int nPlayer = *(int*)(g_pHUDMap_82DE3F3C + 0x1710);
+        typedef char* (*tGetInfo)(char*);
+        int nIndex = *(int*)((*(tGetInfo**)*it)[0x44 / 4](*it) + 8);
+        if (g_bUnknown82DE262F != 0 ||
+            *(unsigned char*)(g_pMapOwner_82DE2678 + nPlayer * 40 + nIndex + 0xA38) != 0)
+            continue;
+        typedef char* (*tGetObject)(char*);
+        char* pObject = (*(tGetObject**)*it)[0x2C / 4](*it);
+        float vTemp[4];
+        typedef const float* (*tGetPoint)(float*, char*);
+        const float* pItem = (*(tGetPoint**)pObject)[0](vTemp, pObject);
+        float fItemX = pItem[0];
+        float fItemY = pItem[1];
+        char* pSub = g_pHUDMap_82DE3F3C + 0x20;
+        float vOwner[4];
+        const float* pOwner = (*(tGetPoint**)pSub)[3](vOwner, pSub);
+        float fDx = fItemX - pOwner[0];
+        float fDy = fItemY - pOwner[2];
+        float fDist = fDx * fDx + fDy * fDy;
+        if (fBest == 0.0f || fDist < fBest)
+        {
+            pBest = *it;
+            fBest = fDist;
+        }
+    }
+    return pBest;
 }

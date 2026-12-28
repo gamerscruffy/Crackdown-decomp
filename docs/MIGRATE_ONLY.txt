@@ -45,3 +45,4 @@ file not on this list; this list is the only place where mixed-owner files are t
 shared/core/StraightLineThunks.cpp
 shared/animation/cAnimActions.cpp   (mixed anim-action classes; migrate out only)
 shared/animation/cAnimActions.h
+shared/vfx/ParticleSystem/nodes/ParticleNodeReaders.cpp   (invented name; factories/slots of several node classes)

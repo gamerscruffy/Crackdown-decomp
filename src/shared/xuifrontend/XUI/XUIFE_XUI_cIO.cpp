@@ -131,3 +131,30 @@ int XUIFE_XUI_cIO_Slot7_82623390(char* pThis, unsigned int nOrigin, int nOffset)
     }
     return 1;
 }
+
+struct cIOLock_82621248
+{
+    virtual void Lock();
+    virtual void v1();
+    virtual void v2();
+    virtual void Unlock();
+};
+struct cIOStream_82621248
+{
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6();
+    virtual void Seek(int nOrigin, int nOffset);
+};
+extern cIOLock_82621248* XUIFE_SingletonInstance_82692580(); // retail 82692580
+
+// retail 82621248: PROVISIONAL name; skips forward in the stream at +0x24 and advances the position at +4.
+void XUIFE_XUI_cIO_Skip_82621248(char* pThis, int nBytes)
+{
+    cIOLock_82621248* pLock = XUIFE_SingletonInstance_82692580();
+    pLock->Lock();
+    cIOStream_82621248* pStream = *(cIOStream_82621248**)(pThis + 0x24);
+    if (pStream != 0)
+        pStream->Seek(2, nBytes);
+    *(int*)(pThis + 4) += nBytes;
+    pLock->Unlock();
+}

@@ -1,6 +1,7 @@
 // Kynapse (Kynogon) AI middleware: the create functions its metaclass registrars are handed (retail
 // StaticInit_Call_* passes the class name and the function's address). PROVISIONAL names: "Create", and every
 // member; the class names are retail's strings. Traversals and dynamic avoidance.
+#include <ppcintrinsics.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,7 +9,7 @@
 
 extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
-// Constructor 82A03C40 (not decompiled yet).
+// Constructor 82A03C40.
 class CFleeingTraversal
 {
 public:
@@ -65,6 +66,20 @@ extern "C" void sub_82A27E68(void* pThis)
     *(int*)(p + 0x2C) = 0;
     *(char*)(p + 0x30) = 1;
 }
+extern "C" void* g_CFleeingTraversalVtbl[]; // retail vtable 82053168
+
+// retail 82A03C40 (PROVISIONAL layout: offsets from the constructor only)
+CFleeingTraversal::CFleeingTraversal()
+{
+    char* p = (char*)this;
+    sub_82A27E68(this);
+    *(float*)(p + 0x40) = 3.4e38f;
+    *(void***)this = g_CFleeingTraversalVtbl;
+    *(int*)(p + 0x38) = 0;
+    *(char*)(p + 0x3C) = 0;
+    *(int*)(p + 0x50) = 0;
+}
+
 extern "C" void sub_82A04C18(); // todo callee: stored callback at +0x40 (retail 82A04C18)
 extern "C" void sub_82A04D38(); // todo callee: stored callback at +0x44 (retail 82A04D38)
 extern "C" void* g_CHidingTraversalVtbl[]; // retail vtable 820531C8 (slot 0 = 82A04BB0)
@@ -475,7 +490,7 @@ void CFleeingTraversal_Slot5_82A03ED0(char* pThis)
     *(int*)(pThis + 0x50) = 0;
 }
 
-extern "C" void sub_82A40488(void* pThis, float a, float b, float c); // todo callee (retail 82A40488)
+extern "C" void kyGap_RestartSearch_82A40488(void* pThis, float a, float b, float c); // retail 82A40488
 extern "C" void sub_82A43DC0(void* pThis, void* pA, void* pB);        // todo callee (retail 82A43DC0)
 extern "C" void sub_82A43A78(void* pThis, void* pA);                  // todo callee (retail 82A43A78)
 extern "C" void sub_82A436E0(void* pThis, void* pB);                  // todo callee (retail 82A436E0)
@@ -492,7 +507,7 @@ extern "C" int CGapManager_Slot1_82A40BD0(char* p, const char* pNode)
         void* pTable = sub_82185520(0x1C);
         *(void**)(p + 4) = pTable ? sub_82A3FF90(pTable, 0x32) : 0;
     }
-    sub_82A40488(p, -1.0f, 1.0f, 3.4e38f);
+    kyGap_RestartSearch_82A40488(p, -1.0f, 1.0f, 3.4e38f);
     return 1;
 }
 
@@ -922,7 +937,7 @@ extern "C" void CGapDynamicAvoidance_Slot8_82A41900(char* p)
     if (!(fValue < fRange))
         fValue = fRange;
     *(float*)(p + 0xC0) = fValue;
-    sub_82A40488(*(void**)(p + 0x50), -*(float*)(p + 0x40), *(float*)(p + 0x40), fValue);
+    kyGap_RestartSearch_82A40488(*(void**)(p + 0x50), -*(float*)(p + 0x40), *(float*)(p + 0x40), fValue);
 
     typedef char (*FilterFn)(void*, void*);
     typedef void (*AddFn)(char*, void*);
@@ -1096,4 +1111,180 @@ extern "C" int sub_82A27838(char* pThis, const void* pNode)
         return 1;
     }
     return 0;
+}
+
+extern "C" void* g_apNodeIteratorVtbl_82054D54[];               // retail 82054D54
+extern "C" void sub_82A40328(void* pOut, void* pList, void* pValue, void* pIterator); // retail 82A40328 (heap insert)
+
+struct sGapIterator_82A40488
+{
+    void** m_pVtbl;
+    void* m_pNode;
+};
+
+struct sGapValue_82A40488
+{
+    void** m_pVtbl;
+    float m_fA, m_fB, m_fC, m_fBest;
+    unsigned char m_bDone;
+};
+
+// retail 82A40488 (PROVISIONAL name): recycles every node of the list at +4 to its free chain, then pushes the start entry.
+extern "C" void kyGap_RestartSearch_82A40488(void* pThis, float a, float b, float c)
+{
+    char* p = (char*)pThis;
+    char* pList = *(char**)(p + 4);
+    *(float*)(p + 0x10) = 3.4e38f;
+    while (*(char**)(pList + 8))
+    {
+        *(*(char**)(pList + 8) + 0x24) = 0;
+        char* pNext = *(char**)(*(char**)(pList + 8) + 0x20);
+        *(char**)(*(char**)(pList + 8) + 0x20) = *(char**)(pList + 0x10);
+        char* pNode = *(char**)(pList + 8);
+        *(char**)(pList + 8) = pNext;
+        *(char**)(pList + 0x10) = pNode;
+    }
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pList + 0x14) = 0;
+
+    sGapValue_82A40488 value;
+    value.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    value.m_fA = a;
+    value.m_fB = b;
+    value.m_fC = c;
+    value.m_fBest = 3.4e38f;
+    value.m_bDone = 0;
+    sGapIterator_82A40488 it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    it.m_pNode = 0;
+    char out[8];
+    sub_82A40328(out, *(void**)(p + 4), &value, &it);
+    *(float*)(p + 0x14) = c;
+    *(float*)(p + 8) = a;
+    *(float*)(p + 0xC) = b;
+}
+
+extern "C" void* sub_82A19468(int nObj, unsigned nKey);          // property lookup (retail 82A19468)
+
+// retail 82A43218 (layout: offsets from the constructor only)
+CRepulsorDynamicAvoidance::CRepulsorDynamicAvoidance(void* pParam)
+{
+    char* p = (char*)this;
+    *(unsigned*)p = 0x82055200;
+    *(int*)(p + 4) = 0;
+    int nId = *(int*)(*(char**)((char*)pParam + 4) + 0x14);
+    *(float*)(p + 0x18) = 0.0f;
+    *(float*)(p + 0x14) = 0.0f;
+    *(void**)(p + 0xC) = pParam;
+    *(float*)(p + 0x1C) = 0.0f;
+    *(float*)(p + 0x20) = 0.0f;
+    *(int*)(p + 8) = nId;
+    for (int k = 0x24; k <= 0x38; k += 4)
+        *(float*)(p + k) = 0.0f;
+    p[0x3C] = 0;
+    *(float*)(p + 0x40) = 0.0f;
+    p[0x44] = 0;
+    *(int*)(p + 0x48) = 0;
+    *(float*)(p + 0x4C) = 0.0f;
+    *(float*)(p + 0x50) = 0.0f;
+    *(float*)(p + 0x54) = 0.0f;
+    *(int*)(p + 0x5C) = 0;
+    *(float*)(p + 0x58) = 0.0f;
+    *(float*)(p + 0xC4) = 0.0f;
+    *(float*)(p + 0xC8) = 0.0f;
+    *(float*)(p + 0xCC) = 0.0f;
+    p[0xD0] = 0;
+    *(float*)(p + 0xD4) = 0.0f;
+    float fTimer = g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+    *(float*)(p + 0xD8) = fTimer * 10.0f;
+    *(float*)(p + 0xE8) = 10.0f;
+    *(float*)(p + 0xDC) = 0.5f;
+    *(float*)(p + 0xEC) = 0.5f;
+    *(float*)(p + 0xE0) = 0.1f;
+    *(float*)(p + 0xE4) = -1.0f;
+    *(float*)(p + 0xF0) = 0.25f;
+    *(float*)(p + 0xF4) = 5.0f;
+    *(float*)(p + 0xFC) = 5.0f;
+    *(float*)(p + 0xF8) = 0.7f;
+    memset(p + 0x60, 0, 100);
+
+    char* pOwner = *(char**)(p + 0xC);
+    if (pOwner)
+    {
+        void* pRecord = sub_82A19468(*(int*)(*(char**)(pOwner + 4) + 0x14), 0x82D1D6EC);
+        if (!pRecord || (*(float*)(p + 0x14) = *(float*)((char*)pRecord + 4)) == 0.0f)
+            *(float*)(p + 0x14) = g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+        pRecord = sub_82A19468(*(int*)(*(char**)(*(char**)(p + 0xC) + 4) + 0x14), 0x82D1DB3C);
+        if (pRecord)
+            *(float*)(p + 0x1C) = *(float*)((char*)pRecord + 4);
+        pRecord = sub_82A19468(*(int*)(*(char**)(*(char**)(p + 0xC) + 4) + 0x14), 0x82D1D5D8);
+        if (pRecord)
+            *(float*)(p + 0x20) = *(float*)((char*)pRecord + 4);
+    }
+    else
+    {
+        *(float*)(p + 0x14) = g_pKynapseTimer ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
+    }
+    *(int*)(p + 0x10) = sub_82A15580(g_pKynapseTimer, (void*)0x82D20B58);
+}
+
+// retail 82A436E0 - PROVISIONAL name: CRepulsorDynamicAvoidance speed and direction output
+void CRepulsorDynamicAvoidance_ComputeSteer_82A436E0(char* pThis, float* pOut)
+{
+    const float* pDir = *(const float**)(pThis + 8);
+    float fDot = pDir[0x48 / 4] * *(float*)(pThis + 0xC4) +
+                 (pDir[0x50 / 4] * *(float*)(pThis + 0xCC) + pDir[0x4C / 4] * *(float*)(pThis + 0xC8));
+    float fScale;
+    if (fDot > *(float*)(pThis + 0xF8)) {
+        if (*(float*)(pThis + 0x58) < *(float*)(pThis + 0xFC)) {
+            pOut[1] = *(float*)(pThis + 0xC4);
+            pOut[2] = *(float*)(pThis + 0xC8);
+            pOut[3] = *(float*)(pThis + 0xCC);
+            pOut[0] = *(float*)(pThis + 0x20);
+            return;
+        }
+        // ORIGINAL BUG: this path leaves the direction in pOut unwritten
+        fScale = *(float*)(pThis + 0xEC);
+    } else {
+        pOut[1] = *(float*)(pThis + 0xC4);
+        pOut[2] = *(float*)(pThis + 0xC8);
+        pOut[3] = *(float*)(pThis + 0xCC);
+        if (*(float*)(pThis + 0x58) < *(float*)(pThis + 0xFC))
+            fScale = *(float*)(pThis + 0xF0);
+        else
+            fScale = *(float*)(pThis + 0xEC);
+    }
+    pOut[0] = fScale * *(float*)(pThis + 0x20);
+}
+
+// retail 82A43608 - PROVISIONAL name: CRepulsorDynamicAvoidance intercept times of a moving point (quadratic roots)
+extern const float Glob_82000A8C;
+extern const float Glob_82000A94;
+extern const float Glob_82000B98;
+extern const float Glob_82000B9C;
+
+int CRepulsorDynamicAvoidance_SolveTimes_82A43608(void* pThis, const float* pVel, const float* pOffset,
+                                                  const float* pfSpeed, float* pfT1, float* pfT2)
+{
+    float fRadius = *pfSpeed * Glob_82000B98;
+    float fA = pVel[2] * pVel[2] + (pVel[0] * pVel[0] + pVel[1] * pVel[1]);
+    float fC = pOffset[2] * pOffset[2] + (pOffset[0] * pOffset[0] + pOffset[1] * pOffset[1]) - fRadius * fRadius;
+    float fB = (pOffset[2] * pVel[2] + (pOffset[0] * pVel[0] + pOffset[1] * pVel[1])) * Glob_82000A8C;
+    float fZero = Glob_82000A94;
+    if (fA == fZero) {
+        if (fB == fZero)
+            return 0;
+        float fT = -(fC / fB);
+        *pfT1 = fT;
+        *pfT2 = fT;
+        return 1;
+    }
+    float fDisc = fB * fB - fC * fA * Glob_82000B9C;
+    if (fDisc < fZero)
+        return 0;
+    float fRoot = __fsqrts(fDisc);
+    float fDen = fA * Glob_82000A8C;
+    *pfT1 = (fRoot - fB) / fDen;
+    *pfT2 = (-fB - fRoot) / fDen;
+    return 1;
 }

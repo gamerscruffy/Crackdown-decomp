@@ -550,3 +550,25 @@ void cTSMShader_Slot1_825BFA18(char* pThis)
     *(int*)(pThis + 0x3C) = ((int*)pThis)[*pTable + 0x49];
     *(int*)(pThis + 0x40) = ((int*)pThis)[*pTable + 0x4D];
 }
+
+#include "fundamental/Memory.h"
+
+// retail 825B0180: PROVISIONAL name; frees the 16 vertex/pixel shader blob pairs, stopping at the first empty pair.
+void cTSMShadows_FreeShaderPairs_825B0180(void** pPairs)
+{
+    for (unsigned i = 0; i < 0x10; i++, pPairs += 2)
+    {
+        if (pPairs[0] == 0 && pPairs[1] == 0)
+            return;
+        if (pPairs[0] != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(pPairs[0], (Fun_Runtime::eMemCtorType)2);
+            block.Deallocate();
+        }
+        if (pPairs[1] != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(pPairs[1], (Fun_Runtime::eMemCtorType)2);
+            block.Deallocate();
+        }
+    }
+}

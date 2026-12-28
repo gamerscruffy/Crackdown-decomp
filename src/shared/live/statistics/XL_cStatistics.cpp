@@ -2269,3 +2269,44 @@ void XL_cStatistics_StartReadPlayer_8242A2E8(char* pThis)
         *(int*)(pThis + 8) = 5;
     }
 }
+
+// retail 8242FCE8 / 8242FA40 (PROVISIONAL names): constructors of the two statistics request objects built by
+// retail 8242FF00 (vtables 820ACB90 and 820ACB88): an XUID, a selector, a weak ref and the query values.
+extern char Vtbl_820ACB88[];
+extern char Vtbl_820ACB90[];
+
+void* XL_cStatistics_RankQuery_Ctor_8242FCE8(char* pThis, unsigned __int64 nXuid, int nKind, const sRefPtr* pRef,
+                                             int nArg0, int nArg1, int nArg2)
+{
+    *(int*)(pThis + 4) = 0;
+    *(char**)(pThis + 0xC) = Vtbl_820ACE50;
+    *(int*)(pThis + 0x10) = 0;
+    *(unsigned __int64*)(pThis + 0x28) = nXuid;
+    *(char**)pThis = Vtbl_820ACB90;
+    *(int*)(pThis + 0x30) = nKind;
+    RefPtr_AssignWeak_82459A38((sRefPtr*)(pThis + 0xC), pRef);
+    *(int*)(pThis + 0x14) = nArg0;
+    *(int*)(pThis + 0x1C) = nArg1;
+    *(int*)(pThis + 0x24) = nArg2;
+    pThis[0x18] = 1;
+    pThis[0x20] = 1;
+    return pThis;
+}
+
+void* XL_cStatistics_Query_Ctor_8242FA40(char* pThis, unsigned __int64 nXuid, int nKind, const sRefPtr* pRef,
+                                         int nArg0, int nArg1, int nArg2)
+{
+    *(int*)(pThis + 4) = 0;
+    *(char**)(pThis + 0xC) = Vtbl_820ACE50;
+    *(int*)(pThis + 0x10) = 0;
+    *(unsigned __int64*)(pThis + 0x28) = nXuid;
+    *(char**)pThis = Vtbl_820ACB88;
+    *(int*)(pThis + 0x30) = nKind;
+    RefPtr_AssignWeak_82459A38((sRefPtr*)(pThis + 0xC), pRef);
+    *(int*)(pThis + 0x14) = nArg0;
+    *(int*)(pThis + 0x18) = nArg1;
+    *(int*)(pThis + 0x20) = nArg2;
+    pThis[0x1C] = 1;
+    pThis[0x1D] = 1;
+    return pThis;
+}

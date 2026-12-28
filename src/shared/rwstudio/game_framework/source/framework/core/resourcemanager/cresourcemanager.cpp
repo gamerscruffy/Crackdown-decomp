@@ -41,6 +41,19 @@ int cResourceManager_LoadResource_827120B8(const char* szPack, const unsigned* p
     return nResult;
 }
 
+// retail 827121A0 PROVISIONAL name: asks pRequest's named handler to act on it; false when there is no handler
+bool cResourceManager_HandleRequest_827121A0(char* pRequest)
+{
+    void* pData = *(void**)(pRequest + 0x18);
+    const char* szName = *(const char**)(pRequest + 0x10);
+    void* pValue = (*(void* (**)(char*))(*(char**)pRequest + 0x28))(pRequest);
+    bool bResult = false;
+    char* pHandler = sub_82713568(szName);
+    if (pHandler != 0)
+        bResult = (*(bool (**)(char*, const char*, void*, void*))(*(char**)pHandler + 0x10))(pHandler, szName, pValue, pData);
+    return !!bResult;
+}
+
 // retail 827123F0 PROVISIONAL name: creates a resource node, links it at the head of the node list and registers it.
 char* cResourceManager_CreateNode_827123F0(const char* szPack, const unsigned* pId, const char* szName, int nA, int nB)
 {

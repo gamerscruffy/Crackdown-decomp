@@ -3,6 +3,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "rws/eventhandler.h"
 
 class cReplay
 {
@@ -14,6 +15,7 @@ public:
     bool Unknown825368C0(); // retail 825368C0 PROVISIONAL name: writes g_n82BA8378 (binary when mode 1, indented text when mode 3); returns success
     bool Unknown825367C0(); // retail 825367C0 PROVISIONAL name: reads one int (binary stream when mode 2, text parser when mode 4); returns whether it equals g_n82BA8378
     void Unknown82535D18(const int* pEvent); // retail 82535D18 PROVISIONAL name: event handler (non-virtual here)
+    bool Unknown82535AF8(); // retail 82535AF8 PROVISIONAL name: shuts the replay down and releases its objects
     void Unknown825366C8(); // retail 825366C8 PROVISIONAL name: stops recording/playback and releases the stream objects (non-virtual here: the base chain is unmodelled)
 };
 
@@ -42,10 +44,49 @@ extern char g_b82C631F0;     // retail 82C631F0
 extern void sub_82535BC0(void* pObj, int nFlags); // retail 82535BC0
 extern void sub_82535C70(void* pObj, int nFlags); // retail 82535C70
 
+extern RWS::CEventId g_iMsgUnknown831A4678; // retail 831A4678 (PROVISIONAL name)
+extern RWS::CEventId g_iMsgUnknown830B3914; // retail 830B3914 (PROVISIONAL name): stops the replay
+extern void sub_82710028(void* pId);        // retail 82710028 (CEventId destructor/unregister)
+
+// retail 82535AF8
+bool cReplay::Unknown82535AF8()
+{
+    Unknown825366C8();
+    RWS::CEventHandler* pHandler = reinterpret_cast<RWS::CEventHandler*>(this);
+    pHandler->UnLinkMsg(g_iMsgUnknown831A4678);
+    pHandler->UnLinkMsg(g_iMsgUnknown830B3914);
+    char* p = reinterpret_cast<char*>(this);
+    typedef void (*DeleteFn)(void*, int);
+    if (*reinterpret_cast<void**>(p + 0x14))
+    {
+        sub_82535BC0(*reinterpret_cast<void**>(p + 0x14), 1);
+        *reinterpret_cast<int*>(p + 0x14) = 0;
+    }
+    void* pObj = *reinterpret_cast<void**>(p + 0x1C);
+    if (pObj)
+    {
+        (**reinterpret_cast<DeleteFn**>(pObj))(pObj, 1);
+        *reinterpret_cast<int*>(p + 0x1C) = 0;
+    }
+    if (*reinterpret_cast<void**>(p + 0x18))
+    {
+        sub_82535C70(*reinterpret_cast<void**>(p + 0x18), 1);
+        *reinterpret_cast<int*>(p + 0x18) = 0;
+    }
+    pObj = *reinterpret_cast<void**>(p + 0x20);
+    if (pObj)
+    {
+        (**reinterpret_cast<DeleteFn**>(pObj))(pObj, 1);
+        *reinterpret_cast<int*>(p + 0x20) = 0;
+    }
+    sub_82710028(&g_iMsgUnknown830B3914);
+    p[0x580] = 0;
+    return true;
+}
+
 extern char Vtbl_820C667C[]; extern char Vtbl_820C6694[]; extern char Vtbl_820C6698[]; extern char Vtbl_820A1B44[];
 extern char Vtbl_820E5958[]; extern char Vtbl_82080E3C[];
 extern void* g_pCommandProcessor_82DE25A4; // retail 82DE25A4 (Cmd::g_pCommandProcessor)
-extern void sub_82535AF8(void* pThis); // retail 82535AF8
 extern void sub_8231FE10(void* pProcessor, void* pCommand); // retail 8231FE10 (Cmd::cCommandProcessor::RemoveCommand)
 extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
 
@@ -57,7 +98,7 @@ void Dtor_825358E0(void* pThis)
     *reinterpret_cast<char**>(p + 0x00) = Vtbl_820C667C;
     *reinterpret_cast<char**>(p + 0x08) = Vtbl_820C6694;
     *reinterpret_cast<char**>(p + 0x10) = Vtbl_820C6698;
-    sub_82535AF8(pThis);
+    reinterpret_cast<cReplay*>(pThis)->Unknown82535AF8();
     for (int nOff = 0x560; nOff >= 0x460; nOff -= 0x20)
     {
         if (g_pCommandProcessor_82DE25A4 == 0)

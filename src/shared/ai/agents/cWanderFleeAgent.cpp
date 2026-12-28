@@ -321,3 +321,41 @@ void cWanderFleeAgent_Slot3_8219EEC0(char* pThis)
         *pSum = (double)(__int64)nTriple + *pSum;
     }
 }
+
+extern char* g_pAiMgr82DE2368;       // retail 82DE2368
+extern float g_fRandScale820ED814;  // retail 820ED814
+
+// retail 8219F8D8 - PROVISIONAL name: in state 1 switches to state 4 and rolls a random float in [+0x1CC, +0x1D0] into +0x1D4
+// using the cAiManager LCG (seed +0x23C, clears +0x240)
+void AI_cWanderFleeAgent_PickRandomTime_8219F8D8(char* pThis)
+{
+    if (*(int*)(pThis + 0x1C8) != 1)
+        return;
+    float fMin = *(float*)(pThis + 0x1CC);
+    float fRange = *(float*)(pThis + 0x1D0) - fMin;
+    *(int*)(pThis + 0x1C8) = 4;
+    char* pMgr = g_pAiMgr82DE2368;
+    *(int*)(pMgr + 0x240) = 0;
+    unsigned int nSeed = *(unsigned int*)(pMgr + 0x23C) * 0x41C64E6Du + 0x3039;
+    *(unsigned int*)(pMgr + 0x23C) = nSeed;
+    unsigned int nRand = (nSeed >> 16) & 0x7FFF;
+    *(float*)(pThis + 0x1D4) = ((float)nRand * fRange) * g_fRandScale820ED814 + fMin;
+}
+
+// retail 8219F950 - PROVISIONAL name: ends the flee: in states 2/3 sets bits 3..4 of the character flag byte (+0x18D0 via
+// brain+0x124) and clears brain+0xA80; states 2/3/4 return to state 1
+void AI_cWanderFleeAgent_StopFlee_8219F950(char* pThis)
+{
+    int nState = *(int*)(pThis + 0x1C8);
+    if (nState == 2 || nState == 3) {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pChar = *(char**)(pBrain + 0x124);
+        pChar = pChar != 0 ? pChar - 0x20 : 0;
+        unsigned char* pFlags = (unsigned char*)(pChar + 0x1430 + 0x4A0);
+        *pFlags = (*pFlags & 0xE7) | 8;
+        pBrain[0xA80] = 0;
+    }
+    nState = *(int*)(pThis + 0x1C8);
+    if (nState == 2 || nState == 3 || nState == 4)
+        *(int*)(pThis + 0x1C8) = 1;
+}

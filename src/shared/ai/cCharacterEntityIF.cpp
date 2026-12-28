@@ -2277,12 +2277,12 @@ bool cCharacterEntityIF::IsVehicleDriver()
     return (b & 0x10) && (b & 0x08);
 }
 
-extern int sub_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0, declared only
+extern int cActionManager_GetEquipment_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0, declared only
 
 // retail 821EBB20: script "RetEquipmentFromPosition". Tail-calls 822D8FD0 on the +0x1430 sub-object.
 int cCharacterEntityIF::RetEquipmentFromPosition(int nPosition)
 {
-    return sub_822D8FD0(HostObject(this) + 0x1430, nPosition);
+    return cActionManager_GetEquipment_822D8FD0(HostObject(this) + 0x1430, nPosition);
 }
 
 // retail 821EBB40: script "RetCurrentSecondaryEquipment".
@@ -3095,4 +3095,26 @@ bool cAiViewPoint::IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, floa
     float fInvDist = 1.0f / sqrtf(fDistSq);
     const float* pDir = reinterpret_cast<const float*>(p + 0x100);
     return pDir[0] * (x * fInvDist) + pDir[1] * (y * fInvDist) + pDir[2] * (z * fInvDist) > fCos;
+}
+
+struct sLink822B6D08 { void* m_pVtbl; sLink822B6D08* m_pA; sLink822B6D08* m_pB; char* m_pTarget; };
+
+static void Clear822B6D08(sLink822B6D08* pLink)
+{
+    if (pLink->m_pTarget)
+    {
+        pLink->m_pB->m_pA = pLink->m_pA;
+        pLink->m_pA->m_pB = pLink->m_pB;
+    }
+    pLink->m_pTarget = 0;
+}
+
+// retail 822B6D08: cCharacterEntityIF vtable 8207B900 slot 67 (PROVISIONAL name): drops the paired entity links.
+void cCharacterEntityIF_Slot67_822B6D08(char* pThis)
+{
+    sLink822B6D08* pOwn = (sLink822B6D08*)(pThis + 0x118);
+    if (!pOwn->m_pTarget || pOwn->m_pTarget == (char*)0x20)
+        return;
+    Clear822B6D08((sLink822B6D08*)(pOwn->m_pTarget - 0x20 + 0x1410));
+    Clear822B6D08(pOwn);
 }

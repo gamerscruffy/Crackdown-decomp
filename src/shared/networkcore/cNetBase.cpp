@@ -93,3 +93,65 @@ void cNetBase_Slot8_824708C0(unsigned* pRet, void* pThis, unsigned char* pbFlag)
     *pbFlag = 0;
     *pRet = g_n8308DEBC;
 }
+
+extern "C" void* vtbl_cNetBase[]; // retail 820AE120
+
+// retail 82463380: PROVISIONAL name; cNetBase constructor (installs vtable 820AE120, defaults the replicated fields).
+char* cNetBase_Ctor_82463380(char* pThis)
+{
+    *(void**)pThis = vtbl_cNetBase;
+    *(int*)(pThis + 0x50) = 0;
+    *(unsigned short*)(pThis + 0x54) = 0;
+    *(unsigned short*)(pThis + 0x56) = 0;
+    *(int*)(pThis + 0x58) = 1;
+    *(unsigned short*)(pThis + 0x5C) = 0;
+    *(int*)(pThis + 0x60) = 1;
+    pThis[0x64] = 0;
+    pThis[0x65] = 1;
+    *(int*)(pThis + 0x68) = 1;
+    *(unsigned short*)(pThis + 0x6C) = 0;
+    *(int*)(pThis + 0x70) = 1;
+    pThis[0x74] = 0;
+    pThis[0x75] = 1;
+    *(int*)(pThis + 0x78) = 1;
+    *(unsigned short*)(pThis + 0x7C) = 0;
+    *(int*)(pThis + 0x80) = 1;
+    pThis[0x84] = 0;
+    pThis[0x85] = 1;
+    *(int*)(pThis + 0x88) = 1;
+    *(unsigned short*)(pThis + 0x8C) = 0;
+    *(int*)(pThis + 0x90) = 1;
+    pThis[0x94] = 0;
+    pThis[0x95] = 1;
+    *(int*)(pThis + 0x98) = 1;
+    *(unsigned short*)(pThis + 0x9C) = 0;
+    *(int*)(pThis + 0xA0) = 1;
+    pThis[0xA4] = 0;
+    pThis[0xA5] = 1;
+    *(int*)(pThis + 0xA8) = 1;
+    *(unsigned short*)(pThis + 0xAC) = 0;
+    *(int*)(pThis + 0xB0) = 1;
+    pThis[0xB4] = 0;
+    pThis[0xB5] = 1;
+    *(int*)(pThis + 0xB8) = 1;
+    *(unsigned short*)(pThis + 0xBC) = 0;
+    *(int*)(pThis + 0xC0) = 1;
+    pThis[0xC4] = 0;
+    pThis[0xC5] = 1;
+    *(int*)(pThis + 0xC8) = 1;
+    *(unsigned short*)(pThis + 0xCC) = 0;
+    *(int*)(pThis + 0xD0) = 1;
+    pThis[0xD4] = 0;
+    pThis[0xD5] = 1;
+    *(int*)(pThis + 0xD8) = 1;
+    *(unsigned short*)(pThis + 0xDC) = 0;
+    *(int*)(pThis + 0xE0) = 1;
+    pThis[0xE4] = 0;
+    pThis[0xE5] = 1;
+    *(int*)(pThis + 0xE8) = 1;
+    *(unsigned short*)(pThis + 0xEC) = 0;
+    *(int*)(pThis + 0xF0) = 1;
+    pThis[0xF4] = 0;
+    pThis[0xF5] = 1;
+    return pThis;
+}

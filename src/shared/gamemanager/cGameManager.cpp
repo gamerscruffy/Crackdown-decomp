@@ -875,3 +875,16 @@ void* cGameManager_Slot0_82390BE8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82388560(pThis - 0x100, nFlags);
 }
+
+#include <string>
+
+// retail 82629D18: PROVISIONAL name; returns the path of the mounted entry with the given id (empty if none).
+std::wstring cGameManager_GetMountPath_82629D18(char* pTable, int nId)
+{
+    for (char** ppEntry = *(char***)(pTable + 0x18); ppEntry != *(char***)(pTable + 0x1C); ++ppEntry)
+    {
+        if (*(int*)(*ppEntry + 4) == nId)
+            return *(std::wstring*)(*ppEntry + 0x24);
+    }
+    return std::wstring(L"");
+}

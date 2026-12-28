@@ -1905,3 +1905,38 @@ void sub_8214C380(void* pThisArg)
         *ppEnd += 0x40;
     }
 }
+
+// retail 821448B8: cAiPlayer vtable 8207C368 slot 71 (PROVISIONAL name): steps the level at +4 down to 0.
+void cAiPlayer_Slot71_821448B8(char* pThis)
+{
+    if (*(int*)(pThis + 4) > 0)
+        --*(int*)(pThis + 4);
+}
+
+// retail 821448D0: cAiPlayer vtable 8207C368 slot 72 (PROVISIONAL name): steps the level at +4 up to 6.
+void cAiPlayer_Slot72_821448D0(char* pThis)
+{
+    if (*(unsigned int*)(pThis + 4) < 6)
+        ++*(int*)(pThis + 4);
+}
+
+// retail 821E74A8 (PROVISIONAL name; vtable 8207C368 slot 53): whether pTarget is this player's entity, its target (+0x50, an
+// interface at +0x20 of its object) or the object that target reports through virtual slot 143.
+bool cAiPlayer_Slot53_821E74A8(char* pThis, char* pTarget)
+{
+    if (pTarget == *(char**)(pThis + 0x38))
+        return true;
+    char* pIF = *(char**)(pThis + 0x50);
+    char* pObj = pIF ? pIF - 0x20 : 0;
+    if ((pObj ? pObj + 0x20 : 0) == pTarget)
+        return true;
+    pObj = *(char**)(pThis + 0x50) ? *(char**)(pThis + 0x50) - 0x20 : 0;
+    if (pObj)
+    {
+        char* pOwner = *(char**)(pThis + 0x50) ? *(char**)(pThis + 0x50) - 0x20 : 0;
+        char* pOther = (*(char* (***)(char*))pOwner)[0x23C / 4](pOwner);
+        if ((pOther ? pOther + 0x20 : 0) == pTarget)
+            return true;
+    }
+    return false;
+}

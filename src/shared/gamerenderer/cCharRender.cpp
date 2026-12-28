@@ -2,9 +2,12 @@
 // Owner evidence: 823B9708 is only called from 823BAEF8, whose strings (B_SMSHP_R, B_SMSHP, B_SMSH) and caller chain
 // name cCharRender.cpp; the neighbouring helpers 823B88A8/823B8980/823B7F88/823B8268 sit in the same address range.
 #include <stdlib.h>
+#include <xtl.h>
+#include <xgraphics.h>
+#include "fundamental/Memory.h"
 
-extern void sub_823B88A8(void* pOut, unsigned nVertices, unsigned nStride, unsigned nUsage);  // retail 823B88A8 (create vertex buffer)
-extern void sub_823B8980(void* pOut, unsigned nIndices, unsigned nUsage);                    // retail 823B8980 (create index buffer)
+int cCharRender_CreateVB_823B88A8(void* pOut, unsigned nVertices, unsigned nStride, unsigned nUsage);  // retail 823B88A8
+int cCharRender_CreateIB_823B8980(void* pOut, unsigned nIndices, unsigned nUsage);                    // retail 823B8980
 extern void* sub_826AC8F0(void* pRes, int nFlags, int nA, unsigned nBase, int nB, unsigned nBase2, unsigned nSize, int nC); // retail D3D::LockResource
 extern void D3DResource_UnlockInline_823B98EC(void* pResource, unsigned nBase); // inlined D3D::UnlockResource tail (atomic ref drop + cache flush), declared only
 
@@ -23,7 +26,7 @@ char* cCharRender_CloneMesh_823B9708(char* pSrc)
 
     unsigned nVertices = *(unsigned*)(*(char**)(pCopy + 0x08) + 4);
     unsigned* pVB = 0;
-    sub_823B88A8(&pVB, nVertices, 0x18, 0x1F);
+    cCharRender_CreateVB_823B88A8(&pVB, nVertices, 0x18, 0x1F);
     *(unsigned**)*(char**)(pCopy + 0x08) = pVB;
     const unsigned char* pSrcVertex = *(const unsigned char**)*(char**)(pSrc + 0x08);
     unsigned char* pDst = (unsigned char*)sub_826AC8F0(pVB, 0xA, 0, pVB[6] & ~3u, 0, pVB[6] & ~3u, pVB[7] & 0x03FFFFFC, 0);
@@ -38,7 +41,7 @@ char* cCharRender_CloneMesh_823B9708(char* pSrc)
 
     unsigned nIndices = *(unsigned*)(*(char**)(pCopy + 0x0C) + 4);
     unsigned* pIB = 0;
-    sub_823B8980(&pIB, nIndices, 0x1F);
+    cCharRender_CreateIB_823B8980(&pIB, nIndices, 0x1F);
     *(unsigned**)*(char**)(pCopy + 0x0C) = pIB;
     const unsigned short* pSrcIndex = *(const unsigned short**)*(char**)(pSrc + 0x0C);
     unsigned short* pDstIndex = (unsigned short*)sub_826AC8F0(pIB, 0xC, 0, pIB[6], 0, pIB[6], pIB[7], 2);
@@ -229,4 +232,52 @@ int cCharRender_Build_823BAE78(char* pThis, char* pArg)
     if (pThis[2] == 0)
         return cCharRender_BuildMeshes_823BAEF8(pThis, pArg);
     return cCharRender_ResolveMeshes_823BB230(pThis, pArg);
+}
+
+// retail 823B88A8 / 823B8980 (PROVISIONAL names): allocate write-combined physical memory for a vertex / index buffer,
+// build its D3D header on the heap and point it at the memory (only called from CloneMesh)
+int cCharRender_CreateVB_823B88A8(void* pOut, unsigned nVertices, unsigned nStride, unsigned nUsage)
+{
+    unsigned int nBytes = (nVertices * nStride + 0x1F) & ~0x1F;
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(nBytes, 4, (eMemType)0x1F, 0x404));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    void* pData = (char*)block.MemoryUser() + 0x18;
+    D3DVertexBuffer* pVB = new D3DVertexBuffer;
+    *(D3DVertexBuffer**)pOut = pVB;
+    XGSetVertexBufferHeader(nBytes, 0, D3DPOOL_DEFAULT, 0, pVB);
+    XGOffsetResourceAddress(*(D3DVertexBuffer**)pOut, pData);
+    return 1;
+}
+
+int cCharRender_CreateIB_823B8980(void* pOut, unsigned nIndices, unsigned nUsage)
+{
+    unsigned int nBytes = (nIndices * 2 + 0x1F) & ~0x1F;
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(nBytes, 4, (eMemType)0x1F, 0x404));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    void* pData = (char*)block.MemoryUser() + 0x18;
+    D3DIndexBuffer* pIB = new D3DIndexBuffer;
+    *(D3DIndexBuffer**)pOut = pIB;
+    XGSetIndexBufferHeader(nBytes, 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT, 0, pIB);
+    XGOffsetResourceAddress(*(D3DIndexBuffer**)pOut, pData);
+    return 1;
+}
+
+// retail 823B8810. PROVISIONAL name
+bool cCharRender_ParseLevel_823B8810(const char* pName, int* pLevel)
+{
+    char aName[256];
+    strcpy(aName, pName);
+    _strlwr(aName);
+    *pLevel = -1;
+    char* pFound = strstr(aName, "level");
+    if (pFound != 0) {
+        *pLevel = atoi(pFound + 5) - 1;
+    }
+    return *pLevel != -1;
 }

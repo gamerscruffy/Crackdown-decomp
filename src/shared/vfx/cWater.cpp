@@ -188,7 +188,24 @@ extern void D3DResource_Release(void* pResource);                // retail 826AC
 extern void* g_pCommandProcessor_82DE25A4;                       // retail 82DE25A4
 extern void sub_825F2E40();                                      // retail 825F2E40 (releases a shared pair of statics)
 extern void sub_825CD888(void* pThis);                           // retail 825CD888
-extern void sub_825CEBB8(void* pThis);                           // retail 825CEBB8
+// retail 825CEBB8 (PROVISIONAL name): deletes the six owned sub-objects (+0x2F4..+0x308) and releases the D3D
+// resource at +0x2F0
+struct sWaterChild
+{
+    virtual ~sWaterChild();
+};
+
+void cWater_ReleaseChildren_825CEBB8(void* pThis)
+{
+    char* p = (char*)pThis;
+    delete *(sWaterChild**)(p + 0x2F4);
+    delete *(sWaterChild**)(p + 0x2F8);
+    delete *(sWaterChild**)(p + 0x2FC);
+    delete *(sWaterChild**)(p + 0x300);
+    delete *(sWaterChild**)(p + 0x304);
+    delete *(sWaterChild**)(p + 0x308);
+    D3DResource_Release(*(void**)(p + 0x2F0));
+}
 extern void sub_826C09E8(void* p);                               // retail 826C09E8
 extern void sub_827101E0(void* pHandler, void* pMsgId);          // retail 827101E0 (CEventHandler::UnlinkMsg)
 extern void sub_8231FE10(void* pProcessor, void* pCommand);      // retail 8231FE10 (cCommandProcessor::RemoveCommand)
@@ -235,7 +252,7 @@ void Dtor_825CD150(void* pThis)
     if (p[0x7E] != 0) WaterFreeBlock((void*)p[0x7E], 1);
     D3DResource_Release((void*)p[0xB7]);
     D3DResource_Release((void*)p[0xB8]);
-    sub_825CEBB8(c);
+    cWater_ReleaseChildren_825CEBB8(c);
     D3DResource_Release((void*)p[0xBA]);
     p[0xBA] = 0;
     D3DResource_Release((void*)p[0xBB]);
@@ -915,4 +932,38 @@ void* cWater_Slot0_826011A0(char* pThis, unsigned nFlags)
 void* cWater_Slot0_826011B8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_825CD0E8(pThis - 0x40, nFlags);
+}
+
+#include "fundamental/Memory.h"
+
+extern void sub_826C4C70(unsigned uAddress, unsigned uAddressPage); // retail 826C4C70, declared only
+
+// retail 826C07A8: PROVISIONAL name; unlinks the given surface from the list at +0x52BC and frees its buffer and itself.
+void cWater_DestroySurface_826C07A8(char* pThis, char* pSurface)
+{
+    char* pPrev = pThis + 0x52BC;
+    if (pPrev == pSurface)
+        return;
+    while (*(char**)(pPrev + 0xC) != 0)
+    {
+        char* pNode = *(char**)(pPrev + 0xC);
+        if (pNode == pSurface)
+        {
+            unsigned uBuffer = *(unsigned*)(pNode + 8);
+            unsigned uPhysical = (((uBuffer >> 20) + 0x200) & 0x1000) + (uBuffer & 0x1FFFFFFF);
+            sub_826C4C70(uPhysical - 0x40000000, uPhysical - 0x3FFFF000);
+            if (*(void**)(pNode + 8) != 0)
+            {
+                Fun_Runtime::cMemoryBlock block(*(void**)(pNode + 8), (Fun_Runtime::eMemCtorType)0);
+                block.Deallocate();
+            }
+            *(char**)(pPrev + 0xC) = *(char**)(pNode + 0xC);
+            Fun_Runtime::cMemoryBlock block(pNode, (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        else
+        {
+            pPrev = pNode;
+        }
+    }
 }

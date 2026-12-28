@@ -6,6 +6,8 @@ const char* cCloseAttackAgent_RetName_8218B160(void* pThis)
     return "CloseAttackAgent";
 }
 
+#include <xtl.h>
+#include <xboxmath.h>
 #include "fundamental/Vector.h"
 #include "animation/cAnimationParams.h"
 extern char* AI_cMoveAgentSub1_Construct_82191F60(char* pThis, int nOwner);
@@ -194,4 +196,33 @@ void cCloseAttackAgent_Slot3_8218B318(char* pThis)
     *pSum = *(float*)(p + 0x1E4) + *pSum;
     *pCount = *pCount + 10;
     *pSum = (dTail + *(float*)(p + 0x1E8)) + *pSum;
+}
+
+extern void* sub_82A13D68(); // retail 82A13D68
+extern int sub_82178CA8(void* pA, void* pB, void* pC); // retail 82178CA8
+extern int sub_8218CBD0(char* pThis, XMFLOAT3* pDir); // retail 8218CBD0
+extern "C" void sub_82A13468(int nObj, int nA, int nB); // retail 82A13468
+extern void sub_82192660(char* pThis); // retail 82192660
+extern char* g_pUnknown82DE2368; // retail 82DE2368
+
+// retail 8218D238 - PROVISIONAL name (vtable 8207D6B0 slot 45): update; while not flagged, checks the weapon and the
+// attack target before running the shared agent step
+void cCloseAttackAgent_Update_8218D238(char* pThis)
+{
+    char* pOwner = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    if (*(unsigned char*)(pThis + 0xF0) == 0) {
+        char* pLink = *(char**)(pOwner + 0x124);
+        char* pChar = pLink != 0 ? pLink - 0x20 : 0;
+        void* pWeapon = *(void**)(pChar + 0x1420);
+        if ((*(int (**)(void*))(*(char**)pWeapon + 0x1C))(pWeapon) != 0) {
+            void* pTimer = sub_82A13D68();
+            if ((unsigned char)sub_82178CA8(pTimer, *(void**)(g_pUnknown82DE2368 + 0x218), *(void**)(pOwner + 0x9D4))) {
+                XMFLOAT3 vZero(0.0f, 0.0f, 0.0f);
+                if ((unsigned char)sub_8218CBD0(pThis, &vZero))
+                    (*(void (**)(char*, XMFLOAT3*, int, int))(*(char**)pThis + 0x40))(pThis, &vZero, 0, 0);
+                sub_82A13468((int)pTimer, (int)*(void**)(g_pUnknown82DE2368 + 0x218), *(int*)(pOwner + 0x9D4));
+            }
+        }
+    }
+    sub_82192660(pThis);
 }

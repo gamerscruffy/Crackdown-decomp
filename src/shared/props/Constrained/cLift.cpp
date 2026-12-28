@@ -163,12 +163,12 @@ void cLiftPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
 extern void sub_82524270(void* pThis, const void* pPrototype);
 extern void sub_82525130(void* pThis);
 
-extern char* sub_82517FF0(void* pThis); // retail 82517FF0
+extern char* cProp_SetHeldScale_82517FF0(void* pThis); // retail 82517FF0
 
 // retail 82531690 (vtable +0x1CC): sets the four floats at +0x7C..+0x88 of each of the three child objects at +0x964/+0x968/+0x96C to fValue.
 void cLift::Virtual_1CC(float fValue)
 {
-    char* p = sub_82517FF0(this);
+    char* p = cProp_SetHeldScale_82517FF0(this);
     for (int nOff = 0x964; nOff <= 0x96C; nOff += 4)
     {
         char* pChild = *reinterpret_cast<char**>(p + nOff);
@@ -299,4 +299,209 @@ void* cLift_Slot0_825322C0(char* pThis, unsigned nFlags)
 void* cLift_Slot0_825322C8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82530DC8(pThis - 0x1A0, nFlags);
+}
+
+extern void sub_82524528(char* pProp); // cPrismaticProp::SlideToMin
+extern void sub_82524490(char* pProp); // cPrismaticProp::SlideToMax
+extern void* g_pClass_82E523F0;
+extern float g_f820704AC;
+extern float g_fMinusOne;
+
+// retail 82531590: cLift vtable 820C43C8 slot 139 (PROVISIONAL name): an active object above or below the lift by
+// more than the limits drives it to the end of its travel
+void cLift_Slot139_82531590(char* pThis, char* pObj)
+{
+    typedef bool (*IsAFn)(char*, void*);
+    typedef void (*PosFn)(__vector4*, char*);
+    char* pHandler = pObj + 0x34;
+    if ((*reinterpret_cast<IsAFn**>(pHandler))[1](pHandler, g_pClass_82E523F0) && !(pObj[0x234D] & 0x80))
+    {
+        char* pFrame = pObj + 0x20;
+        __declspec(align(16)) float aPos[4];
+        (*reinterpret_cast<PosFn**>(pFrame))[3](reinterpret_cast<__vector4*>(aPos), pFrame);
+        aPos[3] = 1.0f;
+        __declspec(align(16)) float aSelf[4];
+        aSelf[0] = *reinterpret_cast<float*>(pThis + 0x950);
+        aSelf[1] = *reinterpret_cast<float*>(pThis + 0x954);
+        aSelf[2] = *reinterpret_cast<float*>(pThis + 0x958);
+        *reinterpret_cast<__vector4*>(aSelf) =
+            __vsubfp(*reinterpret_cast<__vector4*>(aPos), *reinterpret_cast<__vector4*>(aSelf));
+        float fHeight = aSelf[1];
+        if (fHeight > g_f820704AC)
+            sub_82524528(pThis);
+        if (fHeight < g_fMinusOne)
+            sub_82524490(pThis);
+    }
+}
+
+// retail 82531390: cLift shutdown (PROVISIONAL name): releases 3 effect instances, then cPrismaticProp::Shutdown.
+extern char g_Obj_82DE4448[];  // retail 82DE4448 (list head)
+extern float g_f82BADDD8;      // retail 82BADDD8
+extern char* g_82DE27E4;       // retail 82DE27E4
+extern void sub_822052C8(void* pEffect, int nFlags);
+extern void sub_824F84E0(int nObj, int nArg);
+extern void sub_825231B0(char* pThis); // cPrismaticProp::Shutdown
+static void LiftReleaseEffect(char** ppSlot)
+{
+    char* p = *ppSlot;
+    if (p == 0)
+        return;
+    unsigned int nFlags = *(unsigned int*)(p + 0x90);
+    *(float*)(p + 0x78) = g_f82BADDD8;
+    *(unsigned int*)(p + 0x90) = nFlags | 0x10;
+    char* p2 = *ppSlot;
+    if (*(int*)(p2 + 0xA4) != 0)
+    {
+        char* pHead = *(char**)g_Obj_82DE4448;
+        char* pNode = p2 + 0x144;
+        *(char**)pNode = pHead;
+        if (pHead != 0)
+            *(char**)(pHead + 0x140) = pNode;
+        *(char**)(p2 + 0x140) = g_Obj_82DE4448;
+        *(char**)g_Obj_82DE4448 = p2;
+    }
+    char* p3 = *ppSlot;
+    int n = *(int*)(p3 + 0x8C) - 1;
+    *(int*)(p3 + 0x8C) = n;
+    if (n == 0)
+        sub_822052C8(p3, 1);
+    *ppSlot = 0;
+}
+void cLift_Shutdown_82531390(char* pThis)
+{
+    LiftReleaseEffect((char**)(pThis + 0x964));
+    LiftReleaseEffect((char**)(pThis + 0x968));
+    LiftReleaseEffect((char**)(pThis + 0x96C));
+    char* pA = *(char**)(g_82DE27E4 + 0x418);
+    if (pA != 0 && *(int*)(pA + 0x1DC) != 0)
+        sub_824F84E0(*(int*)(pA + 0x1DC), 0);
+    char* pB = *(char**)(g_82DE27E4 + 0x41C);
+    if (pB != 0 && *(int*)(pB + 0x1DC) != 0)
+        sub_824F84E0(*(int*)(pB + 0x1DC), 0);
+    sub_825231B0(pThis);
+}
+
+// retail 82531708: cLift vtable slot 7 (PROVISIONAL name): after the platform reset, spawns the prototype's three particle effects at the lift's stored offsets.
+extern float g_af83198300[]; // retail 83198300
+extern void sub_8213C980(Fun_Runtime::Mtx* pOut, const void* pSource);
+extern bool cMovingPlatform_ResetWithChild_82523120(void* pThis);
+bool cLift_Slot7_82531708(char* pThis)
+{
+    typedef const void* (*tGetMatrix)(char*);
+    typedef void (*tSetState)(char*, int, int, int);
+    bool bResult = cMovingPlatform_ResetWithChild_82523120(pThis);
+    if (bResult)
+    {
+        char* pProto = *(char**)(pThis + 0x98);
+        __declspec(align(16)) float aMtx[3][16];
+        for (int i = 0; i < 3; i++)
+        {
+            sub_8213C980((Fun_Runtime::Mtx*)aMtx[i], (*(tGetMatrix**)pThis)[0x150 / 4](pThis));
+            float* pF = aMtx[i];
+            const float* pOffset = (const float*)(pThis + 0x950 - i * 0x10);
+            pF[12] = pOffset[0];
+            pF[13] = pOffset[1];
+            pF[14] = pOffset[2];
+        }
+        float fValue = g_af83198300[0x10];
+        for (int i = 0; i < 3; i++)
+            VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(*(int*)(pProto + 0x2C0 + i * 4), (const Fun_Runtime::Mtx*)aMtx[i], 0,
+                (VFX::cParticleEffectInstance**)(pThis + 0x964 + i * 4), fValue, true);
+    }
+    (*(tSetState**)pThis)[0x28C / 4](pThis, 0xE, 1, 1);
+    return bResult;
+}
+
+extern char* sub_825042B0(); // retail 825042B0 cPlayer::RetFirstPlayer
+extern char* sub_82130998(); // retail 82130998 cPlayer::RetSecondPlayer
+
+struct __declspec(align(16)) cLiftVec_
+{
+    float v[4];
+};
+
+class cLiftXform_
+{
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual cLiftVec_ GetPosition(); // slot 3
+};
+
+// retail 82531D18 - PROVISIONAL name: fetches each player's and this object's position and discards them.
+void cLift_QueryPlayerPositions_82531D18(char* pThis)
+{
+    char* pPlayer = 0;
+    for (int i = 0; i < 2; ++i)
+    {
+        if (i == 0)
+            pPlayer = sub_825042B0();
+        else if (i == 1)
+            pPlayer = sub_82130998();
+        if (pPlayer != 0)
+        {
+            reinterpret_cast<cLiftXform_*>(pPlayer + 0x20)->GetPosition();
+            reinterpret_cast<cLiftXform_*>(pThis + 0x20)->GetPosition();
+        }
+    }
+}
+
+extern char* sub_82130998();                 // retail 82130998 (cPlayer::RetSecondPlayer)
+extern void* sub_8240E880(void* pManager);   // retail 8240E880
+extern void* g_pUnknown82D94DD8;             // retail 82D94DD8 (input manager)
+extern int g_nUnknown82D94D78;               // retail 82D94D78 (action id)
+extern int g_nUnknown82DE3EA8;               // retail 82DE3EA8
+extern char* g_pUnknown82DE27E4;             // retail 82DE27E4
+extern float g_fUnknown820EDB14;             // retail 820EDB14
+extern float g_fUnknown820728DC;             // retail 8207092C + 0x19B0
+extern float g_fUnknown820728CC;             // retail 8207092C + 0x19A0
+extern float g_fUnknown8207092C;             // retail 8207092C
+struct __declspec(align(16)) sVec4_82531DA0 { float x, y, z, w; };
+
+// retail 82531DA0 - PROVISIONAL name: true when a player standing within reach (flat squared distance, height) of the
+// lift presses the call action; flags each nearby player at +0x961.
+bool cLift_IsPlayerCalling_82531DA0(char* pThis)
+{
+    float fNearest = g_fUnknown820EDB14;
+    float fScaleY = g_fUnknown820728DC;
+    float fHeight = g_fUnknown8207092C;
+    for (int i = 0; i < 2; i++)
+    {
+        char* pPlayer;
+        if (i == 0)
+            pPlayer = sub_825042B0();
+        else if (i == 1)
+            pPlayer = sub_82130998();
+        if (pPlayer == 0)
+            continue;
+        sVec4_82531DA0 vPlayer;
+        sVec4_82531DA0 vLift;
+        sVec4_82531DA0 vDelta;
+        char* pIf = pPlayer + 0x20;
+        (*(void (**)(sVec4_82531DA0*, char*))(*(char**)pIf + 0xC))(&vPlayer, pIf);
+        char* pLiftIf = pThis + 0x20;
+        (*(void (**)(sVec4_82531DA0*, char*))(*(char**)pLiftIf + 0xC))(&vLift, pLiftIf);
+        *(__vector4*)&vDelta = __vsubfp(*(const __vector4*)&vPlayer, *(const __vector4*)&vLift);
+        sVec4_82531DA0 vFlat = vDelta;
+        vFlat.y = vDelta.y * fScaleY;
+        __vector4 vSq = __vmsum3fp(*(const __vector4*)&vFlat, *(const __vector4*)&vFlat);
+        float fDistSq;
+        XMStoreScalar(&fDistSq, vSq);
+        if (fDistSq < g_fUnknown820728CC && fabsf(vDelta.y) < fHeight)
+        {
+            pThis[0x961 + i] = 1;
+            char* pInput;
+            if (g_nUnknown82DE3EA8 == 0)
+                pInput = (char*)sub_8240E880(g_pUnknown82D94DD8);
+            else
+                pInput = (char*)g_pUnknown82D94DD8
+                    + (*(char**)(*(char**)(g_pUnknown82DE27E4 + 0x418) + 0x1DC) == pPlayer ? 0x3C28 : 0x43B4);
+            if ((*(bool (**)(char*, int))(*(char**)pInput + 0xC))(pInput, g_nUnknown82D94D78))
+                return true;
+        }
+        if (fNearest > fDistSq)
+            fNearest = fDistSq;
+    }
+    return false;
 }

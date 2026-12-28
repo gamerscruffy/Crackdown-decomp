@@ -222,3 +222,100 @@ void* cAudioEngineProfile_Slot0_822830D0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82272C18(pThis - 0x20, nFlags);
 }
+
+#include <string>
+#include <string.h>
+
+struct sProfileText // PROVISIONAL name
+{
+    int m_nUnknown0;
+    char* m_pCursor;
+    bool AtEnd(); // retail 822731A8
+};
+
+struct cAudioPreset_82DE4FA0 // PROVISIONAL name
+{
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual int GetId(); // slot 10
+
+    cAudioPreset_82DE4FA0* m_pNext;
+    int m_nUnknown8;
+    const char* m_pszName;
+    int m_anUnknown10[2];
+    int m_nValue; // +0x18
+};
+extern cAudioPreset_82DE4FA0* g_pAudioPresets_82DE4FA0; // retail 82DE4FA0
+
+struct sPresetRef // PROVISIONAL name
+{
+    int m_nId;
+    int m_nDefaultId;
+    int m_nValue;
+};
+
+// retail 82273098: PROVISIONAL name; resolves a preset by its wide-string name.
+bool cAudioEngineProfile_FindPreset_82273098(sPresetRef* pOut, const wchar_t* pszName)
+{
+    char szName[0x400];
+    unsigned uLength = 0;
+    while (*pszName != 0 && uLength < 0x3FF)
+    {
+        szName[uLength++] = (char)*pszName;
+        pszName++;
+    }
+    pOut->m_nValue = 0;
+    szName[uLength] = '\0';
+    int nId = 0;
+    for (cAudioPreset_82DE4FA0* pPreset = g_pAudioPresets_82DE4FA0; pPreset != 0; pPreset = pPreset->m_pNext)
+    {
+        if (pPreset->m_pszName != 0 && strcmp(pPreset->m_pszName, szName) == 0)
+        {
+            pOut->m_nValue = pPreset->m_nValue;
+            nId = pPreset->GetId();
+            break;
+        }
+    }
+    pOut->m_nId = nId;
+    pOut->m_nDefaultId = nId;
+    return nId != 0;
+}
+
+// retail 822731D0: PROVISIONAL name; reads the next non-empty line of the profile text into strLine.
+void cAudioEngineProfile_ReadLine_822731D0(sProfileText* pText, std::wstring& strLine)
+{
+    bool bDone = false;
+    strLine.clear();
+    do
+    {
+        if (pText->AtEnd())
+            return;
+        char c = *pText->m_pCursor++;
+        if (c == '\n' || c == '\r')
+        {
+            const char* p = pText->m_pCursor;
+            while (c == '\n' || c == '\r')
+            {
+                if (pText->AtEnd())
+                    return;
+                c = *p++;
+                pText->m_pCursor = (char*)p;
+            }
+            pText->m_pCursor = (char*)p - 1;
+            if (!strLine.empty())
+                bDone = true;
+        }
+        else
+        {
+            strLine.insert(strLine.end(), c);
+        }
+    } while (!bDone);
+}

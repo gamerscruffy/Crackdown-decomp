@@ -1424,3 +1424,21 @@ int CSightEntityInfo_Slot13_82A48A48(char* pThis, char* pSelf, char* pTarget, un
     *pDone = 1;
     return 1;
 }
+
+extern "C" void sub_82A1C628(void* pThis, void* pA, void* pB);  // retail 82A1C628 (base constructor)
+extern "C" void* sub_82A1D7B0(void* pMem, int nParam);          // retail 82A1D7B0 (0x10 object constructor)
+
+// retail 82A47688 (PROVISIONAL name): base constructor under CNearestEntityInfoBase (called by 82A476F8 and 82A45758).
+extern "C" void* kyEntityInfo_ConstructBase_82A47688(char* p, void* pA, char* pB)
+{
+    sub_82A1C628(p, pA, pB);
+    *(unsigned*)p = 0x820553D8;
+    *(int*)(p + 0x58) = 0;
+    *(unsigned*)(p + 0x54) = 0x820553D4;
+    *(int*)(p + 0x5C) = 0;
+    *(int*)(p + 0x60) = 0;
+    int nParam = *(int*)(pB + 0xAC);
+    void* pMem = sub_82185520(0x10);
+    *(void**)(p + 0x64) = pMem ? sub_82A1D7B0(pMem, nParam) : 0;
+    return p;
+}

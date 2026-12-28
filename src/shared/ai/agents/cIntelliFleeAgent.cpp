@@ -1,9 +1,14 @@
+#include <xtl.h>
+#include <xboxmath.h>
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cIntelliFleeAgent.cpp (part)
 extern void sub_82190688(void* pThis);       // retail 82190688 (cMoveAgent common init)
 extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
 extern char* g_pUnknown82DE2368;             // cAiManager instance
 extern int g_i82BAB350;                      // retail 82BAB350
 extern float g_f82BAB360;                    // retail 82BAB360
+extern void StartPhase110(int p);            // retail 8219D9C8
+extern char AI_cIntelliFleeAgent_IsThreatFar_8219D450(char* pThis); // retail 8219D450
+extern int g_i82DFEAF0;                      // retail 82DFEAF0
 
 typedef int (*VFuncRetInt)(void* pThis);
 typedef void (*VFuncVoidPtr)(void* pThis, void* pArg);
@@ -191,7 +196,7 @@ extern void sub_821FBD60(void* pThis, int nId);              // retail 821FBD60 
 extern void AI_cMoveAgent_Reset_82190820(char* pThis);
 extern void sub_8219D6D0(char* pThis);                       // retail 8219D6D0
 extern void sub_8219D890(char* pThis);                       // retail 8219D890
-extern void sub_8219D308(char* pThis);                       // retail 8219D308
+extern void AI_cIntelliFleeAgent_Restart_8219D308(char* pThis); // retail 8219D308
 
 // retail 821859E8: vtable 8207E5A4 slot 3 - forwards to virtual slot 2 with the 20-byte records (+4) picked by the +0x38 and
 // +0x3C index tables of the argument (PROVISIONAL name)
@@ -257,7 +262,7 @@ void AI_cIntelliFleeAgent_EndPhase_8219D248(char* pThis, bool bStamp)
     if (bStamp)
         *(int*)(pThis + 0xEC) = g_i82BAB350;
     else
-        sub_8219D308(pThis);
+        AI_cIntelliFleeAgent_Restart_8219D308(pThis);
 }
 
 // retail 8219E560 (PROVISIONAL name; vtable 8207E5A4 slot 23): when the object at +0xA0 is in state 4, calls virtual 0xA with the int at +0x9D4 of the linked object (+0x9C, stored 0x20 past its start); then steps the interval at +0xAC/+0xB0/+0xB4 and stores the chosen int in +0xB8. Returns whether the flag at +0xC equals 1.
@@ -526,5 +531,87 @@ void cIntelliFleeAgent_Slot3_8219CA48(char* pThis)
         *pCount = *pCount + 1;
         int nTriple = *(int*)(pThis + n + 8) + *(int*)(pThis + n + 4) + *(int*)(pThis + n);
         *pSum = (double)(__int64)nTriple + *pSum;
+    }
+}
+
+// retail 8219D308. PROVISIONAL name
+void AI_cIntelliFleeAgent_Restart_8219D308(char* pThis)
+{
+    pThis[0x123] = 1;
+    if ((unsigned char)AI_cIntelliFleeAgent_IsThreatFar_8219D450(pThis)) {
+        pThis[0x120] = 1;
+        StartPhase110((int)pThis);
+        return;
+    }
+    AI_cIntelliFleeAgent_EndSubState_8219D890(pThis);
+    AI_cIntelliFleeAgent_EndFlee_8219D6D0(pThis);
+    if (*(int*)(pThis + 0x110) == 3) {
+        *(int*)(pThis + 0x110) = 2;
+        AI_cIdleAgent_StartPhase_8218FAF8(pThis, (unsigned*)(pThis + 0x124), 1, 1, 0, 0.5f, g_f82BAB360);
+    }
+    if (*(int*)(pThis + 0x110) == 0) {
+        *(int*)(pThis + 0x110) = 1;
+        AI_cIdleAgent_StartPhase_8218FAF8(pThis, (unsigned*)(pThis + 0x130), 0, 1, 0, 0.5f, g_f82BAB360);
+    }
+}
+
+// retail 8219D450. PROVISIONAL name
+char AI_cIntelliFleeAgent_IsThreatFar_8219D450(char* pThis)
+{
+    char* pCharacter = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    XMVECTOR vPos;
+    (*(void (**)(XMVECTOR*, void*))(*(char**)pCharacter + 0xB8))(&vPos, pCharacter);
+    float fBest = *(float*)(pThis + 0xF0) * *(float*)(pThis + 0xF0);
+    char* pList = pCharacter + 0x994;
+    char** pBegin = *(char***)(pList + 0x18);
+    if (pBegin != 0 && (*(char***)(pList + 0x1C) - pBegin) != 0) {
+        char* pLast = (*(char***)(pList + 0x1C))[-1];
+        if (pLast != 0 &&
+            (unsigned char)(*(char (**)(void*, int))(*(char**)(pLast + 0x14) + 4))(pLast + 0x14, g_i82DFEAF0) &&
+            pLast[0x93] != 0) {
+            XMVECTOR vTarget;
+            (*(void (**)(XMVECTOR*, void*))(*(char**)pLast + 0x30))(&vTarget, pLast);
+            XMVECTOR vDiff = XMVectorSubtract(vTarget, vPos);
+            float fDistSq;
+            XMStoreScalar(&fDistSq, XMVector3Dot(vDiff, vDiff));
+            if (fDistSq < fBest) {
+                fBest = fDistSq;
+            }
+        }
+    }
+    return !(fBest > *(float*)(pThis + 0xF8) * *(float*)(pThis + 0xF8));
+}
+
+extern void sub_8218FC80(void* pThis, char* pAnim, int a, int b, int c, float f1, float f2); // retail 8218FC80
+extern float g_fUnknown8207047C;             // retail 8207047C
+
+// retail 8219D8F0 - PROVISIONAL name: state 3 returns the held character to standing once its flag bit 3 is set
+// (state 2); state 2 starts the animation at +0x154 when the bit clears (state 3).
+void AI_cIntelliFleeAgent_UpdateCower_8219D8F0(char* pThis)
+{
+    if (*(int*)(pThis + 0x104) == 3)
+    {
+        char* pOwner = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pRef = *(char**)(pOwner + 0x124);
+        char* pTarget = pRef != 0 ? pRef - 0x20 : 0;
+        if (pTarget[0x53C] & 8)
+        {
+            pRef = *(char**)(pOwner + 0x124);
+            char* pBase = pRef != 0 ? pRef - 0x20 : 0;
+            char* pSub = pBase + 0x1430;
+            pSub[0x4A0] = (pSub[0x4A0] & 0xE7) | 8;
+            pOwner[0xA80] = 0;
+            *(int*)(pThis + 0x104) = 2;
+        }
+    }
+    if (*(int*)(pThis + 0x104) == 2)
+    {
+        char* pRef = *(char**)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0x124);
+        char* pTarget = pRef != 0 ? pRef - 0x20 : 0;
+        if (!(pTarget[0x53C] & 8))
+        {
+            *(int*)(pThis + 0x104) = 3;
+            sub_8218FC80(pThis, pThis + 0x154, 1, 0, 1, g_fUnknown8207047C, g_fUnknown8207047C);
+        }
     }
 }

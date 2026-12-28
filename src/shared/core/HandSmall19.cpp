@@ -51,11 +51,11 @@ bool GetFlag6BE() // retail 82674D18
 }
 
 extern int g_82DE23D4;
-extern void Fn_822213D0(int a, int b);
+extern void cCharacterAnimSetManager_ReleaseHandle_822213D0(char* pOwner, unsigned int nHandle);
 void ResetHandle04(int* p) // retail 822216D0
 {
     if (p[1] != -1) {
-        Fn_822213D0(g_82DE23D4, p[1]);
+        cCharacterAnimSetManager_ReleaseHandle_822213D0((char*)g_82DE23D4, p[1]);
     }
     p[1] = -1;
 }

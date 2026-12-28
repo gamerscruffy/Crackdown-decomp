@@ -64,3 +64,12 @@ void hkPoweredRagdollConstraintData_Dtor_829A5898(char* pThis)
         ((hkRefCounted*)pD8)->removeReference();
     *(void**)pThis = g_vtbl_820E5958;
 }
+
+// retail 829A5998: vtable 8204DC5C slot 8 (PROVISIONAL name): constraint info.
+void hkPoweredRagdollConstraintData_Slot8_829A5998(void*, unsigned int* pInfo)
+{
+    pInfo[0] = 0;
+    pInfo[2] = 0xA8;
+    pInfo[1] = 0x150;
+    pInfo[3] = 9;
+}

@@ -344,3 +344,23 @@ extern "C" bool sub_82A1D040(void* pThis)
     typedef bool (*tSlot)(void*);
     return !(*reinterpret_cast<tSlot**>(pThis))[0x14 / 4](pThis);
 }
+
+extern const float Glob_82D224A8[3]; // retail 82D224A8 (zero vector)
+extern const float Glob_82BA2BCC[3]; // retail 82BA2BCC
+
+// retail 82A1F6B8 (PROVISIONAL name): CFrustumFilter constructor (vtable 820541B0).
+void* CFrustumFilter_Ctor_82A1F6B8(char* p, const char* pName)
+{
+    sub_82A1CF58(p, pName);
+    *(unsigned*)p = 0x820541B0;
+    *(float*)(p + 8) = Glob_82D224A8[0];
+    *(float*)(p + 0xC) = Glob_82D224A8[1];
+    *(float*)(p + 0x10) = Glob_82D224A8[2];
+    *(float*)(p + 0x14) = Glob_82BA2BCC[0];
+    *(float*)(p + 0x18) = Glob_82BA2BCC[1];
+    *(float*)(p + 0x1C) = Glob_82BA2BCC[2];
+    *(float*)(p + 0x20) = 0.0f;
+    *(float*)(p + 0x24) = 15.0f;
+    *(float*)(p + 0x28) = 45.0f;
+    return p;
+}

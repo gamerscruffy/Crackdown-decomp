@@ -395,3 +395,76 @@ void* cZoneManager_Slot0_826A5A20(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_826A3F88(pThis - 0x100, nFlags);
 }
+
+extern void* g_pUnknown_82DE44FC;
+
+extern void sub_824E7470(void* pOut, const void* pA, const void* pB); // retail 824E7470: box from two corners
+
+struct __declspec(align(16)) cZoneCorner_
+{
+    float v[4];
+};
+
+struct __declspec(align(16)) cZoneBox_
+{
+    cZoneCorner_ m_aCorner[2];
+};
+
+struct cZoneProxyId_
+{
+    int n;
+};
+
+class cZoneShape_
+{
+public:
+#define ZS_(n) virtual void Slot##n();
+    ZS_(0) ZS_(1) ZS_(2) ZS_(3) ZS_(4) ZS_(5) ZS_(6) ZS_(7) ZS_(8) ZS_(9) ZS_(10) ZS_(11) ZS_(12) ZS_(13) ZS_(14) ZS_(15) ZS_(16)
+#undef ZS_
+    virtual cZoneCorner_ RetMin(); // +0x44
+    virtual cZoneCorner_ RetMax(); // +0x48
+};
+
+class cZoneSpace_
+{
+public:
+    virtual void Slot0();
+    virtual cZoneProxyId_ Add(const cZoneBox_& box, unsigned char nFlag); // +0x04
+};
+
+// retail 8269F2D0 (PROVISIONAL name): gives a zone a free spatial proxy, links it at the head of the live list and
+// enters its bounds.
+void cZoneManager_AddZoneProxy_8269F2D0(void* pUnused, char* pZone)
+{
+    char* pTable = (char*)g_82DE44FC;
+    unsigned char* pFree = (unsigned char*)(pTable + 0x6DF7C);
+    if (*pFree != 0)
+    {
+        char** ppHead = (char**)(pTable + 0x44E04);
+        *(char**)(pZone + 0x9C) = 0;
+        *(char**)(pZone + 0x98) = *ppHead;
+        if (*ppHead != 0)
+            *(char**)(*ppHead + 0x9C) = pZone;
+        *ppHead = pZone;
+        char* pSpace = ((char**)pTable)[0x1B6E0 + --*pFree];
+        *(char**)(pZone + 0xA4) = pSpace;
+        *(char**)(pSpace + 0x280) = pZone;
+        cZoneShape_* pShape = (cZoneShape_*)pZone;
+        cZoneBox_ box;
+        sub_824E7470(&box, &pShape->RetMax(), &pShape->RetMin());
+        (*(cZoneSpace_**)(pZone + 0xA4))->Add(box, *(unsigned char*)(pZone + 0x91));
+    }
+}
+
+
+struct sZoneHandle8269FA40 { int n; };
+
+// retail 8269FA40 (PROVISIONAL name; vtable 820E7C88 slot 131): acquires a use count on the argument, returning an empty handle.
+sZoneHandle8269FA40* cZoneManager_Slot131_8269FA40(sZoneHandle8269FA40* pOut, char* pArg)
+{
+    if (pArg[0x90] == 0)
+        cZoneManager_AddZoneProxy_8269F2D0(g_pUnknown_82DE44FC, pArg);
+    pOut->n = 0;
+    ++pArg[0x90];
+    return pOut;
+}

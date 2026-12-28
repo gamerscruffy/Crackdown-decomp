@@ -32,3 +32,27 @@ bool cHUDPromptManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cHUDPromptManager->IsA(testClass);
 }
+
+// retail 82587D30: cHUDPromptManager vtable slot 1 (PROVISIONAL name): accumulates the fields into a checksum.
+struct sHUDPromptChecksum
+{
+    char m_Unknown0[0x48];
+    double m_dSum;                // +0x48
+    char m_Unknown50[0x5A - 0x50];
+    unsigned short m_nCount;      // +0x5A
+};
+static void HUDPromptChecksumAdd(sHUDPromptChecksum* pSum, float fValue)
+{
+    ++pSum->m_nCount;
+    pSum->m_dSum += fValue;
+}
+void cHUDPromptManager_Slot1_82587D30(char* pThis, sHUDPromptChecksum* pSum)
+{
+    HUDPromptChecksumAdd(pSum, (float)*(unsigned int*)(pThis + 0xC));
+    HUDPromptChecksumAdd(pSum, (float)*(unsigned int*)(pThis + 0x10));
+    HUDPromptChecksumAdd(pSum, (float)*(unsigned int*)(pThis + 0x14));
+    HUDPromptChecksumAdd(pSum, (float)*(unsigned int*)(pThis + 0x1C));
+    HUDPromptChecksumAdd(pSum, (float)*(int*)(pThis + 0x18));
+    HUDPromptChecksumAdd(pSum, (float)*(int*)(pThis + 0x20));
+    HUDPromptChecksumAdd(pSum, (float)*(int*)(pThis + 0x24));
+}

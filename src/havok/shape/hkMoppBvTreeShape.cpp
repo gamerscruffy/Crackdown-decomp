@@ -94,3 +94,21 @@ void hkMoppBvTreeShape_CastRayWithCollector_8295BAC8(char* pThis, void* pInput, 
     sub_829AAED8(&vm, *(void**)(pThis + 0xC), *(void**)(pThis + 0x10), pInput, pCdBody, pCollector);
     hkMonitorStream_AddTimerCommand("Et");
 }
+
+extern char Vtbl_82047B0C[]; // base BvTree shape vtable
+
+// retail 8295B800 (PROVISIONAL name): constructor body; stores the child shape (+0xC) and MOPP code (+0x10), adding a
+// reference to each when it is reference counted (memory size short at +4 non-zero).
+void hkMoppBvTreeShape_Ctor_8295B800(char* pThis, char* pShape, char* pMopp)
+{
+    *(char**)(pThis + 0xC) = pShape;
+    *(short*)(pThis + 6) = 1;
+    *(char**)pThis = Vtbl_82047B0C;
+    *(int*)(pThis + 8) = 0;
+    if (*(unsigned short*)(pShape + 4) != 0)
+        *(short*)(pShape + 6) = (short)(*(unsigned short*)(pShape + 6) + 1);
+    *(char**)(pThis + 0x10) = pMopp;
+    *(char**)pThis = Vtbl_82047B34;
+    if (*(unsigned short*)(pMopp + 4) != 0)
+        *(short*)(pMopp + 6) = (short)(*(unsigned short*)(pMopp + 6) + 1);
+}

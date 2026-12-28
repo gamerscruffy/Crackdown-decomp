@@ -143,3 +143,25 @@ void cChaseAgent_Slot20_82191848(char* pThis)
     typedef void (*tApply)(void*, void*);
     ((tApply)(*(void***)pSub)[0x60 / 4])(pSub, pThis + 0x5C);
 }
+
+extern void SetTargetAndNotify(char* p, char* q);       // retail 8215FDE8
+extern int sub_8215FEA0(char* pAgent, void* pTarget, void* pArg);  // retail 8215FEA0
+
+// retail 821913E8 - PROVISIONAL name: when the agent's virtual 0x34 reports a new kind-4 candidate whose object passes
+// 8215FEA0 for both pA and pB, retargets to it
+int cChaseAgent_TrySwitchTarget_821913E8(char* pThis, void* pA, void* pB)
+{
+    char* pAgent = *(char**)(pThis + 0x58);
+    char* pFound = ((char*(*)(void*))(*(void***)pAgent)[0x34 / 4])(pAgent);
+    if (pFound != 0 && *(int*)(pFound + 0x14) == 4) {
+        char* pOwner = *(char**)(pThis + 0x58);
+        if (pFound != *(char**)(pOwner + 0x84)) {
+            void* pObject = *(void**)(pFound + 8);
+            if (pObject != 0 && sub_8215FEA0(pOwner, pObject, pA) != 0 && sub_8215FEA0(pOwner, pObject, pB) != 0) {
+                SetTargetAndNotify(*(char**)(pThis + 0x58), pFound);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}

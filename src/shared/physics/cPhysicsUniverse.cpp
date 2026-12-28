@@ -504,7 +504,7 @@ extern void sub_82986998(int pWorld, int pObj, int a, int b, int c);
 extern void sub_829851C0(int pWorld, int a, int b);
 extern void sub_8247FA68(char* pBlock);
 extern void sub_829822E8(int pWorld);
-extern void sub_829887F8(char* pMem, float* pVec, int nFlag);
+extern void* sub_829887F8(char* pMem, float* pVec, int nFlag);
 extern void sub_82981E40(int pWorld, char* pObj);
 extern void sub_82956410(char* pMem, float fRadius);
 extern void sub_8294E7F0(void* pPool, void* p, int nBytes, int nAlign);
@@ -767,4 +767,23 @@ int cPhysicsUniverse_CastPoint_82492B18(const float* pFrom, int b, int c, int d)
     aF[3] = g_f820722DC;
     memcpy(aA, aF, 16);
     return sub_8248C488((int)aA, b, c, d, 0);
+}
+
+extern void* g_pUnknown82DE3EB0; // retail 82DE3EB0
+
+// retail 8248C308: PROVISIONAL name; creates the unit-box phantom (AABB -1..1) used by the universe.
+void cPhysicsUniverse_CreateUnitPhantom_8248C308()
+{
+    float aAabb[8];
+    aAabb[0] = -1.0f;
+    aAabb[1] = -1.0f;
+    aAabb[2] = -1.0f;
+    aAabb[3] = 0.0f;
+    aAabb[4] = 1.0f;
+    aAabb[5] = 1.0f;
+    aAabb[6] = 1.0f;
+    aAabb[7] = 0.0f;
+    char* pMem = PuAlloc(0xA0, 0x2E);
+    *(short*)(pMem + 4) = 0xA0;
+    g_pUnknown82DE3EB0 = sub_829887F8(pMem, aAabb, 0);
 }

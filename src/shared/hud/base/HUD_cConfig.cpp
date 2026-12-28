@@ -239,3 +239,24 @@ void* HUDConfigVector3_Construct_823D7EC8(void* pMem, const void* pSrc)
     *(float*)(pThis + 0xC) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sZ) + 4);
     return pThis;
 }
+
+// retail 823D2920: HUD_cConfig vtable 820A7B24 slot 191 (PROVISIONAL name): the table at +0x120 and its dimensions.
+char* HUD_cConfig_Slot191_823D2920(char* pThis, int* pColumns, int* pRows)
+{
+    *pColumns = 6;
+    *pRows = 2;
+    return pThis + 0x120;
+}
+
+extern char* g_p82D07F9C;   // retail 82D07F9C
+
+// retail 823D19A8: HUD_cConfig vtable 820A7B24 slot 98 (PROVISIONAL name): pushes the four words at +0x68 and flags them.
+void HUD_cConfig_Slot98_823D19A8(const char* pThis)
+{
+    char* pDevice = g_p82D07F9C;
+    *(int*)(pDevice + 0x1700) = *(const int*)(pThis + 0x68);
+    *(int*)(pDevice + 0x1704) = *(const int*)(pThis + 0x6C);
+    *(int*)(pDevice + 0x1708) = *(const int*)(pThis + 0x70);
+    *(int*)(pDevice + 0x170C) = *(const int*)(pThis + 0x74);
+    *(unsigned __int64*)(pDevice + 8) |= 0x8000000000000000ui64;
+}

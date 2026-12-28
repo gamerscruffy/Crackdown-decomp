@@ -6,6 +6,7 @@
 #include "fundamental/cClass.h"
 #include "rws/classfactory.h"
 #include "vehiclecontroller/CarController.h"
+#include "vehiclecontroller/cRouteData.h"
 
 
 Fun_Runtime::cClass* CCarController::StaticCreateClass()
@@ -138,4 +139,262 @@ void CCarController::Unknown825936B8()
 void CCarController::Unknown825936C8()
 {
     *((unsigned char*)this + 0x9A0) = 0;
+}
+
+extern int g_n830D218C;                  // retail 830D218C
+extern Fun_Runtime::RetVal g_Ret82C63D78; // retail 82C63D78
+extern float g_f82C63D5C;                // retail 82C63D5C
+extern void sub_825954D8(void* pThis, void* pCurveA, void* pCurveB, float f); // retail 825954D8
+
+// retail 825937B8
+Fun_Runtime::RetVal CCarController::Init(GOM::cObjectPrototype* pPrototype)
+{
+    if (reinterpret_cast<cVehicleController*>(this)->cVehicleController::Init(pPrototype).m_nCode != g_n830D218C)
+        return g_Ret82C63D78;
+    return *reinterpret_cast<Fun_Runtime::RetVal*>(&g_n830D218C);
+}
+
+// retail 82593850 - PROVISIONAL name: attaches the vehicle and copies its handling profile.
+void CCarController::SetVehicle(char* pVehicle)
+{
+    char* p = (char*)this;
+    *(char**)(p + 0x114) = pVehicle;
+    *(char**)(p + 0x108) = pVehicle;
+    *(char**)(p + 0x104) = pVehicle;
+    float fTop = (*(float (**)(char*))(*(char**)pVehicle + 0x4A8))(pVehicle) * 0.44703999f;
+    *(float*)(p + 0x990) = fTop;
+    *(float*)(p + 0x9AC) = fTop;
+
+    char* pInfo = *(char**)(pVehicle + 0x11E0);
+    if (pInfo == 0)
+        return;
+    char* pProfile = *(char**)(pInfo + 0x4BC);
+    if (pProfile == 0 || *(int*)(pProfile + 4) != *(int*)(p + 0x940))
+        return;
+
+    p[0x100] = pProfile[0];
+    p[0x101] = pProfile[1];
+    for (unsigned int i = 0; i < *(unsigned int*)(pProfile + 4); i++)
+    {
+        (*(float**)(p + 0x94C))[i] = *(float*)(pProfile + 8 + i * 4);
+        (*(float**)(p + 0x95C))[i] = *(float*)(pProfile + 0x58 + i * 4);
+    }
+    *(float*)(p + 0xA14) = *(float*)(pProfile + 0xA8);
+    *(float*)(p + 0xA10) = *(float*)(pProfile + 0xAC);
+    *(float*)(p + 0xA9C) = *(float*)(pProfile + 0xB0);
+    *(float*)(p + 0xAA0) = *(float*)(pProfile + 0xB4);
+    if (pProfile[1] != 0)
+        *(float*)(p + 0x8CC) = *(float*)(pProfile + 0xB8) + 0.1f;
+    else
+        *(float*)(p + 0x8CC) = g_f82C63D5C;
+}
+
+// retail 82595738 - PROVISIONAL name
+void CCarController::Unknown82595738()
+{
+    char* p = (char*)this;
+    for (float t = g_f82C63D5C; t < 150.0f; t += 20.0f)
+        sub_825954D8(p, p + 0x948, p + 0x958, *(float*)(p + 0x98C) * 0.2f); // ORIGINAL BUG: t is not passed
+}
+
+// retail 825957B8 - PROVISIONAL name
+void CCarController::Unknown825957B8(int nIndex)
+{
+    char* pHistory = (char*)this + 0xA54;
+    if (nIndex < 0)
+        nIndex += *(int*)(pHistory + 4);
+    (*(int**)(pHistory + 0x1C))[nIndex % *(int*)(pHistory + 4)] = -1;
+}
+
+// retail 82595800 - PROVISIONAL name
+void CCarController::Unknown82595800()
+{
+    char* pHistory = (char*)this + 0xA54;
+    for (int i = 0; i < *(int*)(pHistory + 4); i++)
+        (*(int**)(pHistory + 0x1C))[i] = -1;
+}
+
+// retail 825944E0
+struct sCarVector { __vector4 v; };
+sCarVector sub_82598E80(void* ppVehicle);
+void sub_82595228(CCarController* pThis);
+float cWheelGroup_Sub_824A72B8(char* pThis);
+void sub_82594790(CCarController* pThis, float fDistance, int* pnPoint, float* pfT);
+void sub_82594BE8(CCarController* pThis, const Fun_Runtime::Vec3* pPoint, float* pfHeading, float* pfInput);
+void sub_825955F0(CCarController* pThis, char* pA, char* pB, float f1, float f2, float f3);
+float sub_82599540(char* pState, float* pfZero);
+double sub_82AB66E8(double dValue);
+extern unsigned char g_b82BA73FD;        // retail 82BA73FD
+extern float g_f82BA8F38;                // retail 82BA8F38
+void sub_82594F88(CCarController* pThis, float* pfA, float* pfB);
+void sub_825995A0(char* pOut, char* pState, int nFlag);
+extern float g_f82C63D60;                // retail 82C63D60
+extern float g_f82C63D68;                // retail 82C63D68
+extern float g_f82CFF2BC;                // retail 82CFF2BC
+
+void CCarController::Unknown825944E0(float* pfInput, float* pfA, float* pfB)
+{
+    char* p = (char*)this;
+    __declspec(align(16)) float afSpeedSq[4];
+    __vector4 vVelocity = sub_82598E80(p + 0x108).v;
+    __stvx(__vmsum3fp(vVelocity, vVelocity), afSpeedSq, 0);
+
+    if (*(float*)(p + 0x9AC) == g_f82C63D5C && afSpeedSq[0] < g_f82C63D60)
+    {
+        *pfA = g_f82C63D5C;
+        *pfB = g_f82C63D5C;
+        return;
+    }
+
+    sub_82595228(this);
+    *(float*)(p + 0x97C) = *(float*)(p + 0xA9C) * *(float*)(p + 0x980);
+    *(float*)(p + 0xA30) = 0.25f;
+    *(float*)(p + 0x96C) = -*(float*)(p + 0xAA0) * *(float*)(p + 0x970);
+    *(float*)(p + 0x99C) = cWheelGroup_Sub_824A72B8(*(char**)(*(char**)(p + 0x108) + 0x146C));
+    Unknown82594938(pfInput);
+
+    *(float*)(p + 0xA40) = -g_f82C63D60;
+    int nSlow = (*(float*)(p + 0x978) < -0.5f) + (*(float*)(p + 0x978) < 0.1f);
+    if (nSlow > 0)
+        *(float*)(p + 0xA40) = *(float*)(p + 0x990) / g_f82C63D68 * (float)(3 - nSlow) * *(float*)(p + 0xA48);
+
+    sub_82594F88(this, pfA, pfB);
+    Unknown825942F0(*pfInput, pfA, pfB);
+
+    *(float*)(p + 0x994) = g_f82C63D60;
+    if (*(unsigned char*)(p + 0x9A2) != 0)
+    {
+        float fLimit = g_f82CFF2BC - *(float*)(p + 0x99C);
+        const float fMin = 0.1f;
+        *(float*)(p + 0xA4C) = fLimit > g_f82C63D60 ? g_f82C63D60 : (fLimit < fMin ? fMin : fLimit);
+    }
+    else
+    {
+        *(float*)(p + 0xA4C) = g_f82C63D60;
+    }
+
+    // ORIGINAL BUG: the clamped input loses its sign
+    if (fabsf(*pfInput) > fabsf(g_f82C63D60) * *(float*)(p + 0xA4C))
+        *pfInput = g_f82C63D60;
+
+    float fSlip = *(float*)(p + 0x99C);
+    float fBlend = fSlip > g_f82C63D60 ? g_f82C63D60 : (fSlip < g_f82C63D5C ? g_f82C63D5C : fSlip);
+
+    char* pWheels = *(char**)(*(char**)(p + 0x108) + 0x146C);
+    *(float*)(pWheels + 0x208) = (*(float*)(p + 0xA00) * fBlend + 1.0f) * g_f82C63D60 + *(float*)(p + 0xAA4) * fBlend;
+    *(float*)(pWheels + 0x204) = (*(float*)(p + 0x9FC) * fBlend + 1.0f) * g_f82C63D60 + *(float*)(p + 0xAA4) * fBlend;
+
+    *(float*)(p + 0x9E0) = *pfInput;
+    *(float*)(p + 0x9E4) = *pfA;
+    *(float*)(p + 0x9E8) = *pfB;
+    *(float*)(p + 0x9EC) = *(float*)(p + 0x98C);
+    sub_825995A0(p + 0x900, p + 0x9C0, 1);
+    *(unsigned char*)(p + 0x9A1) = 1;
+}
+
+// retail 825942F0 - PROVISIONAL name: caps the throttle while a hard steer is held at speed, derives the drift
+// amount (+0xAA4) and filters the brake against its previous value (+0x9E8)
+void CCarController::Unknown825942F0(float fInput, float* pfA, float* pfB)
+{
+    char* p = (char*)this;
+    float fCap = g_f82C63D60;
+    if (*(float*)(p + 0x978) < 0.1f)
+        fCap = *(float*)(p + 0xA3C);
+
+    if (fabsf(fInput) > fabsf(*(float*)(p + 0x994)) * 0.75f && *(float*)(p + 0x98C) > 10.0f)
+    {
+        float fSlip = *(float*)(p + 0x99C);
+        float fFloor = *(float*)(p + 0xA30);
+        float fLimit = fFloor > 1.25f - fSlip ? fFloor : 1.25f - fSlip;
+        if (!(fCap < fLimit))
+            fCap = fFloor > 1.25f - fSlip ? fFloor : 1.25f - fSlip;
+    }
+
+    float fOnset = *(float*)(p + 0xA50);
+    if (fOnset > g_f82C63D5C && *(float*)(p + 0x99C) > fOnset)
+    {
+        float fTop = fOnset + g_f82C63D60;
+        float fSlip = *(float*)(p + 0x99C);
+        float fFloor = *(float*)(p + 0xA30);
+        float fLimit = fFloor > fTop - fSlip ? fFloor : fTop - fSlip;
+        if (!(fCap < fLimit))
+            fCap = fFloor > fTop - fSlip ? fFloor : fTop - fSlip;
+    }
+
+    *pfA = *pfA > fCap ? fCap : (*pfA < g_f82C63D5C ? g_f82C63D5C : *pfA);
+
+    if (*(unsigned char*)(p + 0xAC4) != 0)
+        return;
+
+    if (*(unsigned char*)(p + 0x9A3) != 0 && *pfB > 0.0f)
+    {
+        float fDrift = *(float*)(p + 0x99C) * 2.0f;
+        *(float*)(p + 0xAA4) = fDrift > g_f82C63D60 ? g_f82C63D60 : (fDrift < g_f82C63D5C ? g_f82C63D5C : fDrift);
+    }
+    else
+    {
+        *(float*)(p + 0xAA4) = g_f82C63D5C;
+    }
+
+    float fPrevious = *(float*)(p + 0x9E8);
+    if (*pfB > fPrevious)
+        *pfB = (g_f82C63D60 - 0.25f) * fPrevious + *pfB * 0.25f;
+    else
+        *pfB = (g_f82C63D60 - 0.5f) * fPrevious + *pfB * 0.5f;
+}
+
+// retail 82594938 - PROVISIONAL name: advances the look-ahead distance (+0x8C8), samples the route point and
+// direction there, steers towards it and, with the learning flags set, records the steering response
+void CCarController::Unknown82594938(float* pfInput)
+{
+    char* p = (char*)this;
+    *(unsigned char*)(p + 0x8E8) = 0;
+    *(float*)(p + 0xA18) = *(float*)(p + 0xA14) / *(float*)(p + 0xA10);
+    *(float*)(p + 0xA1C) = 2.0f / *(float*)(p + 0xA18);
+    float fAhead = *(float*)(p + 0xA24) * *(float*)(p + 0xA1C);
+    float afHeading[2] = { 0.0f, 0.0f };
+
+    float fMax = *(float*)(p + 0x93C);
+    *(float*)(p + 0x938) = fAhead > fMax ? fMax : (fAhead < g_f82C63D5C ? g_f82C63D5C : fAhead);
+    float fDistance = *(float*)(p + 0x98C) * *(float*)(p + 0x938);
+    float fUpper = *(float*)(p + 0xA2C);
+    float fLower = *(float*)(p + 0xA28);
+    *(float*)(p + 0x8C8) = fDistance > fUpper ? fUpper : (fDistance < fLower ? fLower : fDistance);
+    float fAgain = *(float*)(p + 0x8C8);
+    *(float*)(p + 0x8C8) = fAgain > fUpper ? fUpper : (fAgain < fLower ? fLower : fAgain);
+
+    int nPoint;
+    float fT;
+    sub_82594790(this, *(float*)(p + 0x8C8), &nPoint, &fT);
+    *(int*)(p + 0x8F0) = nPoint;
+    VehicleController::cRouteData* pRoute = (VehicleController::cRouteData*)(p + 0x120);
+    Fun_Runtime::Vec3 vPoint = pRoute->RetInterpolatedPoint(fT, nPoint);
+    Fun_Runtime::Vec3 vDirection = pRoute->RetDirection(nPoint, 1);
+    sub_825995A0((char*)&vDirection, (char*)afHeading, 1);
+    sub_82594BE8(this, &vPoint, afHeading, pfInput);
+
+    if (*(unsigned char*)(p + 0x9A0) == 0 || g_b82BA73FD == 0 || *(unsigned char*)(p + 0x9A1) == 0 ||
+        *(float*)(p + 0x9E0) == g_f82C63D5C)
+        return;
+
+    float afZero[2] = { 0.0f, 0.0f };
+    sub_825995A0(p + 0x900, (char*)afZero, 1);
+    double dAngle = sub_82AB66E8(sub_82599540(p + 0x9C0, afZero));
+    float fAngle = (float)dAngle;
+    if (*(float*)(p + 0x99C) >= *(float*)(p + 0xA0C))
+        return;
+
+    float fSteer = *(float*)(p + 0x9E0);
+    if (fSteer * fAngle > g_f82C63D5C && fabsf(fSteer) > g_f82BA8F38 && fabsf(fSteer) < 0.5f)
+    {
+        float fSquare = fSteer * fSteer;
+        float fRate = fSteer / *(float*)(p + 0x8C4) * fAngle;
+        *(unsigned char*)(p + 0x8E8) = 1;
+        sub_825955F0(this, p + 0x948, p + 0x958, *(float*)(p + 0x98C) * 0.2f, fRate, fSquare);
+        if (*(float*)(p + 0x9EC) >= 15.0f && *(float*)(p + 0x9EC) <= 40.0f)
+        {
+            *(float*)(p + 0xA14) = *(float*)(p + 0xA14) + fRate;
+            *(float*)(p + 0xA10) = *(float*)(p + 0xA10) + fSquare;
+        }
+    }
 }

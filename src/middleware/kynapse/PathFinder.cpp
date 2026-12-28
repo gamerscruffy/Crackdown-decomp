@@ -431,3 +431,29 @@ extern "C" int CPathFinder_Slot8_82A3CC70(char* p, const float* pPoint, char* pO
     }
     return 1;
 }
+
+// retail 82A1D418: CPathFinder vtable 82054CC0 slot 12 (PROVISIONAL name): sets the refresh period and next-update time.
+void CPathFinder_Slot12_82A1D418(char* pThis, float fPeriod, float fDelay)
+{
+    if (fPeriod < 0.0f)
+        *(float*)(pThis + 0x14) = (g_pKynapseTimer ? g_pKynapseTimer[3] : 0.0f) * *(const float*)0x82000BAC;
+    else
+        *(float*)(pThis + 0x14) = fPeriod;
+    float fStored = *(float*)(pThis + 0x14);
+    if (fDelay < fStored)
+        *(float*)(pThis + 0x18) = (g_pKynapseTimer ? g_pKynapseTimer[3] : 0.0f) * *(const float*)0x82000BAC + fStored;
+    else
+        *(float*)(pThis + 0x18) = fDelay;
+}
+
+// retail 82A3A070: vtable 82054CC0 slot 16 (PROVISIONAL name): CPathFinder: a finished path without error.
+bool CPathFinder_Slot16_82A3A070(const char* pThis)
+{
+    return *(const unsigned char*)(pThis + 0xB8) == 1 && *(const unsigned char*)(pThis + 0xBA) == 0;
+}
+
+// retail 82A3A640: vtable 82054CC0 slot 19 (PROVISIONAL name): forwards the two points past their headers to slot 0x50.
+void CPathFinder_Slot19_82A3A640(char* pThis, char* pFrom, char* pTo)
+{
+    (*(void (**)(char*, char*, char*))(*(char**)pThis + 0x50))(pThis, pFrom + 4, pTo + 4);
+}

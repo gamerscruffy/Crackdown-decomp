@@ -830,3 +830,29 @@ void cGenericVehicleAgent_Slot3_821B10C8(char* pThis)
     *pCount = *pCount + 2;
     *pSum = ((double)*(float*)(pThis + 0xF4) + fLeft) + *pSum;
 }
+
+extern void* Vtbl_8207EC24[];
+
+// retail 821AB7E0. PROVISIONAL name: posts a type-0x6B event carrying the vehicle's id (+0x9D8 -> +0x94)
+void cGenericVehicleAgent_PostVehicleEvent_821AB7E0(char* pThis)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = static_cast<char*>(sub_82140960(g_AIEventPool_82BACF90, 0x48));
+        if (pEvt)
+        {
+            char* pVehicle = *reinterpret_cast<char**>(pThis + 0x98);
+            char* pSource = pVehicle ? pVehicle + 0x20 : 0;
+            sub_8213FE38(pEvt, 0x6B, pSource);
+            *reinterpret_cast<void***>(pEvt) = Vtbl_8207EC24;
+            *reinterpret_cast<void***>(pEvt + 0x14) = Vtbl_8207C2F0;
+            *reinterpret_cast<void***>(pEvt + 0x1C) = Vtbl_820C49A0;
+            char* pBase = pSource ? pSource - 0x20 : 0;
+            int nId = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pBase + 0x9D8) + 0x94);
+            *reinterpret_cast<unsigned char*>(pEvt + 0x44) = 1;
+            *reinterpret_cast<int*>(pEvt + 0x40) = nId;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+}

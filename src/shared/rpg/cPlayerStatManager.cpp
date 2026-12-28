@@ -108,3 +108,72 @@ bool cPlayerStatManager_Element_Load_825492A8(char* pThis, SaveGame::cLoadStream
 {
     return sub_8254CCE0(pStream, pThis + 0x1C, 4);
 }
+
+// retail 825456E0 (PROVISIONAL name): constructor of the stat set with vtable 820C7748 (one of cPlayerStatManager's
+// five buffers): four stat entries and the vector of pointers to them at +4.
+extern char Vtbl_820C7740[];                     // retail 820C7740 (stat entry)
+extern const __vector4 g_v8306F480;              // retail 8306F480
+extern void sub_8254A028(void* pVector, unsigned nSize, void* pValue); // retail 8254A028 (vector<T*>::resize)
+
+static __forceinline void StatEntryInit(char* pEntry, int nId, int nType)
+{
+    *reinterpret_cast<char**>(pEntry) = Vtbl_820C7740;
+    *reinterpret_cast<int*>(pEntry + 4) = nId;
+    *reinterpret_cast<int*>(pEntry + 8) = nType;
+    *reinterpret_cast<int*>(pEntry + 0xC) = 0;
+    *reinterpret_cast<int*>(pEntry + 0x10) = 0;
+    *reinterpret_cast<int*>(pEntry + 0x14) = 0;
+    *reinterpret_cast<int*>(pEntry + 0x18) = 0;
+}
+
+void cPlayerStatManager_StatSet_Ctor_825456E0(char* p)
+{
+    *reinterpret_cast<int*>(p + 8) = 0;
+    *reinterpret_cast<int*>(p + 0xC) = 0;
+    *reinterpret_cast<int*>(p + 0x10) = 0;
+    *reinterpret_cast<char**>(p) = Vtbl_820C7748;
+    StatEntryInit(p + 0x14, 0xC, 1);
+    StatEntryInit(p + 0x30, 9, 7);
+    StatEntryInit(p + 0x50, 10, 5);
+    *reinterpret_cast<int*>(p + 0x70) = 0;
+    *reinterpret_cast<int*>(p + 0x74) = 0;
+    *reinterpret_cast<int*>(p + 0x78) = 0;
+    *reinterpret_cast<__vector4*>(p + 0x70) = g_v8306F480;
+    p[0x80] = 0;
+    StatEntryInit(p + 0x90, 0xB, 5);
+    *reinterpret_cast<int*>(p + 0xAC) = 0;
+    p[0xB0] = 0;
+    sub_8254A028(p + 4, 4, 0);
+    (*reinterpret_cast<char***>(p + 8))[0] = p + 0x30;
+    (*reinterpret_cast<char***>(p + 8))[1] = p + 0x50;
+    (*reinterpret_cast<char***>(p + 8))[2] = p + 0x90;
+    (*reinterpret_cast<char***>(p + 8))[3] = p + 0x14;
+}
+
+// retail 8256A5E8. PROVISIONAL name: fold the current value (+0xC) into a stat's average (+0x10) and best (+0x18); flags at +8
+void cPlayerStatManager_Sample_8256A5E8(char* pThis)
+{
+    int nCount = *(int*)(pThis + 0x14);
+    if (nCount == 0) {
+        float fValue = *(float*)(pThis + 0xC);
+        *(float*)(pThis + 0x18) = fValue;
+        *(float*)(pThis + 0x10) = fValue;
+        *(int*)(pThis + 0x14) = 1;
+        return;
+    }
+    unsigned int nFlags = *(unsigned int*)(pThis + 8);
+    *(int*)(pThis + 0x14) = nCount + 1;
+    if (nFlags & 4) {
+        if (*(float*)(pThis + 0xC) > *(float*)(pThis + 0x18)) {
+            *(float*)(pThis + 0x18) = *(float*)(pThis + 0xC);
+        }
+    } else if (nFlags & 8) {
+        if (*(float*)(pThis + 0x18) > *(float*)(pThis + 0xC)) {
+            *(float*)(pThis + 0x18) = *(float*)(pThis + 0xC);
+        }
+    }
+    if (nFlags & 2) {
+        float fInv = 1.0f / (float)(nCount + 1);
+        *(float*)(pThis + 0x10) = (float)nCount * *(float*)(pThis + 0x10) * fInv + *(float*)(pThis + 0xC) * fInv;
+    }
+}

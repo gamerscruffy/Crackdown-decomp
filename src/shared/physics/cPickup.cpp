@@ -222,3 +222,66 @@ void cPickup_Slot0_824F2060(char* pThis, unsigned nFlags)
 {
     sub_824EFE68(pThis - 0x40, nFlags);
 }
+
+extern char* sub_824EFA08(char* pThis, __int64* pPos, int* pX, int* pY); // retail 824EFA08
+extern void sub_824EF368(char* pThis, int x, int y);                     // retail 824EF368
+extern char* g_pUnknown82DE3F3C;                                         // retail 82DE3F3C
+
+// retail 824EF260: PROVISIONAL name; visits the pickup grid cell under the player and its eight neighbours.
+void cPickup_VisitNeighbourCells_824EF260(char* pThis)
+{
+    if (g_pUnknown82DE3F3C == 0)
+        return;
+    char* pXform = *(char**)(g_pUnknown82DE3F3C + 0x163C) + 0x110;
+    if (pXform == 0)
+        return;
+    __int64 aPos[2];
+    aPos[0] = *(__int64*)(pXform + 0x30);
+    aPos[1] = *(__int64*)(pXform + 0x38);
+    int x;
+    int y;
+    sub_824EF368(sub_824EFA08(pThis, aPos, &x, &y), x, y);
+    sub_824EF368(pThis, x + 1, y);
+    sub_824EF368(pThis, x - 1, y);
+    sub_824EF368(pThis, x, y + 1);
+    sub_824EF368(pThis, x, y - 1);
+    sub_824EF368(pThis, x + 1, y + 1);
+    sub_824EF368(pThis, x + 1, y - 1);
+    sub_824EF368(pThis, x - 1, y + 1);
+    sub_824EF368(pThis, x - 1, y - 1);
+}
+
+struct sPickupSphere // PROVISIONAL name
+{
+    __declspec(align(16)) float m_afPos[4];
+    float m_fRadius;
+};
+extern int sub_82296698(char* pCar, sPickupSphere* pSphere); // retail 82296698
+
+// retail 824EF368: PROVISIONAL name; refreshes the visibility flags of the pickups in one grid cell.
+void cPickup_UpdateCell_824EF368(char* pThis, unsigned x, unsigned y)
+{
+    if (x >= 0x32 || y >= 0x32)
+        return;
+    char* pNode = *(char**)(pThis + (x * 0x32 + y + 0x3F2) * 4);
+    if (pNode == 0)
+        return;
+    char* pPlayer = g_pUnknown82DE3F3C;
+    char* pLocal = *(char**)(g_pUnknown82DE27E4 + 0x418) != 0 ? *(char**)(*(char**)(g_pUnknown82DE27E4 + 0x418) + 0x1DC) : 0;
+    int nFlag = 0x120 + (pLocal != pPlayer);
+    do
+    {
+        if (pNode[nFlag] != 0)
+        {
+            pNode[0x129] = 1;
+            sPickupSphere sphere;
+            sphere.m_afPos[0] = *(float*)(pNode + 0x110);
+            sphere.m_afPos[1] = *(float*)(pNode + 0x114) + 2.75f;
+            sphere.m_afPos[2] = *(float*)(pNode + 0x118);
+            sphere.m_fRadius = 5.0f;
+            if (sub_82296698(*(char**)(pPlayer + 0x163C), &sphere))
+                pNode[0x128] = 1;
+        }
+        pNode = *(char**)(pNode + 0x104);
+    } while (pNode != 0);
+}

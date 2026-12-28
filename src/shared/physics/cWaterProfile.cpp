@@ -260,3 +260,12 @@ void cWaterProfile_Slot0_824F1FF8(char* pThis, unsigned nFlags)
 {
     sub_82499680(pThis - 0x40, nFlags);
 }
+
+#include <xtl.h>
+
+// retail 82987F70: vtable 820B4CEC slot 11 (PROVISIONAL name): copies the two vectors at +0x70.
+void cWaterProfile_Slot11_82987F70(const char* pThis, char* pOut)
+{
+    __stvx(__lvx(pThis, 0x70), pOut, 0);
+    __stvx(__lvx(pThis, 0x80), pOut, 0x10);
+}

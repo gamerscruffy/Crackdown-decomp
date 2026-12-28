@@ -169,3 +169,26 @@ void HUD_cPrompt_RebuildFromText_823E0300(char* pThis, std::string* pText)
     sub_82400520(pList, &tmp);
     sub_823E0230(pThis, g_f820722DC);
 }
+
+extern float g_f82C43348; // retail 82C43348
+extern float g_f82C4334C; // retail 82C4334C
+
+// retail 823E0230: PROVISIONAL name; positions the prompt box and keeps it inside the title-safe area.
+void HUD_cPrompt_ClampPosition_823E0230(char* pThis)
+{
+    float fHeight = *(float*)(pThis + 0x170);
+    float fWidth = *(float*)(pThis + 0x16C);
+    float fY = g_f82C4334C - fHeight;
+    float fX = g_f82C43348 - fWidth * 0.5f;
+    *(pThis + 0xC) = 1;
+    if (fX - 12.0f < 40.0f)
+        fX = 52.0f;
+    if (fY - 12.0f < 40.0f)
+        fY = 52.0f;
+    if (fWidth + fX + 12.0f > 1240.0f)
+        fX = 1240.0f - (fWidth + 12.0f);
+    if (fHeight + fY + 12.0f > 680.0f)
+        fY = 680.0f - (fHeight + 12.0f);
+    *(float*)(pThis + 4) = fX;
+    *(float*)(pThis + 8) = fY;
+}

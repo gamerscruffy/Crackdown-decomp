@@ -1468,3 +1468,11 @@ SkipRefresh:
     }
     XL_cSessionSearch_Process_82423DF0(pThis);
 }
+
+// retail 82459AA0: XL_cSessionSearch vtable 820ACE6C slot 8 (PROVISIONAL name): calls the bound handler on its virtual base.
+void XL_cSessionSearch_Slot8_82459AA0(const char* pThis)
+{
+    const char* pObject = *(const char* const*)(pThis + 4);
+    int nAdjust = *(const int*)(*(const char* const*)(pObject + 0xC) + *(const int*)(pThis + 0x14));
+    (*(void (**)(const char*))(pThis + 0xC))(pObject + *(const int*)(pThis + 0x10) + nAdjust + 0xC);
+}

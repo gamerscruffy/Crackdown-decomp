@@ -4,6 +4,7 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Matrix.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
@@ -594,4 +595,82 @@ void* cCWSatchelCharge_Slot0_8236B9B8(char* pThis, unsigned nFlags)
 void* cCWSatchelCharge_Slot0_8236BA98(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8235E770(pThis - 0x2D0, nFlags);
+}
+
+// retail 8235EA00: cCWSatchelCharge vtable slot 25 (PROVISIONAL name): after the weapon update, moves the effect at +0x600 to the bone matrix, offset by a constant.
+extern int g_nUnknown_82DE2708;
+extern float g_f820722CC; // retail 820722CC
+extern float g_f820722DC; // retail 820722DC
+extern float g_f820EDC24; // retail 820EDC24
+extern float g_f820EDC28; // retail 820EDC28
+extern float g_f820EDC2C; // retail 820EDC2C
+extern void sub_82354B28(void* pThis);
+extern void sub_825B8BF8(void* pEffect, void* pHeader, float* pMatrix);
+struct sSatchelOffset { float x, y, z; sSatchelOffset() : x(g_f820EDC2C), y(g_f820EDC28), z(g_f820EDC24) {} };
+struct sSatchelEffectHeader { int nObject; char bFlag; };
+void cCWSatchelCharge_Slot25_8235EA00(char* pThis)
+{
+    sub_82354B28(pThis);
+    if (*(void**)(pThis + 0x600) == 0)
+        return;
+    static const sSatchelOffset s_Offset;
+    float fZero = g_f820722DC;
+    float fOne = g_f820722CC;
+    float aOffset[4][3] = {
+        { fOne, fZero, fZero },
+        { fZero, fOne, fZero },
+        { fZero, fZero, fOne },
+    };
+    for (int j = 0; j < 3; ++j)
+        aOffset[3][j] = aOffset[2][j] * s_Offset.z + aOffset[1][j] * s_Offset.y + aOffset[0][j] * s_Offset.x;
+    int nObject = *(int*)(pThis + 0x170);
+    char* pSlot = (char*)(g_nUnknown_82DE2708 * 0x340 + nObject);
+    unsigned int nIndex = (unsigned int)(-(int)(unsigned char)pSlot[0x330]);
+    float* pBone = 0;
+    if (nIndex < (unsigned char)pSlot[0x331])
+        pBone = *(float**)(pSlot + 0x10 + (nIndex + 0x38) * 4);
+    float aMatrix[4][4];
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 3; ++j)
+        {
+            float fValue = i == 3 ? aOffset[3][j] : 0.0f;
+            aMatrix[i][j] = pBone[i * 4 + 2] * aOffset[2][j] + (pBone[i * 4 + 1] * aOffset[1][j] + (pBone[i * 4] * aOffset[0][j] + fValue));
+        }
+    sSatchelEffectHeader header;
+    header.nObject = nObject;
+    header.bFlag = 0;
+    sub_825B8BF8(*(void**)(pThis + 0x600), &header, &aMatrix[0][0]);
+}
+
+struct sFlagList82A11A88 { int n0; int nCount; void** ppData; };
+
+// retail 82A11A88 (PROVISIONAL name; vtable 8207C66C slot 14): assignment of the enabled entries from another list.
+sFlagList82A11A88* cCWSatchelCharge_Slot14_82A11A88(sFlagList82A11A88* pThis, const sFlagList82A11A88* pOther)
+{
+    if (pOther != pThis)
+    {
+        for (int i = 0; i < pThis->nCount; ++i)
+        {
+            char* pSrc = (char*)pOther->ppData[i];
+            if (pSrc != 0 && pSrc[4] != 0)
+            {
+                void* pDst = pThis->ppData[i];
+                (*(void (***)(void*, void*))pDst)[1](pDst, pSrc);
+                ((char*)pThis->ppData[i])[4] = 1;
+            }
+        }
+    }
+    return pThis;
+}
+
+// retail 8235F398 - PROVISIONAL name: places the charge at its local matrix (+0x610) times pParent (virtual 0xAC), then virtual 0x64
+void cCWSatchelCharge_SetFromParent_8235F398(char* pThis, const Fun_Runtime::Mtx* pParent)
+{
+    Fun_Runtime::Mtx m;
+    m.m_Matrix = *(const XMMATRIX*)(pThis + 0x610);
+    m.TransformPost(*pParent);
+    Fun_Runtime::Mtx mOut;
+    mOut.m_Matrix = m.m_Matrix;
+    ((void(*)(void*, const Fun_Runtime::Mtx*))(*(void***)pThis)[0xAC / 4])(pThis, &mOut);
+    ((void(*)(void*))(*(void***)pThis)[0x64 / 4])(pThis);
 }

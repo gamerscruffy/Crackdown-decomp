@@ -8,6 +8,8 @@ extern const double g_dDefault_820ED4C0;          // retail 820ED4C0 (slope retu
 extern const float g_afDefaultDir_8306F480[];     // retail 8306F480 (x, y, z of the default direction)
 extern const float g_afConst_82C63D4C[];          // retail 82C63D4C ([5] = 82C63D60, scale applied to the turn terms)
 
+extern const float g_f820ED7F4;                   // retail 820ED7F4
+
 namespace VehicleController
 {
 
@@ -134,6 +136,34 @@ void cRouteData::DebugFormatPointIndices() const
         if (!(i < m_nNumPoints))
             break;
     }
+}
+
+// retail 82599010 - PROVISIONAL name: index of the point closest to vPos; with nHint >= 0 only points less than 20 indices
+// from nHint qualify. -1 when none does.
+int cRouteData::RetNearestPoint(const Fun_Runtime::Vec3& vPos, int nHint) const
+{
+    int nResult = -1;
+    int nAway = 0;
+    float fBest = g_f820ED7F4;
+    for (int i = 0; i < m_nNumPoints; ++i)
+    {
+        if (nHint >= 0)
+        {
+            nAway = i - nHint;
+            if (nHint - i >= 0)
+                nAway = nHint - i;
+        }
+        Fun_Runtime::Vec3 vPoint = RetPoint(i);
+        XMVECTOR vDiff = XMVectorSubtract(vPos.m_Vector, vPoint.m_Vector);
+        float fDistSq;
+        XMStoreScalar(&fDistSq, XMVector3Dot(vDiff, vDiff));
+        if (fDistSq < fBest && nAway < 0x14)
+        {
+            fBest = fDistSq;
+            nResult = i;
+        }
+    }
+    return nResult;
 }
 
 } // namespace VehicleController

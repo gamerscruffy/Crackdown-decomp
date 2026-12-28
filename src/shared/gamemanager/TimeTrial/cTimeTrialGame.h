@@ -32,6 +32,7 @@ public:
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
     virtual const char* RetName() const;
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
+    virtual void Virtual_124(); // +0x124 retail 8238FE78
     virtual void Virtual_134(); // +0x134 retail 8238FD70
     void Unknown8238FC00(); // retail 8238FC00 PROVISIONAL name (vtable slot not evidenced): lazily caches the timer's +0x20 into m_nUnknown2C4
     // retail 8238FC20. Builds the class descriptor on first use: class ID 258, size 0x2E0.

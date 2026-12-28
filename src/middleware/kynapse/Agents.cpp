@@ -110,7 +110,7 @@ CWanderAgent* CWanderAgent::Create(void* pParam)
     return new CWanderAgent(pParam);
 }
 
-// Constructor 82A08808 (not decompiled yet).
+// Constructor 82A08808.
 class CPathWayAgent
 {
 public:
@@ -151,7 +151,7 @@ void* CPathWayAgent_DeletingDtor(void* pThis, unsigned nFlags)
     return pThis;
 }
 
-// Constructor 82A0A908 (not decompiled yet).
+// Constructor 82A0A908.
 class CGotoAgent
 {
 public:
@@ -163,6 +163,18 @@ public:
 
     unsigned char m_Unknown00[0x24];
 };
+
+// retail 82A0A908 (PROVISIONAL layout: offsets from the constructor only)
+CGotoAgent::CGotoAgent(void* pParam)
+{
+    char* p = (char*)this;
+    sub_82A1E968(this, pParam);
+    *(void***)this = g_CGotoAgentVtbl;
+    *(int*)(p + 0xC) = 0;
+    *(float*)(p + 0x14) = 0.0f;
+    *(float*)(p + 0x18) = 0.0f;
+    *(float*)(p + 0x1C) = 0.0f;
+}
 
 // retail 82A0ABF8 (PROVISIONAL name): true when the target pointer (+0xC) is set.
 bool CGotoAgent::HasTarget() const
@@ -2123,7 +2135,7 @@ extern "C" int sub_82A1EA10(void* pThis)
 }
 
 extern "C" void sub_82A19AA0(void* pArg, void* pThis);                     // retail 82A19AA0
-extern "C" void sub_82A19A00(void* pArg, void* pThis);                     // retail 82A19A00
+extern "C" void kyFilter_AddNode_82A19A00(void* pArg, void* pThis);                     // retail 82A19A00
 extern "C" void sub_82A15320(void* pOwner, void* pIterator);               // retail 82A15320
 extern "C" void sub_82A1C280(void* pOut, void* pList, void* pValue, void* pIterator); // retail 82A1C280
 extern "C" void* g_apNodeIteratorVtbl_8207CAEC[];                          // retail 8207CAEC
@@ -2134,10 +2146,55 @@ struct sNodeIterator
     char* m_pNode;
 };
 
+extern "C" void* g_apNodeIteratorVtbl_82054D54[];                          // retail 82054D54
+struct KyList_82A06770 { virtual void* Destroy(int nFlag) = 0; };
+extern "C" void* sub_82A06770(void* pMem, void* pParam);                   // retail 82A06770
+extern "C" void sub_82A196C0(void* pOut, void* pList, void* pValue, void* pIterator); // retail 82A196C0 (list insert)
+
+// retail 82A19A00 (PROVISIONAL name): adds pItem to the list at pOwner+0x2C, replacing a full list with one twice the size.
+extern "C" void kyFilter_AddNode_82A19A00(void* pOwner, void* pItem)
+{
+    char* p = (char*)pOwner;
+    void* pValue = pItem;
+    char* pList = *(char**)(p + 0x2C);
+    int nCapacity = *(int*)(pList + 0x18);
+    if (*(int*)(pList + 0x14) == nCapacity)
+    {
+        if (pList)
+        {
+            ((KyList_82A06770*)pList)->Destroy(1);
+            *(void**)(p + 0x2C) = 0;
+        }
+        void* pMem = sub_82185520(0x1C);
+        *(void**)(p + 0x2C) = pMem ? sub_82A06770(pMem, (void*)(nCapacity << 1)) : 0;
+    }
+    sNodeIterator it;
+    char out[8];
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    it.m_pNode = 0;
+    sub_82A196C0(out, *(void**)(p + 0x2C), &pValue, &it);
+}
+
+// retail 82A19AA0 (PROVISIONAL name): removes the node holding pItem from the list at pOwner+0x2C.
+extern "C" void kyFilter_RemoveNode_82A19AA0(void* pOwner, void* pItem)
+{
+    char* pList = *(char**)((char*)pOwner + 0x2C);
+    sNodeIterator it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    for (it.m_pNode = *(char**)(pList + 8); it.m_pNode != 0; it.m_pNode = *(char**)(it.m_pNode + 0xC))
+    {
+        if (*(void**)(it.m_pNode + 4) == pItem)
+        {
+            sub_82A15320(pList, &it);
+            return;
+        }
+    }
+}
+
 // retail 82A1F330 (filter vtable 82054188 slot 3): detaches pArg, then removes its node from the list at this+8 -> +8.
 extern "C" void sub_82A1F330(void* pThis, void* pArg)
 {
-    sub_82A19AA0(pArg, pThis);
+    kyFilter_RemoveNode_82A19AA0(pArg, pThis);
     char* pList = *(char**)((char*)pThis + 8);
     sNodeIterator it;
     it.m_pVtbl = g_apNodeIteratorVtbl_8207CAEC;
@@ -2164,6 +2221,215 @@ extern "C" int sub_82A1F110(void* pThis, void* pArg)
     sNodeIterator out;
     sub_82A1C280(&out, pList, &pValue, &it);
     out.m_pVtbl = g_apNodeIteratorVtbl_8207CAEC;
-    sub_82A19A00(pArg, pThis);
+    kyFilter_AddNode_82A19A00(pArg, pThis);
     return 1;
+}
+
+// retail 82A08808 (PROVISIONAL layout: offsets from the constructor only)
+CPathWayAgent::CPathWayAgent(void* pParam)
+{
+    char* p = (char*)this;
+    sub_82A1E968(this, pParam);
+    *(void***)this = g_CPathWayAgentVtbl;
+    float f = 0.0f;
+    *(float*)(p + 0x3C) = f;
+    *(int*)(p + 0xC) = 0;
+    *(float*)(p + 0x40) = f;
+    *(int*)(p + 0x10) = 0;
+    *(float*)(p + 0x50) = f;
+    *(int*)(p + 0x18) = 0;
+    *(float*)(p + 0x58) = f;
+    *(int*)(p + 0x1C) = 0;
+    *(float*)(p + 0x60) = f;
+    for (int i = 0x20; i <= 0x38; i += 4)
+        *(int*)(p + i) = 0;
+    *(int*)(p + 0x44) = 0;
+    *(int*)(p + 0x48) = 0;
+    p[0x4C] = 1;
+    p[0x4D] = 1;
+    p[0x4E] = 0;
+    p[0x4F] = 0;
+    p[0x54] = 0;
+    p[0x5C] = 0;
+}
+
+extern const float Glob_82D224A8[3];   // retail 82D224A8 (zero vector)
+
+// retail 82A05A40 (PROVISIONAL name): CShootAgent constructor (vtable 820532D0).
+void* CShootAgent_Ctor_82A05A40(char* p, void* pParam)
+{
+    sub_82A1E968(p, pParam);
+    float f = 0.0f;
+    *(float*)(p + 0x24) = f;
+    *(float*)(p + 0x28) = f;
+    *(float*)(p + 0x2C) = f;
+    *(float*)(p + 0x30) = f;
+    *(unsigned*)p = 0x820532D0;
+    *(int*)(p + 0xC) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(float*)(p + 0x34) = Glob_82D224A8[0];
+    *(float*)(p + 0x38) = Glob_82D224A8[1];
+    *(float*)(p + 0x3C) = Glob_82D224A8[2];
+    *(float*)(p + 0x40) = f;
+    *(float*)(p + 0x44) = f;
+    *(float*)(p + 0x48) = f;
+    *(float*)(p + 0x50) = f;
+    *(float*)(p + 0x54) = f;
+    *(float*)(p + 0x58) = f;
+    *(int*)(p + 0x5C) = 0;
+    *(float*)(p + 0xAC) = 0.5f;
+    *(int*)(p + 0x60) = 0;
+    *(float*)(p + 0xBC) = f;
+    *(int*)(p + 0x64) = 0;
+    *(int*)(p + 0x68) = 0;
+    *(int*)(p + 0x6C) = 0;
+    *(int*)(p + 0x70) = 0;
+    p[0xB0] = 0x14;
+    *(int*)(p + 0xB4) = 0;
+    p[0xB8] = 0x14;
+    *(int*)(p + 0xC0) = 0;
+    *(float*)(p + 0xC8) = f;
+    *(float*)(p + 0xCC) = f;
+    *(float*)(p + 0xD0) = f;
+    return p;
+}
+
+// retail 82A05B30 (PROVISIONAL name): CShootAgent destructor body; deletes the two owned objects (+0xC0, +0xB4).
+void CShootAgent_DtorBody_82A05B30(int* p)
+{
+    void* pOwned = (void*)p[0x30];
+    *(unsigned*)p = 0x820532D0;
+    if (pOwned && pOwned)
+    {
+        (*(void (***)(void*, int))pOwned)[0](pOwned, 1);
+        p[0x30] = 0;
+    }
+    pOwned = (void*)p[0x2D];
+    if (pOwned && pOwned)
+    {
+        (*(void (***)(void*, int))pOwned)[0](pOwned, 1);
+        p[0x2D] = 0;
+    }
+    sub_82A1E988(p);
+}
+
+extern "C" void* sub_82A06770(void* pMem, void* pParam); // retail 82A06770 (0x1C list constructor)
+
+// retail 82A1F1E8 (PROVISIONAL name): composite filter (vtable 82054188) constructor: keeps a copy of the name and a new child list.
+void* kyCompositeFilter_Ctor_82A1F1E8(char* pThis, void* pParam, const char* pName)
+{
+    *(unsigned*)pThis = 0x82054188;
+    *(int*)(pThis + 0x10) = 0;
+    *(unsigned*)(pThis + 0xC) = 0x82054D54;
+    pThis[0x14] = 0;
+    if (!pName)
+    {
+        *(char**)(pThis + 4) = 0;
+    }
+    else
+    {
+        const char* q = pName;
+        while (*q++) {}
+        char* pCopy = (char*)sub_82185520((size_t)(q - pName));
+        *(char**)(pThis + 4) = pCopy;
+        char c;
+        do
+        {
+            c = *pName++;
+            *pCopy++ = c;
+        } while (c);
+    }
+    void* pList = sub_82185520(0x1C);
+    if (pList)
+        pList = sub_82A06770(pList, pParam);
+    *(void**)(pThis + 8) = pList;
+    return pThis;
+}
+
+// retail 82A1E0E0 (PROVISIONAL name): appends pItem to the list at pThis+8 when it is not full.
+extern "C" int kyList_TryAdd_82A1E0E0(void* pThis, void* pItem)
+{
+    char* p = (char*)pThis;
+    if (*(int*)(*(char**)(p + 8) + 0x18) == *(int*)(*(char**)(p + 8) + 0x14))
+        return 0;
+    void* pValue = pItem;
+    sNodeIterator it;
+    char out[8];
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    it.m_pNode = 0;
+    sub_82A196C0(out, *(void**)(p + 8), &pValue, &it);
+    return 1;
+}
+
+// retail 82A1E150 (PROVISIONAL name): removes pItem from the list at pThis+8.
+extern "C" int kyList_Remove_82A1E150(void* pThis, void* pItem)
+{
+    char* pList = *(char**)((char*)pThis + 8);
+    sNodeIterator it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    for (it.m_pNode = *(char**)(pList + 8); it.m_pNode != 0; it.m_pNode = *(char**)(it.m_pNode + 0xC))
+    {
+        if (*(void**)(it.m_pNode + 4) == pItem)
+        {
+            sub_82A15320(*(void**)((char*)pThis + 8), &it);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// retail 82A20B98 (PROVISIONAL name): pops the first value of entry nIndex's list (at +8 of the entry).
+extern "C" int kyList_PopEntry_82A20B98(char* pThis, unsigned nIndex)
+{
+    if (nIndex <= *(unsigned*)(pThis + 0x20))
+    {
+        char* pEntry = *(char**)(*(char**)(pThis + 0x18) + nIndex * 8 + 4);
+        sNodeIterator it;
+        it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+        it.m_pNode = *(char**)(pEntry + 0x10);
+        if (it.m_pNode != 0)
+        {
+            int nValue = *(int*)(it.m_pNode + 4);
+            sub_82A15320(pEntry + 8, &it);
+            return nValue;
+        }
+    }
+    return 0;
+}
+
+extern "C" void sub_82A2F758(void* pList, void* pIterator);     // retail 82A2F758
+
+// retail 82A301A8 (PROVISIONAL name): removes the node matching all three keys from the list at pThis+0x20.
+extern "C" void kyList_RemoveTriple_82A301A8(char* pThis, int nA, int nB, int nC)
+{
+    char* pList = *(char**)(pThis + 0x20);
+    sNodeIterator it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_82054D54;
+    for (it.m_pNode = *(char**)(pList + 8); it.m_pNode != 0; it.m_pNode = *(char**)(it.m_pNode + 0x14))
+    {
+        if (*(int*)(it.m_pNode + 4) == nA && *(int*)(it.m_pNode + 8) == nB && *(int*)(it.m_pNode + 0xC) == nC)
+        {
+            sub_82A2F758(pList, &it);
+            return;
+        }
+    }
+}
+
+// retail 82A09B58: vtable 820534D4 slot 11 (PROVISIONAL name): CHideAgent: a point index is set.
+extern "C" bool CHideAgent_Slot11_82A09B58(char* p)
+{
+    return *(int*)(p + 0x74) != -1;
+}
+
+// retail 82A0AEA8: vtable 820535C4 slot 11 (PROVISIONAL name): CFollowAgent: a target index is set.
+extern "C" bool CFollowAgent_Slot11_82A0AEA8(char* p)
+{
+    return *(int*)(p + 0x20) != -1;
+}
+
+// retail 82A05DB0: vtable 820532D0 slot 17 (PROVISIONAL name): CShootAgent: restarts the aim delay.
+extern "C" void CShootAgent_Slot17_82A05DB0(char* p)
+{
+    *(int*)(p + 0xC) = 0;
+    *(float*)(p + 0xA4) = *(float*)(p + 0x98) + g_fKynapseNow;
 }

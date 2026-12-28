@@ -310,3 +310,233 @@ void* cAgencyGarageDoor_Slot0_8252FD60(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8252E310(pThis - 0x1A0, nFlags);
 }
+
+extern char* sub_825042B0(); // retail 825042B0 cPlayer::RetFirstPlayer
+extern char* sub_82130998(); // retail 82130998 cPlayer::RetSecondPlayer
+extern void sub_824F83C0(char* pPlayer, char* pDoor);
+
+struct __declspec(align(16)) cGarageVec_
+{
+    float v[4];
+};
+
+class cGarageXform_
+{
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual cGarageVec_ GetPosition(); // slot 3
+};
+
+// retail 8252F170 (PROVISIONAL name): a player within 1.5 of the door (height halved) claims it.
+int cAgencyGarageDoor_CheckPlayers_8252F170(char* pThis)
+{
+    int nResult = 0;
+    for (int i = 0; i < 2; ++i)
+    {
+        char* pPlayer;
+        if (i == 0)
+            pPlayer = sub_825042B0();
+        else if (i == 1)
+            pPlayer = sub_82130998();
+        else
+            continue;
+        if (pPlayer == 0)
+            continue;
+        cGarageVec_ vPos = reinterpret_cast<cGarageXform_*>(pPlayer + 0x20)->GetPosition();
+        cGarageVec_ vDoor;
+        vDoor.v[0] = *(float*)(pThis + 0x950);
+        vDoor.v[1] = *(float*)(pThis + 0x954);
+        vDoor.v[2] = *(float*)(pThis + 0x958);
+        vDoor.v[3] = 1.0f;
+        cGarageVec_ vDelta;
+        __stvx(__vsubfp(__lvx(&vPos, 0), __lvx(&vDoor, 0)), &vDelta, 0);
+        cGarageVec_ vFlat = vDelta;
+        vFlat.v[1] *= 0.5f;
+        __vector4 vLen = __lvx(&vFlat, 0);
+        cGarageVec_ vDistSq;
+        __stvx(__vmsum3fp(vLen, vLen), &vDistSq, 0);
+        if (vDistSq.v[0] < 2.25f)
+        {
+            if (*(int*)(pThis + 0x940) != 0)
+            {
+                sub_824F83C0(pPlayer, 0);
+                nResult = 1;
+            }
+            else
+            {
+                if (*(char**)(pPlayer + 0x1520) == 0)
+                    sub_824F83C0(pPlayer, pThis);
+                nResult = 1;
+            }
+        }
+        else if (*(char**)(pPlayer + 0x1520) == pThis)
+        {
+            sub_824F83C0(pPlayer, 0);
+        }
+    }
+    return nResult;
+}
+
+extern unsigned char sub_8252F488(char* pThis);
+
+// retail 8252F2E8 (PROVISIONAL name): true while a player is within 22 of the door (height halved again); an open
+// door with nothing under it gives up after 5 seconds.
+int cAgencyGarageDoor_PlayerNear_8252F2E8(char* pThis)
+{
+    unsigned char bBlocked = sub_8252F488(pThis);
+    if (*(int*)(pThis + 0x940) != 0)
+    {
+        if (*(unsigned char*)(pThis + 0x961) != 0 && !bBlocked)
+            return 0;
+        if (!bBlocked)
+        {
+            if (*(float*)(pThis + 0x964) > 5.0f)
+                return 0;
+        }
+        else
+            *(float*)(pThis + 0x964) = 0.0f;
+    }
+    else
+        *(float*)(pThis + 0x964) = 0.0f;
+    for (int i = 0; i < 2; ++i)
+    {
+        char* pPlayer;
+        if (i == 0)
+            pPlayer = sub_825042B0();
+        else if (i == 1)
+            pPlayer = sub_82130998();
+        else
+            continue;
+        if (pPlayer == 0)
+            continue;
+        cGarageVec_ vPos = reinterpret_cast<cGarageXform_*>(pPlayer + 0x20)->GetPosition();
+        cGarageVec_ vDoor;
+        vDoor.v[0] = *(float*)(pThis + 0x8D0);
+        vDoor.v[1] = *(float*)(pThis + 0x8D4);
+        vDoor.v[2] = *(float*)(pThis + 0x8D8);
+        vDoor.v[3] = 1.0f;
+        float fHalf = 0.5f;
+        cGarageVec_ vDelta;
+        __stvx(__vmulfp(__vsubfp(__lvx(&vPos, 0), __lvx(&vDoor, 0)), __vspltw(__lvlx(&fHalf, 0), 0)), &vDelta, 0);
+        cGarageVec_ vFlat = vDelta;
+        vFlat.v[1] *= 0.5f;
+        __vector4 vLen = __lvx(&vFlat, 0);
+        cGarageVec_ vDistSq;
+        __stvx(__vmsum3fp(vLen, vLen), &vDistSq, 0);
+        if (vDistSq.v[0] < 121.0f)
+            return 1;
+    }
+    return 0;
+}
+
+// retail 8252EDA0: cAgencyGarageDoor tick update (PROVISIONAL name); state machine on +0x940.
+extern void sub_825184E8(void* pThis, float fDeltaTime); // cProp::TickUpdate
+extern void sub_82524490(char* pProp); // cPrismaticProp::SlideToMax
+extern void sub_82524528(char* pProp); // cPrismaticProp::SlideToMin
+extern unsigned char sub_8252E8A0(char* pThis);
+extern void cAgencyGarageDoor_RemoveNearby_8252EF20(char* pThis);
+extern unsigned char g_b82DE3F57; // retail 82DE3F57
+void cAgencyGarageDoor_TickUpdate_8252EDA0(char* pThis, float fDeltaTime)
+{
+    sub_825184E8(pThis, fDeltaTime);
+    void** pMember = *(void***)(pThis + 0x840);
+    if (pMember != 0)
+        ((void (*)(void*, void*))(*(void***)pMember)[2])(pMember, pThis + 0x840);
+    *(float*)(pThis + 0x964) += 0.033333335f;
+    cAgencyGarageDoor_CheckPlayers_8252F170(pThis);
+    unsigned char bBusy = (unsigned char)cAgencyGarageDoor_PlayerNear_8252F2E8(pThis);
+    switch (*(int*)(pThis + 0x940))
+    {
+    case 0:
+        g_b82DE3F57 = 0;
+        break;
+    case 2:
+        g_b82DE3F57 = 1;
+        sub_82524490(pThis);
+        *(int*)(pThis + 0x940) = 4;
+        break;
+    case 3:
+        if (sub_8252E8A0(pThis))
+        {
+            *(int*)(pThis + 0x940) = 2;
+        }
+        else
+        {
+            sub_82524528(pThis);
+            if (sub_8252F488(pThis))
+                *(int*)(pThis + 0x940) = 2;
+            if ((*(unsigned char (***)(char*))pThis)[0x4C8 / 4](pThis))
+            {
+                cAgencyGarageDoor_RemoveNearby_8252EF20(pThis);
+                *(unsigned char*)(pThis + 0x961) = 0;
+                *(int*)(pThis + 0x940) = 0;
+            }
+        }
+        break;
+    case 4:
+        if (!sub_8252F488(pThis) && !bBusy)
+            *(int*)(pThis + 0x940) = 3;
+        break;
+    }
+}
+
+#include "gameobjectmanager/GOMManager.h"
+
+extern Fun_Runtime::cClass* g_pClass_cProp;    // retail 830A771C (cProp.cpp)
+extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
+extern Fun_Runtime::cClass* g_pClass_830AB0EC; // retail 830AB0EC (class unidentified)
+extern void sub_82392140(void* pObj);          // retail 82392140 (cNonGameBase::Unknown82392140)
+
+// squared distance from pObject's transform to pTo (both ways round, as retail computes it)
+static __forceinline float GarageDistSq_(char* pObject, char* pTo, bool bFromObject)
+{
+    cGarageVec_ vPos = reinterpret_cast<cGarageXform_*>(pObject + 0x20)->GetPosition();
+    __vector4 v = bFromObject ? __vsubfp(__lvx(&vPos, 0), __lvx(pTo, 0)) : __vsubfp(__lvx(pTo, 0), __lvx(&vPos, 0));
+    cGarageVec_ vOut;
+    __stvx(__vmsum3fp(v, v), &vOut, 0);
+    return vOut.v[0];
+}
+
+// retail 8252EF20 (PROVISIONAL name): removes the props and vehicles that are nearer to the door's cached point
+// (+0x8D0) than the door itself is.
+void cAgencyGarageDoor_RemoveNearby_8252EF20(char* pThis)
+{
+    GOM::cGameObjectManager* pGOM = GOM::g_pGameObjectManager;
+    {
+        cManagerBase::tObjectList* pList = pGOM->RetObjectList(*g_pClass_cProp);
+        for (cManagerBase::tObjectList::iterator it = pList->begin(); it != pList->end();)
+        {
+            char* pObject = (char*)*it;
+            float fObject = GarageDistSq_(pObject, pThis + 0x8D0, true);
+            float fDoor = GarageDistSq_(pThis, pThis + 0x8D0, false);
+            char* pSub = (char*)*it + 0x34;
+            if (fObject < fDoor && !(*(unsigned char (**)(void*, void*))(*(char**)pSub + 4))(pSub, g_pClass_830AB0EC))
+            {
+                int nIndex = it - pList->begin();
+                sub_82392140(pObject);
+                it = pList->begin() + nIndex;
+            }
+            else
+                ++it;
+        }
+    }
+    {
+        cManagerBase::tObjectList* pList = GOM::g_pGameObjectManager->RetObjectList(*g_pClass_cVehicle);
+        for (cManagerBase::tObjectList::iterator it = pList->begin(); it != pList->end();)
+        {
+            char* pObject = (char*)*it;
+            float fObject = GarageDistSq_(pObject, pThis + 0x8D0, true);
+            float fDoor = GarageDistSq_(pThis, pThis + 0x8D0, false);
+            if (fObject < fDoor)
+            {
+                int nIndex = it - pList->begin();
+                sub_82392140(pObject);
+                it = pList->begin() + nIndex;
+            }
+            else
+                ++it;
+        }
+    }
+}

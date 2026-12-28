@@ -59,7 +59,7 @@ char* sub_821FA3D8();                  // the controller settings singleton
 extern char* g_pUnknown82DE3F4C;   // retail 82DE3F4C: the summoner settings (PROVISIONAL name)
 extern char g_Unknown830B6F58[];   // retail 830B6F58: the resource cache config
 void sub_823C3C68(void* pGameManager);                        // leaves the current level
-void sub_823C4728(void* pGameManager, const char* pLevel);     // selects a level
+void cGameSessionManager_SetName_823C4728(void* pGameManager, const char* pLevel);     // selects a level
 bool sub_823C5068(void* pGameManager);                         // loads it
 void sub_826A6168();
 void sub_8294EF20(void* pStream, const char* pFileName);     // hkOfstream constructor
@@ -995,7 +995,7 @@ void ConsoleCmd_open(void* /*pObject*/, wchar_t* pArgs)
         szLevel[n++] = (char)*p;
     szLevel[n] = '\0';
     sub_823C3C68(g_pUnknown82DE27E4);
-    sub_823C4728(g_pUnknown82DE27E4, szLevel);
+    cGameSessionManager_SetName_823C4728(g_pUnknown82DE27E4, szLevel);
     if (sub_823C5068(g_pUnknown82DE27E4))
         sub_826A6168();
 }

@@ -15,3 +15,14 @@ float hkVehicleDefaultAerodynamics_Slot4_829F0118(const char* pThis, float fSpee
     const float* p = (const float*)pThis;
     return p[5] * p[3] * p[2] * fSpeed * fSpeed * 0.5f;
 }
+
+// retail 829EFF88 (slot 9): statistics gathering.
+void hkVehicleDefaultAerodynamics_Slot9_829EFF88(char* pThis, void* pCollector)
+{
+    (*(void (***)(void*, int, int, void*))pCollector)[0](pCollector, 0, 1, pThis);
+    int nCapAndFlags = *(int*)(pThis + 0x90);
+    if (!(nCapAndFlags & 0x80000000))
+        (*(void (***)(void*, const char*, int, void*, int, int))pCollector)[1](
+            pCollector, "WheelParams", 1, *(void**)(pThis + 0x88), *(int*)(pThis + 0x8C) * 0x24, (nCapAndFlags & 0x3FFFFFFF) * 0x24);
+    (*(void (***)(void*))pCollector)[5](pCollector);
+}

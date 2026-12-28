@@ -310,3 +310,75 @@ char sub_8213CF08(char* pThis)
     pfn = *(tQuery*)(*(char**)pSub + 4);
     return pfn(pSub, g_8309820C);
 }
+
+namespace Fun_Runtime { class cClass; }
+extern const Fun_Runtime::cClass* g_pClass_8319BB3C; // retail 8319BB3C
+extern const Fun_Runtime::cClass* g_pClass_82E523F0; // retail 82E523F0
+extern const Fun_Runtime::cClass* g_pClass_830A771C; // retail 830A771C
+
+struct cResourceTyped_8213D000
+{
+    virtual void v0();
+    virtual bool IsA(const Fun_Runtime::cClass* pClass);
+};
+
+// retail 8213D000: PROVISIONAL name; true when the object at +0x34 is none of the excluded resource classes.
+bool cResourceHelper_IsAcceptedType_8213D000(char* pObject, bool bSkipFirst)
+{
+    cResourceTyped_8213D000* pTyped = (cResourceTyped_8213D000*)(pObject + 0x34);
+    if (bSkipFirst || !pTyped->IsA(g_pClass_8319BB3C))
+    {
+        if (!pTyped->IsA(g_pClass_82E523F0))
+            return !pTyped->IsA(g_pClass_830A771C);
+    }
+    return false;
+}
+
+extern const Fun_Runtime::cClass* g_pClass_8309E218; // retail 8309E218
+
+// retail 8213DD88: PROVISIONAL name; true unless a listed vehicle entry is still waiting to stream in.
+bool cResourceHelper_IsReady_8213DD88(char* pThis)
+{
+    if (*(int*)(pThis + 0xE0) == 0)
+        return true;
+    cResourceTyped_8213D000* pTyped = (cResourceTyped_8213D000*)(pThis + 0x34);
+    if (pTyped->IsA(g_pClass_8319BB3C))
+        return true;
+    if (pTyped->IsA(g_pClass_8309E218))
+    {
+        char** ppEnd = (char**)(pThis + 0xC30);
+        for (int i = 0; i < (int)((*ppEnd - (char*)ppEnd - 0x10) >> 2); i++)
+        {
+            char** pList = (char**)(pThis + 0xC40);
+            if (i < (int)((*ppEnd - (char*)ppEnd - 0x10) >> 2))
+            {
+                int nState = *(int*)(pList[i] + 0xBC);
+                if (nState != 0 && nState != 0x20 && *(int*)(nState + 0xC0) == 0)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 8213DEA8: PROVISIONAL name; lowest streaming level across the listed entries, starting from +0xE0.
+int cResourceHelper_GetLowestLevel_8213DEA8(char* pThis)
+{
+    int nLowest = *(int*)(pThis + 0xE0);
+    cResourceTyped_8213D000* pTyped = (cResourceTyped_8213D000*)(pThis + 0x34);
+    if (pTyped->IsA(g_pClass_8309E218))
+    {
+        char** ppEnd = (char**)(pThis + 0xC30);
+        for (int i = 0; i < (int)((*ppEnd - (char*)ppEnd - 0x10) >> 2); i++)
+        {
+            char** pList = (char**)(pThis + 0xC40);
+            if (i < (int)((*ppEnd - (char*)ppEnd - 0x10) >> 2))
+            {
+                int nState = *(int*)(pList[i] + 0xBC);
+                if (nState != 0 && nState != 0x20 && *(int*)(nState + 0xC0) < nLowest)
+                    nLowest = *(int*)(nState + 0xC0);
+            }
+        }
+    }
+    return nLowest;
+}

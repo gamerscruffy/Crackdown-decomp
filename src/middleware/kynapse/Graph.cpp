@@ -7,7 +7,10 @@
 
 extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
-// Constructor 82A2EB18 (not decompiled yet).
+extern "C" void* g_CPathCostDataVtbl[];  // retail vtable 82054724
+extern "C" void* g_CGraphGenDataVtbl[];  // retail vtable 820548B4
+
+// Constructor 82A2EB18.
 class CPathCostData
 {
 public:
@@ -18,13 +21,29 @@ public:
     unsigned char m_Unknown00[0x18];
 };
 
+// retail 82A2EB18 (PROVISIONAL layout: offsets from the constructor only)
+CPathCostData::CPathCostData(void* pParam)
+{
+    char* p = (char*)this;
+    *(float*)(p + 0x10) = 0.0f;
+    *(void**)(p + 4) = pParam;
+    *(void***)p = g_CPathCostDataVtbl;
+    *(int*)(p + 0x14) = 0;
+    int n = *(int*)((char*)pParam + 0x14);
+    *(int*)(p + 0xC) = n;
+    if (n)
+        *(void**)(p + 8) = sub_82185520(n * n);
+    else
+        *(int*)(p + 8) = 0;
+}
+
 // retail 82A2F3A0
 CPathCostData* CPathCostData::Create(void* pParam)
 {
     return new CPathCostData(pParam);
 }
 
-// Constructor 82A324E0 (not decompiled yet).
+// Constructor 82A324E0.
 class CGraphGenData
 {
 public:
@@ -34,6 +53,24 @@ public:
 
     unsigned char m_Unknown00[0x18];
 };
+
+// retail 82A324E0 (PROVISIONAL layout: offsets from the constructor only)
+CGraphGenData::CGraphGenData(void* pParam)
+{
+    char* p = (char*)this;
+    *(void**)(p + 4) = pParam;
+    *(void***)p = g_CGraphGenDataVtbl;
+    unsigned n = *(unsigned*)((char*)pParam + 0x14);
+    *(unsigned*)(p + 0xC) = n;
+    if (n < 10000)
+        *(unsigned*)(p + 0xC) = 10000;
+    n = *(unsigned*)((char*)pParam + 0x30);
+    *(unsigned*)(p + 0x14) = n;
+    if (n < 10000)
+        *(unsigned*)(p + 0x14) = 10000;
+    *(int*)(p + 8) = 0;
+    *(int*)(p + 0x10) = 0;
+}
 
 // retail 82A32790
 CGraphGenData* CGraphGenData::Create(void* pParam)
@@ -1285,4 +1322,248 @@ extern "C" int Kynapse_Slot12_82A31D88(char* pThis, int* pLink)
         KyDrawGraphLink82A31D88(pLink, 0, 0, 0xFF);
     }
     return 1;
+}
+
+extern "C" void sub_82A26818(void* pThis); // retail 82A26818 (base destructor body)
+extern int Glob_82D28450;                  // retail 82D28450
+
+// retail 82A37FE0 (PROVISIONAL name): CSeedPathObject destructor body (vtable 82054C30): releases the array at +0x188.
+void CSeedPathObject_DtorBody_82A37FE0(char* pThis)
+{
+    *(unsigned*)pThis = 0x82054C30;
+    Glob_82D28450 = 0;
+    int* pArray = *(int**)(pThis + 0x188);
+    if (pArray && pArray)
+    {
+        if (pArray[-1])
+            (*(void (***)(void*, int))pArray)[0](pArray, 3);
+        else
+            operator delete[](pArray - 1);
+        *(int**)(pThis + 0x188) = 0;
+    }
+    sub_82A26818(pThis);
+}
+
+extern "C" void sub_82A1E968(void* pThis, void* pParent);       // retail 82A1E968 (agent base constructor body)
+extern "C" char* sub_82A21240();                                // retail 82A21240
+extern "C" void sub_82A1A1B0(void* pKernel, void (*pfn)(), int nArg); // retail 82A1A1B0
+extern "C" void sub_82A1A1C0(void* pKernel, void (*pfn)(), int nArg); // retail 82A1A1C0
+extern "C" void sub_82A32CD8();                                 // retail 82A32CD8
+extern "C" void sub_82A32D80();                                 // retail 82A32D80
+extern char* Glob_82D1FF2C;                                     // retail 82D1FF2C (Kynapse kernel instance)
+extern unsigned Glob_82D28310;                                  // retail 82D28310
+extern void** Glob_82D28308;                                    // retail 82D28308
+extern char** Glob_82D2830C;                                    // retail 82D2830C
+extern void* Glob_82D28318;                                     // retail 82D28318
+extern void* Glob_82D2831C;                                     // retail 82D2831C
+
+// retail 82A341F8 (PROVISIONAL layout: offsets from the constructor only)
+CGraphGeneratorAgent::CGraphGeneratorAgent(void* pParam)
+{
+    char* p = (char*)this;
+    sub_82A1E968(this, pParam);
+    *(unsigned*)p = 0x820548E0;
+    static const int s_anZero[] = { 0x10, 0x14, 0x18, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0xDC, 0xE0,
+        0xE4, 0xEC, 0xF0, 0xF4, 0xF8, 0xFC, 0x100 };
+    for (int k = 0; k < sizeof(s_anZero) / sizeof(s_anZero[0]); k++)
+        *(float*)(p + s_anZero[k]) = 0.0f;
+    *(int*)(p + 0x70) = 0;
+    if (Glob_82D28310 == 0)
+    {
+        unsigned n = *(unsigned*)(sub_82A21240() + 0x400);
+        Glob_82D28310 = n;
+        if (n != 0)
+        {
+            Glob_82D28308 = (void**)sub_82185520(n > 0x3FFFFFFFu ? (unsigned)-1 : n << 2);
+            n = Glob_82D28310;
+            Glob_82D2830C = (char**)sub_82185520(n > 0x3FFFFFFFu ? (unsigned)-1 : n << 2);
+            for (unsigned i = 0; i < Glob_82D28310; i++)
+            {
+                Glob_82D28308[i] = 0;
+                char* pBuf = (char*)sub_82185520(0x400);
+                Glob_82D2830C[i] = pBuf;
+                Glob_82D2830C[i][0] = 0;
+            }
+        }
+    }
+    if (Glob_82D28318 == 0)
+    {
+        unsigned n = *(unsigned*)(Glob_82D1FF2C + 0x10);
+        Glob_82D28318 = sub_82185520(n > 0x3FFFFFFFu ? (unsigned)-1 : n << 2);
+        memset(Glob_82D28318, 0, *(unsigned*)(Glob_82D1FF2C + 0x10) << 2);
+        Glob_82D2831C = sub_82185520(*(unsigned*)(Glob_82D1FF2C + 0x10));
+        memset(Glob_82D2831C, 0, *(unsigned*)(Glob_82D1FF2C + 0x10));
+        sub_82A1A1B0(Glob_82D1FF2C, sub_82A32CD8, 0);
+        sub_82A1A1C0(Glob_82D1FF2C, sub_82A32D80, 0);
+    }
+}
+
+struct KyDeletable_82A330A0 { virtual void* Destroy(int nFlag) = 0; };
+extern int Glob_82D28314;                                       // retail 82D28314
+extern "C" void sub_82A1A700(int nHandle);                      // retail 82A1A700
+extern "C" void sub_82A1A1B8(void* pKernel, void (*pfn)(), int nArg); // retail 82A1A1B8
+extern "C" void sub_82A1A1C8(void* pKernel, void (*pfn)(), int nArg); // retail 82A1A1C8
+extern "C" void sub_82A1E988(void* pThis);                      // retail 82A1E988 (agent base destructor body)
+
+// retail 82A330A0 (PROVISIONAL name): CGraphGeneratorAgent destructor body; releases the generator globals.
+extern "C" void CGraphGeneratorAgent_DtorBody_82A330A0(char* p)
+{
+    *(unsigned*)p = 0x820548E0;
+    if (g_nKyGenState82D28320 == 1)
+    {
+        if (*(int*)(p + 0x34) != -1)
+            *(int*)((char*)sub_82A32A38((void*)g_nKy82D28304, *(int*)(p + 0x34)) + 8) = -1;
+    }
+    else if (g_nKyGenState82D28320 == 3)
+    {
+        if (*(int*)(p + 0x38) != -1)
+            *((char*)sub_82A32B70((void*)g_nKy82D28304, *(int*)(p + 0x38)) + 4) = 0;
+    }
+    if (Glob_82D28314 == 0)
+    {
+        if (g_nKy82D28300)
+        {
+            ((KyDeletable_82A330A0*)g_nKy82D28300)->Destroy(1);
+            g_nKy82D28300 = 0;
+        }
+        if (g_nKy82D28304)
+        {
+            ((KyDeletable_82A330A0*)g_nKy82D28304)->Destroy(1);
+            g_nKy82D28304 = 0;
+        }
+        if (Glob_82D28308)
+        {
+            for (unsigned i = 0; i < Glob_82D28310; i++)
+            {
+                while (Glob_82D28308[i])
+                {
+                    ((KyDeletable_82A330A0*)Glob_82D28308[i])->Destroy(1);
+                    Glob_82D28308[i] = 0;
+                }
+                g_pKynapseFree(Glob_82D2830C[i]);
+            }
+            g_pKynapseFree(Glob_82D28308);
+            g_pKynapseFree(Glob_82D2830C);
+            Glob_82D2830C = 0;
+            Glob_82D28308 = 0;
+            Glob_82D28310 = 0;
+        }
+        if (Glob_82D28450)
+            sub_82A1A700(Glob_82D28450);
+        if (Glob_82D28318)
+        {
+            g_pKynapseFree(Glob_82D28318);
+            Glob_82D28318 = 0;
+        }
+        if (Glob_82D2831C)
+        {
+            g_pKynapseFree(Glob_82D2831C);
+            Glob_82D2831C = 0;
+            sub_82A1A1B8(Glob_82D1FF2C, sub_82A32CD8, 0);
+            sub_82A1A1C8(Glob_82D1FF2C, sub_82A32D80, 0);
+        }
+        *(char*)0x82D27F00 = 0;
+        *(char*)0x82D27B00 = 0;
+        *(char*)0x82D27700 = 0;
+        g_bKyGenDirty82BA2E04 = 1;
+        g_nKyGenState82D28320 = 0;
+    }
+    sub_82A1E988(p);
+}
+
+extern "C" void sub_82A16FE8(void* pList, void* pThis);                  // retail 82A16FE8
+extern "C" void sub_82A179A8(void* pOut, void* pList, void* pThis);      // retail 82A179A8
+
+// retail 82A19498: cGraphSeed vtable 82054C30 slot 6 (PROVISIONAL name): closes the child and unregisters.
+extern "C" void CSeedPathObject_Slot6_82A19498(char* p)
+{
+    void* pChild = *(void**)(p + 0x18);
+    if (pChild)
+        (*(void (**)(void*))(*(char**)pChild + 0x1C))(pChild);
+    if (*(void**)(p + 0x60))
+        sub_82A16FE8(*(void**)(p + 0x60), p);
+}
+
+// retail 82A194F8: vtable 82054C30 slot 7 (PROVISIONAL name): opens the child and registers.
+extern "C" void CSeedPathObject_Slot7_82A194F8(char* p)
+{
+    void* pChild = *(void**)(p + 0x18);
+    if (pChild)
+        (*(void (**)(void*))(*(char**)pChild + 0x20))(pChild);
+    if (*(void**)(p + 0x60))
+    {
+        char acOut[0x20];
+        sub_82A179A8(acOut, *(void**)(p + 0x60), p);
+    }
+}
+
+// retail 82A268A0: vtable 82054C30 slot 3 (PROVISIONAL name): resets the best-distance state.
+extern "C" void CSeedPathObject_Slot3_82A268A0(char* p)
+{
+    *(unsigned*)(p + 0x7C) = 0x7F7FC99E;
+    *(int*)(p + 0x80) = 0;
+}
+
+extern unsigned char sub_82A20260(void* pRegistry, int nId); // retail 82A20260
+
+// retail 82A269B0: vtable 82054C30 slot 19 (PROVISIONAL name): drops every entry keyed by nId.
+extern "C" void CSeedPathObject_Slot19_82A269B0(char* p, int nId)
+{
+    if (*(unsigned*)(p + 0x70))
+    {
+        (*(void (**)(char*, int))(*(char**)p + 0x54))(p, nId);
+        unsigned i = 0;
+        while (i < *(unsigned*)(p + 0x70))
+        {
+            char* pEntry = *(char**)(p + 0x6C) + i * 0x10;
+            if (*(int*)(pEntry + 4) == nId)
+                (*(void (**)(char*, int, int))(*(char**)p + 0x48))(p, nId, *(int*)(pEntry + 8));
+            else
+                ++i;
+        }
+    }
+}
+
+// retail 82A268B8: vtable 82054C30 slot 20 (PROVISIONAL name): releases all entries.
+extern "C" void CSeedPathObject_Slot20_82A268B8(char* p)
+{
+    if (*(unsigned*)(p + 0x70))
+    {
+        char* pRegistry = (char*)sub_82A15580(Glob_82D1FF2C, (void*)0x82D23DA0);
+        if (pRegistry)
+        {
+            for (unsigned i = 0; i < *(unsigned*)(pRegistry + 8); ++i)
+            {
+                int nId = *(int*)((*(char***)(pRegistry + 4))[i] + 0x84);
+                if (sub_82A20260(pRegistry, nId) && *(unsigned char*)((*(char***)(pRegistry + 4))[i] + 0x88))
+                    (*(void (**)(char*, int))(*(char**)p + 0x54))(p, nId);
+            }
+            while (*(unsigned*)(p + 0x70))
+            {
+                char* pEntry = *(char**)(p + 0x6C);
+                if (!sub_82A20260(pRegistry, *(int*)(pEntry + 4)))
+                    break;
+                (*(void (**)(char*, int, int))(*(char**)p + 0x48))(p, *(int*)(pEntry + 4), *(int*)(pEntry + 8));
+            }
+        }
+    }
+}
+
+extern "C" float g_fKynapseNow; // retail 82D1FF14
+extern int Linear_82A30230(int p0, int p1, int p2); // retail 82A30230
+
+// retail 82A26BB8 (PROVISIONAL name; vtable 82054C30 slot 13): forwards a changed value (or the first of a new tick) to the object at +0x74.
+void CGraph_Slot13_82A26BB8(char* pThis, int nValue)
+{
+    int nObject = *(int*)(pThis + 0x74);
+    if (nObject != 0)
+    {
+        float fNow = g_fKynapseNow;
+        if (*(unsigned*)(pThis + 0x80) != (unsigned)nValue || *(float*)(pThis + 0x7C) != fNow)
+        {
+            Linear_82A30230(nObject, (int)pThis, nValue);
+            *(float*)(pThis + 0x7C) = fNow;
+            *(int*)(pThis + 0x80) = nValue;
+        }
+    }
 }

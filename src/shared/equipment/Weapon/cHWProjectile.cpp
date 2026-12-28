@@ -517,3 +517,101 @@ void cHWProjectile_Secondary_82366D60(char* pThis)
 {
     *(int*)(pThis - 0x400) = 2;
 }
+
+// retail 823674F8: cHWProjectile vtable slot 291 (PROVISIONAL name): launches the projectile at fSpeed along the aim direction.
+extern void sub_823605E0(float* pOut, const __vector4* pFrom, const float* pTarget, float fSpread);
+extern void sub_82257E20(int nA, int nB, float fA, int nC);
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0
+extern float g_aConsts_820722CC[];               // retail 820722CC
+void cHWProjectile_Slot291_823674F8(char* pThis, float fSpeed, const float* pTarget, float fSpread)
+{
+    *(float*)(pThis + 0x4EC) = fSpeed;
+    float fZero = g_aConsts_820722CC[4];
+    float aVelocity[4] = { fZero, fZero, fZero };
+    char* pOwner = 0;
+    char* pRef = *(char**)(pThis + 0x50C);
+    if (pRef != 0 && pRef - 0x20 != 0)
+    {
+        char* pObj = *(char**)(pThis + 0x50C) ? *(char**)(pThis + 0x50C) - 0x20 : 0;
+        typedef unsigned char (*tIsA)(char*, Fun_Runtime::cClass*);
+        if ((*(tIsA**)(pObj + 0x34))[1](pObj + 0x34, g_pClass_cCharacter))
+            pOwner = *(char**)(pThis + 0x50C) ? *(char**)(pThis + 0x50C) - 0x20 : 0;
+    }
+    char aOwnerResult[0x40];
+    ((void (*)(void*, char*))(*(void***)(pOwner + 0x20))[3])(aOwnerResult, pOwner + 0x20);
+    float aTarget[4];
+    aTarget[0] = pTarget[0];
+    aTarget[1] = pTarget[1];
+    aTarget[2] = pTarget[2];
+    aTarget[3] = g_aConsts_820722CC[0];
+    __vector4 vFrom = *(__vector4*)(pThis + 0x140);
+    float aAim[4];
+    sub_823605E0(aAim, &vFrom, aTarget, fSpread);
+    float fLengthSq = aAim[0] * aAim[0] + aAim[1] * aAim[1] + aAim[2] * aAim[2];
+    float fScale = fLengthSq != 0.0f ? fSpeed / (float)sqrt(fLengthSq) : 0.0f;
+    aVelocity[0] = aAim[0] * fScale;
+    aVelocity[1] = aAim[1] * fScale;
+    aVelocity[2] = aAim[2] * fScale;
+    aVelocity[3] = g_aConsts_820722CC[0] * fScale;
+    ((void (*)(char*, float*))(*(void***)pThis)[0x174 / 4])(pThis, aVelocity);
+    sub_82257E20(*(int*)(pThis + 0x184), 3, fZero, 0);
+    char* pTrail = *(char**)(pThis + 0x4E4);
+    if (pTrail != 0)
+        *(unsigned char*)(pTrail + 0xD4) = 1;
+}
+
+#include "equipment/cEquipment.h"
+extern char Vtbl_8209C354[];                                    // retail 8209C354 (havok action installed below)
+extern void** g_pAllocator_82D1AEE8;                            // retail 82D1AEE8 (block allocator; vslot 4 = alloc(size, type))
+extern void* g_p_82DE3EEC;                                      // retail 82DE3EEC (havok world)
+extern void* g_p_82E523F0;                                      // retail 82E523F0
+extern "C" void sub_82984310(void* pWorld, void* pEntity, int a, int b); // retail 82984310
+extern "C" void sub_8298C6C8(void* pAction, void* pEntity, int n);       // retail 8298C6C8
+extern "C" void sub_829848E8(void* pWorld, void* pAction);               // retail 829848E8
+
+// retail 823676E8: vtable 8209B7F0 slot 7 (cEquipment::EnterPhysicalState override). PROVISIONAL name.
+extern "C" unsigned char cHWProjectile_EnterPhysicalState_823676E8(char* p)
+{
+    unsigned char bResult = ((cEquipment*)p)->EnterPhysicalState();
+    if (bResult)
+    {
+        char* pBody = (*(char* (**)(void*))(*(char**)p + 0x260))(p);
+        if (pBody != 0 && pBody + 0x14 != 0)
+        {
+            unsigned nId = (*(unsigned (**)(void*))(*(char**)p + 0x4A0))(p);
+            char* pOwner = *(char**)(p + 0x50C);
+            if (pOwner != 0 && pOwner != (char*)0x20)
+            {
+                char* pFilter = (*(char**)(p + 0x50C) != 0 ? *(char**)(p + 0x50C) - 0x20 : 0) + 0x34;
+                if ((*(unsigned char (**)(void*, void*))(*(char**)pFilter + 4))(pFilter, g_p_82E523F0))
+                {
+                    char* q = *(char**)(p + 0x50C);
+                    if (q != 0 && q != (char*)0x20)
+                    {
+                        int nGroup = (*(int (**)(void*))(*(char**)(q - 0x20) + 0x2C0))(q - 0x20);
+                        *(unsigned*)(pBody + 0x30) = (nGroup << 16) | nId;
+                    }
+                }
+            }
+            sub_82984310(g_p_82DE3EEC, pBody, 0, 1);
+        }
+        if (*(char*)(*(char**)(p + 0x98) + 0x250) != 0)
+        {
+            typedef void* (*tAlloc)(void*, int, int);
+            char* pAction = (char*)(*(tAlloc**)g_pAllocator_82D1AEE8)[0x10 / 4](g_pAllocator_82D1AEE8, 0x20, 0x26);
+            *(unsigned short*)(pAction + 4) = 0x20;
+            sub_8298C6C8(pAction, pBody, 0);
+            *(void**)(pAction + 0x1C) = p;
+            *(char**)pAction = Vtbl_8209C354;
+            *(char**)(p + 0x4E8) = pAction;
+            sub_829848E8(g_p_82DE3EEC, pAction);
+            pAction = *(char**)(p + 0x4E8);
+            if (*(unsigned short*)(pAction + 4) != 0)
+            {
+                if (--*(short*)(pAction + 6) == 0)
+                    (*(void (**)(void*, int))(*(char**)pAction))(pAction, 1);
+            }
+        }
+    }
+    return bResult;
+}

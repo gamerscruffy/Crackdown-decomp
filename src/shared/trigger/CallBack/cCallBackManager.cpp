@@ -455,3 +455,9 @@ void cCallBackManager::HandleMessage_8258BCB0(const int* pMessage)
         break;
     }
 }
+
+// retail 82459600: vtable 820D31FC slot 5 (PROVISIONAL name): invokes the bound callback on its adjusted object.
+void cCallBackManager_Slot5_82459600(const char* pThis)
+{
+    (*(void (**)(int))(pThis + 8))(*(const int*)(pThis + 0xC) + *(const int*)(pThis + 4));
+}

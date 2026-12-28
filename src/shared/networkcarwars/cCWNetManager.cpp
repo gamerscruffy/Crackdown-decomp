@@ -191,3 +191,24 @@ cCWNetHandle_82460C48 cCWNetManager_Release_82460C48(char* pEntry)
     h.m_nValue = g_nUnknown8308DE8C;
     return h;
 }
+
+extern void* g_p82DE3E9C;   // retail 82DE3E9C
+extern void* g_p82DE3EA0;   // retail 82DE3EA0
+extern void* g_p82DE3EA4;   // retail 82DE3EA4
+extern void* g_p82D98EF4;   // retail 82D98EF4
+
+// retail 824648C8: cCWNetManager vtable 820ADEB4 slot 54 (PROVISIONAL name): makes this the active instance.
+void cCWNetManager_Slot54_824648C8(void* pThis)
+{
+    g_p82DE3E9C = pThis;
+    g_p82DE3EA0 = pThis;
+    g_p82D98EF4 = pThis;
+}
+
+// retail 82468B70: cCWNetManager vtable 820ADEB4 slot 88 (PROVISIONAL name): makes this the active instance.
+void cCWNetManager_Slot88_82468B70(void* pThis)
+{
+    g_p82DE3EA4 = pThis;
+    g_p82D98EF4 = pThis;
+    g_p82DE3EA0 = pThis;
+}

@@ -272,3 +272,28 @@ void hkPhantomDisplayViewer_Slot3_82317448(char* pThis, char* pArg)
         (*(tFn1**)pThis)[1](pThis, pArg);
     }
 }
+
+struct sViewerTemp829D4848 { char m[0x1A0]; };
+extern "C" void gap_822979C8(void* p);
+extern void sub_82297B80(void* p);
+
+// retail 829D4950 (PROVISIONAL name; vtable 8204EA8C slot 19): calls slot 5 with a temporary.
+void hkPhantomDisplayViewer_Slot19_829D4950(void* pThis, void* a, void* b)
+{
+    sViewerTemp829D4848 tmp;
+    gap_822979C8(&tmp);
+    (*(void (***)(void*, void*, void*, void*))pThis)[5](pThis, a, b, &tmp);
+    sub_82297B80(&tmp);
+}
+
+// retail 829D4848 (PROVISIONAL name; slot 17): calls slot 3 with two temporaries.
+void hkPhantomDisplayViewer_Slot17_829D4848(void* pThis, void* a, void* b)
+{
+    sViewerTemp829D4848 tmp1;
+    gap_822979C8(&tmp1);
+    sViewerTemp829D4848 tmp2;
+    gap_822979C8(&tmp2);
+    (*(void (***)(void*, void*, void*, void*, void*))pThis)[3](pThis, a, b, &tmp1, &tmp2);
+    sub_82297B80(&tmp2);
+    sub_82297B80(&tmp1);
+}

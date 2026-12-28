@@ -197,3 +197,47 @@ void cMorphBufferManager::ReturnBuffer(cMorphVertexBuffer* pBuffer)
     m_BufferPool.ReturnOneInline(pBuffer);
 }
 } // namespace GameRenderer
+
+#include <xtl.h>
+
+struct sMorphMatrix823A1438 { __vector4 r[4]; };
+extern int g_nUnknown_82DE2708;
+
+// retail 823A1438 (PROVISIONAL name; vtable 820A4154 slot 14): copies the four vectors at +0x40 into the current frame's slot and flags it.
+void cMorphBufferManager_Slot14_823A1438(char* pThis)
+{
+    char* pObject = *(char**)(pThis + 0x38);
+    if (pObject != 0)
+    {
+        *(sMorphMatrix823A1438*)(pObject + g_nUnknown_82DE2708 * 0x340 + 0x10) = *(sMorphMatrix823A1438*)(pThis + 0x40);
+        *(int*)(pObject + 0x6B8) |= 0x10000;
+    }
+}
+
+// retail 823BEAC0: PROVISIONAL name; takes the next buffer record from the ring pool and default-initialises it.
+void* cMorphBufferManager_PoolAlloc_823BEAC0(unsigned* pPool)
+{
+    if (pPool[2] >= pPool[1])
+        return 0;
+    char* p = ((char**)pPool[5])[pPool[3]];
+    if (p != 0)
+    {
+        *(int*)(p + 0x6C) = 0;
+        p[0x78] = 0;
+        *(int*)(p + 0x58) = 0;
+        *(int*)(p + 0x5C) = 0;
+        *(int*)(p + 0x60) = 0;
+        *(int*)(p + 0x64) = 0;
+        *(float*)(p + 0x68) = 0.0f;
+        *(int*)(p + 0x70) = 0;
+        *(int*)(p + 0x74) = 0;
+        p[0x79] = 0;
+        p[0x7A] = 0;
+    }
+    ((char**)pPool[5])[pPool[3]] = 0;
+    pPool[3]++;
+    if (pPool[3] >= pPool[1])
+        pPool[3] = 0;
+    pPool[2]++;
+    return p;
+}

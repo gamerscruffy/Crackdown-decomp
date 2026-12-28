@@ -133,3 +133,22 @@ void* BillboardLeaf_ReadFromStream_82740378(int* pStream)
     } while (tok != 0x1B5D);
     return pLeaf;
 }
+
+// retail 82740148 (PROVISIONAL name): constructor with position (16 bytes at pPos), size, flag and texture index.
+void* BillboardLeaf_ConstructAt_82740148(char* pThis, const long long* pPos, float fSize, unsigned char nFlag, int nUnused,
+    int nIndex)
+{
+    sub_82727290(pThis);
+    *(char**)pThis = Vtbl_820022CC;
+    float f = Glob_82000A94;
+    pThis[0x20] = nFlag;
+    *(float*)(pThis + 0x38) = f;
+    *(float*)(pThis + 0x34) = f;
+    *(float*)(pThis + 0x30) = f;
+    pThis[0x40] = 0;
+    *(float*)(pThis + 0x44) = fSize;
+    *(int*)(pThis + 0x48) = nIndex;
+    *(long long*)(pThis + 0x10) = pPos[0];
+    *(long long*)(pThis + 0x18) = pPos[1];
+    return pThis;
+}

@@ -228,3 +228,24 @@ bool cReplayParser_HaveWord_825382B8(int** pThis, const wchar_t* pText)
     }
     return ((sReplayParserData*)*pThis)->m_Parser.Have(pText) != 0;
 }
+
+// retail 82537A68. PROVISIONAL name: close the file handle and free the text buffer
+void cReplayParser_Close_82537A68(char* pThis)
+{
+    HANDLE hFile = *(HANDLE*)(pThis + 4);
+    if (hFile != INVALID_HANDLE_VALUE && *(HANDLE*)(pThis + 4) != INVALID_HANDLE_VALUE) {
+        CloseHandle(hFile);
+        *(HANDLE*)(pThis + 4) = INVALID_HANDLE_VALUE;
+    }
+    void* pBuffer = *(void**)(pThis + 0x10);
+    if (pBuffer != 0) {
+        Fun_Runtime::cMemoryBlock tBlock(pBuffer, (Fun_Runtime::eMemCtorType)1);
+        tBlock.Deallocate();
+        *(int*)(pThis + 0x10) = 0;
+    }
+    *(int*)(pThis + 0x10) = 0;
+    *(int*)(pThis + 0x14) = 0;
+    *(int*)(pThis + 0x18) = 0;
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0xC) = 2;
+}

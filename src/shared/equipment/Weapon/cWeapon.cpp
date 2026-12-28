@@ -1893,3 +1893,32 @@ void* cWeapon_Slot69_82353728()
     static sEmptyRef s_Ref;
     return &s_Ref;
 }
+
+extern const float g_f82C3E12C;   // retail 82C3E12C
+
+// retail 82360C80: cWeapon vtable 8209C090 slot 96 (PROVISIONAL name): tops up the magazine once the timer is out.
+void cWeapon_Slot96_82360C80(char* pThis)
+{
+    *(unsigned char*)(pThis + 0x528) = 0;
+    if (*(float*)(pThis + 0x4B4) <= g_f82C3E12C)
+    {
+        int nRoom = *(int*)(*(char**)(pThis + 0x98) + 0x240) - *(int*)(pThis + 0x520);
+        int nTaken = (*(int (**)(char*, int))(*(char**)pThis + 0x508))(pThis, nRoom);
+        (*(void (**)(char*, int))(*(char**)pThis + 0x4A8))(pThis, nTaken + *(int*)(pThis + 0x520));
+    }
+}
+
+// retail 82488158 (PROVISIONAL name; vtable 8209C090 slot 10): unlinks the object's list node.
+void cWeapon_Slot10_82488158(char* pThis)
+{
+    if (*(int*)(pThis + 0xC8) != 0)
+    {
+        *(int*)(pThis + 0xC8) = 0;
+        if (*(int*)(pThis + 0xD8) != 0)
+        {
+            *(int*)(*(char**)(pThis + 0xD4) + 4) = *(int*)(pThis + 0xD0);
+            *(int*)(*(char**)(pThis + 0xD0) + 8) = *(int*)(pThis + 0xD4);
+        }
+        *(int*)(pThis + 0xD8) = 0;
+    }
+}

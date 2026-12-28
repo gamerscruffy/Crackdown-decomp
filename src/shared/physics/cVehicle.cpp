@@ -2323,3 +2323,278 @@ int cVehicle_Slot78_824DD578(char* pThis)
     }
     return -1;
 }
+
+// retail 824D04E8: cVehicle vtable slot 37 (PROVISIONAL name): activates the vehicle: links its events, resets controls.
+extern void sub_82486858(int* pResult, char* pThis); // cDynamicBody::ResetControls
+extern void sub_8270FD48(void* pId, const char* pName, const char* pType);
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority);
+extern int sub_82257AD0(int nSound, char* pThis); // PlayAmbientSound
+extern void sub_821CBFE0(int nArg0, void* pTarget, void* pArg2);
+extern void sub_82375070(void* pPool, void* pOut);
+extern void sub_82375398(void* pItem, void* pOwner, int a, int b, void* pHandle, int c);
+extern int g_nResult83098208;    // retail 83098208
+extern int g_nResult82C626DC;    // retail 82C626DC
+extern int g_nUnset831A4BD8;     // retail 831A4BD8
+extern float g_f82C626C0;        // retail 82C626C0
+extern unsigned char g_b82DE239E; // retail 82DE239E
+struct sVehicleSoundSlot { unsigned char m_bUsed; unsigned char m_bDirty; char m_Unknown2[0x88 - 2]; };
+extern sVehicleSoundSlot g_aSoundSlots82D57968[]; // retail 82D57968
+extern void* g_pUnknown82DE2644; // retail 82DE2644 (light pool)
+void cVehicle_Slot37_824D04E8(int* pResult, char* pThis)
+{
+    int nOk = g_nResult83098208;
+    int nReset;
+    sub_82486858(&nReset, pThis);
+    if (nOk != nReset)
+    {
+        *pResult = g_nResult82C626DC;
+        return;
+    }
+    int* pId = (int*)(pThis + 0x4B4);
+    sub_8270FD48(pId, "DataModified", "Char*");
+    if (*pId != g_nUnset831A4BD8)
+        sub_827102D0(pThis + 0x18, pId, 0x8000);
+    pId = (int*)(pThis + 0xC00);
+    sub_8270FD48(pId, "VehicleControls", "cControllerStatus*");
+    if (*pId != g_nUnset831A4BD8)
+        sub_827102D0(pThis + 0x18, pId, 0x8000);
+    *(int*)(pThis + 0xBF8) = 0;
+    *(unsigned char*)(pThis + 0x7ED) = 0;
+    *(float*)(pThis + 0xBFC) = g_f82C626C0;
+    *(unsigned char*)(pThis + 0x7EF) = 0;
+    *(unsigned char*)(pThis + 0x7F0) = 0;
+    *(int*)(pThis + 0x4A8) = 0;
+    *(unsigned char*)(pThis + 0xBF1) = 0;
+    *(unsigned char*)(pThis + 0xBF2) = 0;
+    *(unsigned char*)(pThis + 0x7EC) = 0;
+    *(float*)(pThis + 0xC18) = g_f82C626C0;
+    *(unsigned char*)(pThis + 0xBF0) = 0;
+    *(float*)(pThis + 0xC1C) = g_f82C626C0;
+    *(unsigned char*)(pThis + 0x814) = 0;
+    *(float*)(pThis + 0x810) = g_f82C626C0;
+    int nSound = sub_82257AD0(2, pThis);
+    *(int*)(pThis + 0x184) = nSound;
+    if (nSound >= 0 && g_b82DE239E != 0 && (unsigned int)nSound < 800 && g_aSoundSlots82D57968[nSound].m_bUsed != 0)
+        g_aSoundSlots82D57968[nSound].m_bDirty = 1;
+    sub_821CBFE0((int)(pThis + 0x818), pThis, 0);
+    void** ppLight = (void**)(pThis + 0x7E8);
+    sub_82375070(g_pUnknown82DE2644, ppLight);
+    if (*ppLight != 0)
+        sub_82375398(*ppLight, pThis, 3, 1, pThis + 0x480, 0);
+    (**(void (***)(char*))(pThis + 0x484))(pThis + 0x484);
+    char* pRef = *(char**)(pThis + 0x850);
+    if (pRef != 0 && pRef - 0x20 != 0)
+    {
+        char* pTarget = *(char**)(pThis + 0x850) ? *(char**)(pThis + 0x850) - 0x20 : 0;
+        char aResult[4];
+        ((void (*)(void*, char*))(*(void***)pTarget)[0x104 / 4])(aResult, pTarget);
+    }
+    *(unsigned char*)(pThis + 0x379) = 0;
+    *(unsigned char*)(pThis + 0x378) = 0;
+    *pResult = g_nResult83098208;
+}
+
+// retail 824D01B8: cVehicle vtable slot 17 (PROVISIONAL name, Init override): runs the base Init, links the vehicle messages and resets the driving state.
+extern int* sub_82484D88(void* pBuf, void* pThis, void* pPrototype); // retail 82484D88 (cDynamicBody::Init, sret)
+extern int g_nRetOk_83098208;        // retail 83098208
+extern int g_nRetFail_82C626DC;      // retail 82C626DC
+extern unsigned int g_nNullId_831A4BD8; // retail 831A4BD8
+extern float g_af82C626B0[];         // retail 82C626B0
+extern const __declspec(align(16)) float g_vZero_8306F480[4]; // retail 8306F480
+extern const __int64 g_nDefaultPartRef64_82C430D8; // retail 82C430D8
+extern unsigned char g_bAmbientSlots_82DE239E; // retail 82DE239E
+extern char g_aAmbientSlots_82D57968[];        // retail 82D57968 (800 records of 0x88 bytes)
+extern char* g_pLightPool_82DE2644;            // retail 82DE2644
+extern void sub_8270FD48(void* pId, const char* pName, const char* pType);
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority);
+extern int PlayAmbientSound(int nSound, void* pOwner);
+extern void sub_821CBFE0(void* pThis, void* pOwner, int nFlag);
+extern void cGlobalLightPool_Allocate_82375070(void* pPool, void* pOut);
+extern void sub_82375398(void* pLight, void* pOwner, int nType, int nMode, void* pColour, int nFlag);
+int* cVehicle_Init_824D01B8(int* pRet, char* pThis, void* pPrototype)
+{
+    int aBuf[2];
+    if (*sub_82484D88(aBuf, pThis, pPrototype) != g_nRetOk_83098208)
+    {
+        *pRet = g_nRetFail_82C626DC;
+        return pRet;
+    }
+    *(int*)(*(char**)(pThis + 0x170) + 0x690) = 2;
+    sub_8270FD48(pThis + 0x4B4, "DataModified", "Char*");
+    if (*(unsigned int*)(pThis + 0x4B4) != g_nNullId_831A4BD8)
+        sub_827102D0(pThis + 0x18, pThis + 0x4B4, 0x8000);
+    sub_8270FD48(pThis + 0xC00, "VehicleControls", "cControllerStatus*");
+    if (*(unsigned int*)(pThis + 0xC00) != g_nNullId_831A4BD8)
+        sub_827102D0(pThis + 0x18, pThis + 0xC00, 0x8000);
+    *(int*)(pThis + 0xBF8) = 0;
+    *(float*)(pThis + 0xBFC) = g_af82C626B0[4];
+    for (int i = 0; i < 4; ++i)
+    {
+        ((float*)(pThis + 0x870))[i] = g_vZero_8306F480[i];
+        ((float*)(pThis + 0x880))[i] = g_vZero_8306F480[i];
+    }
+    *(int*)(pThis + 0x854) = 0;
+    *(int*)(pThis + 0x858) = 0;
+    *(float*)(pThis + 0xC10) = g_af82C626B0[4];
+    *(int*)(pThis + 0xC08) = -1;
+    *(float*)(pThis + 0x85C) = g_af82C626B0[4];
+    pThis[0x11D5] = 0;
+    *(float*)(pThis + 0x11C8) = g_f820722DC;
+    *(int*)(pThis + 0xC0C) = 0;
+    *(int*)(pThis + 0x860) = 0;
+    pThis[0x7ED] = 0;
+    pThis[0x7EF] = 0;
+    pThis[0x7F0] = 0;
+    pThis[0x11D4] = 0;
+    pThis[0xBF1] = 0;
+    pThis[0xBF2] = 0;
+    pThis[0x7EC] = 0;
+    *(float*)(pThis + 0xC18) = g_af82C626B0[4];
+    pThis[0xBF0] = 0;
+    *(float*)(pThis + 0xC1C) = g_af82C626B0[4];
+    pThis[0x11D6] = 0;
+    pThis[0xBF3] = 0;
+    *(int*)(pThis + 0x4A8) = 0;
+    pThis[0x814] = 0;
+    *(float*)(pThis + 0x810) = g_af82C626B0[4];
+    for (int j = 0; j < 0x62; ++j)
+        ((__int64*)(pThis + 0x4BC))[j] = g_nDefaultPartRef64_82C430D8;
+    for (int k = 0; k < 12; ++k)
+        ((int*)(pThis + 0x1170))[k] = 0;
+    int nSound = PlayAmbientSound(0, pThis);
+    *(int*)(pThis + 0x184) = nSound;
+    if (nSound >= 0 && g_bAmbientSlots_82DE239E && (unsigned int)nSound < 800 && g_aAmbientSlots_82D57968[nSound * 0x88])
+        g_aAmbientSlots_82D57968[nSound * 0x88 + 1] = 1;
+    typedef void** (**tGetListener)(char*);
+    typedef void (*tAttach)(void*, char*);
+    if ((*(tGetListener*)pThis)[0x4D8 / 4](pThis))
+    {
+        void** pListener = (*(tGetListener*)pThis)[0x4D8 / 4](pThis);
+        ((tAttach*)*pListener)[0](pListener, pThis);
+    }
+    typedef void (*tOwnerCall)(char*, char*);
+    (*(tOwnerCall**)(pThis + 0xBE8))[0x14 / 4](pThis + 0xBE8, pThis);
+    *(char**)(pThis + 0xC30) = pThis + 0xC40; // empties the fixed vector
+    pThis[0x7EE] = 1;
+    sub_821CBFE0(pThis + 0x818, pThis, 0);
+    cGlobalLightPool_Allocate_82375070(g_pLightPool_82DE2644, pThis + 0x7E8);
+    if (*(void**)(pThis + 0x7E8))
+        sub_82375398(*(void**)(pThis + 0x7E8), pThis, *(unsigned char*)(*(char**)(pThis + 0x98) + 0x25C), 1, pThis + 0x480, 0);
+    typedef void (*tReset)(char*);
+    (*(tReset**)(pThis + 0x484))[0](pThis + 0x484);
+    *(int*)(pThis + 0x11D8) = -1;
+    *pRet = g_nRetOk_83098208;
+    return pRet;
+}
+
+// retail 824D0C20: cVehicle vtable slot 6 (PROVISIONAL name, Term override): releases occupants, effects, links and events, then runs the base Term.
+extern void cActionLink_Clear_822D9488(void* pLink);
+extern bool sub_822A31B8(void* pCharacter);
+extern void cNonGameBase_Unknown82392140(void* pObject);
+extern void sub_824DFA08(void* pPart);
+extern void cGlobalLightPool_Release_82375128(void* pPool, void* pSlot);
+extern void AudioPlatform_ReleaseCommandSlot_82257BE0(int nSlot);
+extern void cDynamicBody_TermBase_824851C0(void* pBuf, void* pThis);
+extern void sub_82348BB8(void* pObject);
+extern void sub_827101E0(void* pHandler, void* pId);
+extern void RWS_CEventId_Dtor_82710028(void* pId);
+extern void RemoveDynamicObject(void* pManager, unsigned short nId);
+extern void sub_8236ABF8(void* pThis);
+extern void cParticleEffectManager_TerminateParticleEffect(void* pManager, void* pInstance);
+extern void cParticleEffectInstance_DeletingDtor(void* pInstance, int nFlags);
+extern char* g_pUnknown_82DE23BC;       // retail 82DE23BC
+extern void* g_pUnknown_82D9D8F0;       // retail 82D9D8F0
+extern char g_aVehicleEffects_82C62870[]; // retail 82C62870: {end pointer, 8-byte entries from +0x10}
+static __forceinline void VehicleDropLink(char* pLink)
+{
+    if (*(void**)(pLink + 0xC))
+    {
+        *(void**)(*(char**)(pLink + 8) + 4) = *(void**)(pLink + 4);
+        *(void**)(*(char**)(pLink + 4) + 8) = *(void**)(pLink + 8);
+    }
+    *(void**)(pLink + 0xC) = 0;
+}
+int* cVehicle_Term_824D0C20(int* pRet, char* pThis)
+{
+    for (int i = 0; i < 12; ++i)
+    {
+        char* pCharacter = *(char**)(pThis + 0x1170 + i * 4);
+        if (pCharacter == 0)
+            continue;
+        cActionLink_Clear_822D9488(pCharacter + 0x1430);
+        if (*(int*)(pCharacter + 0xE0) != 0 && sub_822A31B8(pCharacter))
+            cNonGameBase_Unknown82392140(pCharacter);
+    }
+    char** ppEnd = (char**)(pThis + 0xC30);
+    char** ppPart = (char**)(pThis + 0xC40);
+    for (unsigned int j = 0; j < (unsigned int)((*ppEnd - (char*)ppEnd - 0x10) >> 2); ++j)
+        sub_824DFA08(ppPart[j]);
+    *ppEnd = (char*)ppPart; // empties the fixed vector
+    pThis[0x7EE] = 0;
+    if (*(void**)(pThis + 0x7E8))
+        cGlobalLightPool_Release_82375128(g_pLightPool_82DE2644, pThis + 0x7E8);
+    if (*(int*)(pThis + 0x184) >= 0)
+    {
+        AudioPlatform_ReleaseCommandSlot_82257BE0(*(int*)(pThis + 0x184));
+        *(int*)(pThis + 0x184) = -8;
+    }
+    VehicleDropLink(pThis + 0xBC4);
+    VehicleDropLink(pThis + 0xBD4);
+    pThis[0xBE4] = 0;
+    int aBuf[2];
+    cDynamicBody_TermBase_824851C0(aBuf, pThis);
+    typedef void* (*tGetListener)(char*);
+    if ((*(tGetListener**)pThis)[0x4D8 / 4](pThis))
+        sub_82348BB8((*(tGetListener**)pThis)[0x4D8 / 4](pThis));
+    typedef void (*tShutdown)(char*);
+    (*(tShutdown**)(pThis + 0x484))[1](pThis + 0x484);
+    sub_827101E0(pThis + 0x18, pThis + 0x4B4);
+    RWS_CEventId_Dtor_82710028(pThis + 0x4B4);
+    sub_827101E0(pThis + 0x18, pThis + 0xC00);
+    RWS_CEventId_Dtor_82710028(pThis + 0xC00);
+    if (*(unsigned short*)(pThis + 0x11C4))
+    {
+        RemoveDynamicObject(g_pUnknown_82DE23BC, *(unsigned short*)(pThis + 0x11C4));
+        *(unsigned short*)(pThis + 0x11C4) = 0;
+    }
+    sub_8236ABF8(pThis + 0x48C);
+    for (char* pEntry = g_aVehicleEffects_82C62870 + 0x10; pEntry != *(char**)g_aVehicleEffects_82C62870; pEntry += 8)
+    {
+        char* pInstance = *(char**)pEntry;
+        if (pInstance == 0)
+            continue;
+        cParticleEffectManager_TerminateParticleEffect(g_pUnknown_82D9D8F0, pInstance);
+        pInstance = *(char**)pEntry;
+        if (--*(int*)(pInstance + 0x8C) == 0)
+            cParticleEffectInstance_DeletingDtor(pInstance, 1);
+        *(void**)pEntry = 0;
+    }
+    *pRet = g_nRetOk_83098208;
+    return pRet;
+}
+
+extern int ExplosionRequest_Fill_82375558(char* pThis, char* pA, char* pB, int bD7, int bD5, int bNoDelay, int nCC,
+    const float* mA, const float* mB, unsigned short nD0, int bD2); // cExplosionManager.cpp
+extern void sub_8236ABF8(char* pThis);                    // retail 8236ABF8
+extern const float g_aUnknown82C3E430[];                  // retail 82C3E430 (4x4)
+extern unsigned short g_nUnknown82DE3F1C;                 // retail 82DE3F1C
+
+// retail 824DDB58 - PROVISIONAL name: the vehicle blows up: notifies vslot 0x4B8, fills the explosion request held at
+// +0x7E8 with a matrix lifted 0.2 in y, tells pSource (vslot 0x148) and finishes the sub-object at +0x48C.
+void cVehicle_Explode_824DDB58(char* pThis, char* pA, char* pSource, int nArg)
+{
+    (*(void (**)(char*, int, char*, char*, int))(*(char**)pThis + 0x4B8))(pThis, 1, pA, pSource, nArg);
+    __declspec(align(16)) float aPos[4];
+    aPos[0] = aPos[1] = aPos[2] = 0.0f;
+    (*(void (**)(char*, float*))(*(char**)pThis + 0x154))(pThis, aPos);
+    float m[16] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.2f, 0.0f };
+    char* pRequest = *(char**)(pThis + 0x7E8);
+    if (pRequest != 0)
+    {
+        ExplosionRequest_Fill_82375558(pRequest, pA, pSource, nArg, (*(unsigned char*)(pThis + 0xBB) >> 1) & 1, 1,
+            *(unsigned char*)(pThis + 0x370) != 0, g_aUnknown82C3E430, m, g_nUnknown82DE3F1C, 0);
+        if (pSource != 0)
+            (*(void (**)(char*, char*))(*(char**)pSource + 0x148))(pSource, pThis);
+    }
+    sub_8236ABF8(pThis + 0x48C);
+}
