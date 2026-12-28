@@ -120,7 +120,14 @@ void* cVehicleController_DeletingDtor(void* pObject, unsigned nFlags)
     return p;
 }
 
+extern void* sub_8259C378(void* pObject); // retail 8259C378 (unmodelled)
 extern void* sub_8259C570(void* pObject); // retail 8259C570 (unmodelled)
+
+// retail 825933F8 (no .pdata)
+void* cVehicleController::Unknown825933F8()
+{
+    return sub_8259C378(*(void**)((char*)this + 0x2E0));
+}
 
 // retail 82593400 (no .pdata)
 void* cVehicleController::Unknown82593400()

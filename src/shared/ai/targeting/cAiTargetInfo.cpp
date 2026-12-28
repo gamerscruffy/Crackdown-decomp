@@ -2183,3 +2183,47 @@ void sub_821ED6B0(void* pThis)
     }
 }
 #undef ACCUM_821ED6B0
+
+extern void* g_pClass_83098230; // retail 83098230 (class descriptor tested on the hit object's +0x34 handler)
+
+// retail 821F22C0 - PROVISIONAL name (the weapon checks' line-of-fire test): true when the hit at pHit does not block
+// a shot from pFrom at pTo.
+bool sub_821F22C0(cAiTargetInfo* pThis, void* pWeapon, const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo,
+                  const Fun_Runtime::Vec3* pHit, int nHitObject, unsigned char bFlag)
+{
+    const float* f = (const float*)pFrom;
+    const float* t = (const float*)pTo;
+    const float* h = (const float*)pHit;
+    float fx = t[0] - f[0], fy = t[1] - f[1], fz = t[2] - f[2];
+    float gx = h[0] - f[0], gy = h[1] - f[1], gz = h[2] - f[2];
+    float fTarget = sqrtf(fx * fx + fy * fy + fz * fz);
+    float fHit = sqrtf(gx * gx + gy * gy + gz * gz);
+    if (!(fHit > fTarget * 0.5f))
+        return true;
+    if (bFlag == 9)
+        return true;
+
+    char* pObj = (char*)nHitObject;
+    if (pObj == 0)
+        return false;
+    typedef unsigned char (*tIsKindOf)(void*, void*);
+    char* pHandler = pObj + 0x34;
+    if (!(*(tIsKindOf*)(*(char**)pHandler + 4))(pHandler, g_pClass_83098230))
+        return false;
+
+    char* pUser = **(char***)((char*)pThis + 0xF8);
+    typedef cDangerousObject* (*tRetDangerous)(void*);
+    cDangerousObject* pDanger = (*(tRetDangerous*)(*(char**)pObj + 0x3CC))(pObj);
+    if (pDanger == 0 || !pDanger->Unknown82173BF0(pWeapon))
+        return false;
+
+    __declspec(align(16)) char aBuf[16];
+    typedef void* (*tRetBuf)(void*, void*);
+    (*(tRetBuf*)(*(char**)pUser + 0xB8))(aBuf, pUser);
+
+    char* pVehicle = *(char**)((char*)pDanger + 4);
+    typedef unsigned char (*tBool)(void*);
+    if (pVehicle != 0 && (*(tBool*)(*(char**)pVehicle + 0x3C4))(pVehicle))
+        return true;
+    return !pDanger->CanBeUsedBy((cNonGameBase*)pUser);
+}

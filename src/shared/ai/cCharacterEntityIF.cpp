@@ -3073,3 +3073,26 @@ void* cCharacterEntityIF_Slot0_821848F0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_821542E8(pThis - 0x18, nFlags);
 }
+
+extern const float g_f82070428; // retail 82070428
+
+// retail 821607A0 PROVISIONAL name: within fRange of the view point, not closer than g_f82070428, and inside the viewing cone.
+// A viewer with bit 0x10 of +0x1551 set uses -g_Floats82BAAE84.m_f[5] instead of the cosine at +0xE4.
+bool cAiViewPoint::IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, float fRange) const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    const float* pPos = reinterpret_cast<const float*>(p + 0x110);
+    float x = reinterpret_cast<const float*>(&vPosition)[0] - pPos[0];
+    float y = reinterpret_cast<const float*>(&vPosition)[1] - pPos[1];
+    float z = reinterpret_cast<const float*>(&vPosition)[2] - pPos[2];
+    float fDistSq = x * x + y * y + z * z;
+    if (fDistSq > fRange * fRange || fDistSq <= g_f82070428)
+        return false;
+    const char* pViewer = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(RetViewer()) + 0x124);
+    if (pViewer != 0)
+        pViewer -= 0x20;
+    float fCos = (pViewer[0x1551] & 0x10) != 0 ? -g_Floats82BAAE84.m_f[5] : RetCosViewingAngle();
+    float fInvDist = 1.0f / sqrtf(fDistSq);
+    const float* pDir = reinterpret_cast<const float*>(p + 0x100);
+    return pDir[0] * (x * fInvDist) + pDir[1] * (y * fInvDist) + pDir[2] * (z * fInvDist) > fCos;
+}

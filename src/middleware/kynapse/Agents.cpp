@@ -54,7 +54,7 @@ extern "C" void sub_82A1E988(void* pThis)
 }
 extern "C" void* g_CPathWayAgentVtbl[]; // retail vtable 82053420
 extern "C" void* g_CGotoAgentVtbl[]; // retail vtable 8205357C
-extern "C" void sub_82A1EA10(void* pThis); // todo callee: agent base update (retail 82A1EA10)
+extern "C" int sub_82A1EA10(void* pThis); // callee: agent base update (retail 82A1EA10)
 extern void sub_82A44E30(void* pWorld, void* pOwner, float* pPos, float fArg); // todo callee (retail 82A44E30)
 extern "C" int* g_pKynapseTimer; // retail DAT_82D1FF2C (float at +0xC = time step)
 extern void sub_82A20C20(int nOwner, void* pObj); // todo callee (retail 82A20C20)
@@ -2108,4 +2108,62 @@ extern "C" void CFollowAgent_Slot12_82A0B670(char* p)
         sub_82A0ADF0(p + 0x44, &state);
     }
     p[0xB2] = 1;
+}
+
+extern "C" void sub_82A11980(void* p); // retail 82A11980
+
+// retail 82A1EA10 (agent base vtable 82054140 slot 6): releases the object at +4 unless it is the owner's (+8 -> +0x18).
+extern "C" int sub_82A1EA10(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pObj = *(void**)(p + 4);
+    if (pObj != *(void**)(*(char**)(p + 8) + 0x18))
+        sub_82A11980(pObj);
+    return 1;
+}
+
+extern "C" void sub_82A19AA0(void* pArg, void* pThis);                     // retail 82A19AA0
+extern "C" void sub_82A19A00(void* pArg, void* pThis);                     // retail 82A19A00
+extern "C" void sub_82A15320(void* pOwner, void* pIterator);               // retail 82A15320
+extern "C" void sub_82A1C280(void* pOut, void* pList, void* pValue, void* pIterator); // retail 82A1C280
+extern "C" void* g_apNodeIteratorVtbl_8207CAEC[];                          // retail 8207CAEC
+
+struct sNodeIterator
+{
+    void** m_pVtbl;
+    char* m_pNode;
+};
+
+// retail 82A1F330 (filter vtable 82054188 slot 3): detaches pArg, then removes its node from the list at this+8 -> +8.
+extern "C" void sub_82A1F330(void* pThis, void* pArg)
+{
+    sub_82A19AA0(pArg, pThis);
+    char* pList = *(char**)((char*)pThis + 8);
+    sNodeIterator it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_8207CAEC;
+    for (it.m_pNode = *(char**)(pList + 8); it.m_pNode != 0; it.m_pNode = *(char**)(it.m_pNode + 0xC))
+    {
+        if (*(void**)(it.m_pNode + 4) == pArg)
+        {
+            sub_82A15320(pList, &it);
+            return;
+        }
+    }
+}
+
+// retail 82A1F110 (filter vtable 82054188 slot 2): adds pArg to the list at this+8 unless it is full (+0x14 == +0x18).
+extern "C" int sub_82A1F110(void* pThis, void* pArg)
+{
+    char* pList = *(char**)((char*)pThis + 8);
+    if (*(int*)(pList + 0x14) == *(int*)(pList + 0x18))
+        return 0;
+    void* pValue = pArg;
+    sNodeIterator it;
+    it.m_pVtbl = g_apNodeIteratorVtbl_8207CAEC;
+    it.m_pNode = 0;
+    sNodeIterator out;
+    sub_82A1C280(&out, pList, &pValue, &it);
+    out.m_pVtbl = g_apNodeIteratorVtbl_8207CAEC;
+    sub_82A19A00(pArg, pThis);
+    return 1;
 }

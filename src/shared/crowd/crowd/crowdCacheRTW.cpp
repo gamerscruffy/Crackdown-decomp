@@ -82,3 +82,63 @@ void CrowdCache_CreateKind1_82335750()
     else
         g_nCrowdObj_82D7C628 = sub_823337E8(pMem, 1, &cfg);
 }
+
+extern char* sub_82334E60(void* pCache);                      // retail 82334E60, takes a node from the free list (+0x164) or the pool
+extern int sub_82340268(__vector4 vPos, const void* pList, int* pnCount, int nMax, unsigned short nFlags, float fRadius); // retail 82340268
+extern void sub_82335418(void* pNode);                        // retail 82335418
+
+struct sCrowdCacheNodeList
+{
+    char* m_pHead;
+    int m_nCount;
+};
+
+// retail 82334C98 - PROVISIONAL name: adds an item at vPos (plus the cache's offset at +0x580) to the cache.
+char* CrowdCache_Add_82334C98(char* pCache, int nId, sCrowdCacheNodeList* pList, int nFlags, __vector4 vPos)
+{
+    char* pNode = sub_82334E60(pCache);
+    *(int*)pNode = nId;
+    *(__vector4*)(pNode + 0x10) = vPos;
+    *(unsigned short*)(pNode + 0x28) = (unsigned short)(nFlags | 1);
+    *(char**)(pNode + 0x30) = pList->m_pHead;
+    pList->m_pHead = pNode;
+    *(unsigned short*)(pNode + 0x34) = 0;
+    pList->m_nCount++;
+
+    __vector4 vQuery = __vaddfp(vPos, *(__vector4*)(pCache + 0x580));
+    char* pGlobals = (char*)&g_nCrowdObj_82D7C620;
+    int nFound = 0;
+    if (*(unsigned int*)(pGlobals + 0x3988) == 1) {
+        int nCount;
+        sub_82340268(vQuery, pCache + 0x168, &nCount, 0x100, *(unsigned short*)(pCache + 0x60A),
+                     *(float*)(pCache + 0x638));
+        nFound = nCount;
+        if (nFound != 0)
+            *(void**)(pNode + 0x20) = Fun_Runtime::FunMalloc(nFound * 4, 0, (eMemType)0x2F, false,
+                                                            Fun_Runtime::eMemCtorType_None, __FILE__, 0xB26);
+    } else if (*(unsigned int*)(pGlobals + 0x398C) != 0) {
+        int nRec = *(int*)(pGlobals + 0x3980);
+        if ((unsigned int)(nRec + 6) < 0x132) {
+            __declspec(align(16)) unsigned __int64 aRec[6];
+            *(char**)&aRec[0] = pNode;
+            *(__vector4*)&aRec[2] = vQuery;
+            *(char**)&aRec[4] = pCache;
+            unsigned __int64* pDst = (unsigned __int64*)(pGlobals + 0x20 + (nRec + 6) * 0x30);
+            for (int i = 0; i < 6; i++)
+                pDst[i] = aRec[i];
+            *(int*)(pGlobals + 0x3980) += 1;
+        }
+    }
+
+    *(unsigned short*)(pNode + 0x26) = 0;
+    *(unsigned short*)(pNode + 0x24) = (unsigned short)nFound;
+    for (int i = 0; i < nFound; i++)
+        (*(int**)(pNode + 0x20))[i] = ((int*)(pCache + 0x168))[i];
+
+    unsigned int nTotal = *(unsigned short*)(pNode + 0x24) + *(unsigned int*)(pCache + 0x1C);
+    *(unsigned int*)(pCache + 0x1C) = nTotal;
+    if (nTotal > *(unsigned int*)(pCache + 0x20))
+        *(unsigned int*)(pCache + 0x20) = nTotal;
+    sub_82335418(pNode);
+    return pNode;
+}

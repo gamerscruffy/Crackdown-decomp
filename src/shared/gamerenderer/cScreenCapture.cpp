@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\gamerenderer\cScreenCapture.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include <xtl.h>
 #include <string.h>
+#include <xgraphics.h>
 #include "fundamental/cParser.h"
 #include "cScreenCapture.h"
 #include "commandprocessor/cConsoleCommand.h"
@@ -54,7 +55,7 @@ extern int g_831A4BD8;              // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAG
 
 // retail 823B0B60 (PROVISIONAL name): grabs the screen via 823B0698 (texture + lock info + 28-byte surface description) and
 // writes it to pFileName as an uncompressed 32bpp BMP (rows flipped, each pixel byte-reversed to little-endian BGRA).
-extern int sub_823B0698(cScreenCapture* pThis, void** ppTexture, void* pLockInfo, void* pDesc); // retail 823B0698
+int sub_823B0698(cScreenCapture* pThis, void** ppTexture, void* pLockInfo, void* pDesc); // retail 823B0698
 extern void sub_826ACB80(void* pTex, unsigned nBase, unsigned nMip); // retail 826ACB80
 extern void D3DResource_Release(void* pResource); // retail D3DResource_Release
 
@@ -287,4 +288,167 @@ extern void sub_823B1230(void* pThis, unsigned nFlags); // retail 823B1230 (cScr
 void cScreenCapture_Slot0_823C1280(char* pThis, unsigned nFlags)
 {
     sub_823B1230(pThis - 0x18, nFlags);
+}
+
+// retail 823B05C0 PROVISIONAL name: maps a tiled GPU texture format value to the linear format used when reading the
+// surface back (-1 = unsupported). Only caller is 823B0698.
+int sub_823B05C0(int nFormat)
+{
+    switch (nFormat)
+    {
+    case 0x18280186:
+    case 0x28280186:
+        return 0x18280086;
+    case 0x1A20015A:
+        return 0x1A20005A;
+    case 0x1A22AB60:
+        return 0x1A22AA60;
+    case 0x2D200199:
+        return 0x2D200099;
+    case 0x2D22AB9F:
+        return 0x2D22AA9F;
+    case 0x2D22ABA5:
+        return 0x2D22AAA5;
+    case 0x2DA2ABA4:
+        return 0x2DA2AAA4;
+    default:
+        return -1;
+    }
+}
+
+struct cCaptureSource82D07F98
+{
+    char m_Unknown0[8];
+    IDirect3DTexture9* m_pTexture; // +0x08
+    char m_UnknownC[0x20 - 0xC];
+    unsigned int m_nSamples; // +0x20
+};
+extern cCaptureSource82D07F98 g_CaptureSource_82D07F98; // retail 82D07F98
+extern float g_afUnknown82C43070[6];                    // retail 82C43070
+
+// retail 823B0698 PROVISIONAL name (file and caller SaveBMP): copies the captured surface into a linear A8R8G8B8 texture
+// and returns it locked, with its descriptor.
+int sub_823B0698(cScreenCapture* pThis, void** ppTexture, void* pLockInfo, void* pDesc)
+{
+    const D3DFORMAT eLinear = (D3DFORMAT)0x18280086;
+    const int nOutOfMemory = (int)0x8007000E;
+    bool bKeepFirst = false;
+    int hr;
+    XGTEXTURE_DESC desc;
+    XGTEXTURE_DESC newDesc;
+    D3DLOCKED_RECT lock;
+    D3DLOCKED_RECT newLock;
+
+    XGGetTextureDesc(g_CaptureSource_82D07F98.m_pTexture, 0, &desc);
+    IDirect3DTexture9* pTexture = (IDirect3DTexture9*)D3DDevice_CreateTexture(desc.Width, desc.Height, 1, 1, 0, desc.Format,
+                                                                              0, D3DRTYPE_TEXTURE);
+    if (!pTexture)
+    {
+        hr = nOutOfMemory;
+    }
+    else
+    {
+        if (g_CaptureSource_82D07F98.m_nSamples <= 1)
+            D3DDevice_Resolve((D3DDevice*)pThis, 0, 0, pTexture, 0, 0, 0, 0, g_afUnknown82C43070[5], 0, 0);
+        if (g_CaptureSource_82D07F98.m_nSamples > 1)
+            bKeepFirst = true;
+        XGGetTextureDesc(pTexture, 0, &desc);
+        pTexture->LockRect(0, &lock, 0, 0);
+        hr = 0;
+    }
+
+    if (desc.Format & 0x100)
+    {
+        RECT rect = { 0, 0, (LONG)desc.Width, (LONG)desc.Height };
+        if (hr >= 0)
+        {
+            IDirect3DTexture9* pNew = (IDirect3DTexture9*)D3DDevice_CreateTexture(
+                desc.Width, desc.Height, 1, 1, 0, (D3DFORMAT)sub_823B05C0(desc.Format), 0, D3DRTYPE_TEXTURE);
+            if (!pNew)
+            {
+                hr = nOutOfMemory;
+            }
+            else
+            {
+                XGGetTextureDesc(pNew, 0, &newDesc);
+                pNew->LockRect(0, &newLock, 0, 0);
+                XGUntileSurface(newLock.pBits, newDesc.RowPitch, 0, lock.pBits, desc.RowPitch / desc.BytesPerBlock,
+                                desc.HeightInBlocks, &rect, desc.BytesPerBlock);
+                hr = 0;
+                lock = newLock;
+                pTexture->UnlockRect(0);
+                if (bKeepFirst)
+                    bKeepFirst = false;
+                else
+                    D3DResource_Release(pTexture);
+                memcpy(&desc, &newDesc, sizeof(desc));
+                pTexture = pNew;
+            }
+        }
+    }
+
+    if (desc.Format != eLinear && hr >= 0)
+    {
+        IDirect3DTexture9* pNew = (IDirect3DTexture9*)D3DDevice_CreateTexture(desc.Width, desc.Height, 1, 1, 0, eLinear, 0,
+                                                                              D3DRTYPE_TEXTURE);
+        if (!pNew)
+        {
+            hr = nOutOfMemory;
+        }
+        else
+        {
+            XGGetTextureDesc(pNew, 0, &newDesc);
+            pNew->LockRect(0, &newLock, 0, 0);
+            if (desc.Format == (D3DFORMAT)0x1A20005A)
+                desc.Format = (D3DFORMAT)0x14C005A;
+            hr = XGCopySurface(newLock.pBits, newDesc.RowPitch, newDesc.Width, newDesc.Height, newDesc.Format, 0,
+                               lock.pBits, desc.RowPitch, desc.Format, 0, 0, g_afUnknown82C43070[5]);
+            if (hr >= 0)
+            {
+                pTexture->UnlockRect(0);
+                if (bKeepFirst)
+                    bKeepFirst = false;
+                else
+                    D3DResource_Release(pTexture);
+                memcpy(&desc, &newDesc, sizeof(desc));
+                pTexture = pNew;
+                lock = newLock;
+            }
+        }
+    }
+
+    if (bKeepFirst && hr >= 0)
+    {
+        IDirect3DTexture9* pNew = (IDirect3DTexture9*)D3DDevice_CreateTexture(desc.Width, desc.Height, 1, 1, 0, eLinear, 0,
+                                                                              D3DRTYPE_TEXTURE);
+        if (!pNew)
+        {
+            hr = nOutOfMemory;
+        }
+        else
+        {
+            XGGetTextureDesc(pNew, 0, &newDesc);
+            pNew->LockRect(0, &newLock, 0, 0);
+            const void* pSource = lock.pBits;
+            lock = newLock;
+            hr = XGCopySurface(newLock.pBits, newDesc.RowPitch, newDesc.Width, newDesc.Height, newDesc.Format, 0, pSource,
+                               desc.RowPitch, desc.Format, 0, 0, g_afUnknown82C43070[5]);
+            if (hr >= 0)
+            {
+                pTexture->UnlockRect(0);
+                memcpy(&desc, &newDesc, sizeof(desc));
+                pTexture = pNew;
+            }
+        }
+    }
+
+    if (hr < 0)
+    {
+        *ppTexture = 0;
+        return hr;
+    }
+    *ppTexture = pTexture;
+    memcpy(pDesc, &desc, sizeof(desc));
+    *(D3DLOCKED_RECT*)pLockInfo = lock;
+    return hr;
 }

@@ -30,6 +30,7 @@ public:
     }
     // retail 82597548. Builds the class descriptor on first use: class ID 14, size 0x900.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void* Unknown825933F8(); // retail 825933F8 PROVISIONAL name (vtable 820D39B0 slot 14): tail-calls sub_8259C378 with the object at +0x2E0
     void* Unknown82593400(); // retail 82593400 PROVISIONAL name: tail-calls sub_8259C570 with the object at +0x2E0
     const Fun_Runtime::cClass& RetClass() const; // retail 82593408 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82593418 (non-virtual here)

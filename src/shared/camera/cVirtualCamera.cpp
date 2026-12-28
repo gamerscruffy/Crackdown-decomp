@@ -10,6 +10,7 @@
 #include <math.h>
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cCamAnimEvent.h"
+#include "commandprocessor/cConsoleCommand.h"
 
 class cScriptTypeRegistration;
 class cVirtualCamera : public cGameBase
@@ -81,7 +82,7 @@ extern unsigned int sub_82A011D8(int a, unsigned int b, int c);           // ret
 extern unsigned int sub_82A01038(unsigned int pMem, int a, unsigned int b, int c); // retail 82A01038
 extern void sub_82A00FB0(unsigned int pMem, int a);                       // retail 82A00FB0
 extern unsigned int (*g_pfnAlloc_82D07E20)(unsigned int a, int b);        // retail 82D07E20 (function pointer variable)
-extern void sub_822943E0(void* pThis);                                    // retail 822943E0 (registers the "camera"/"fly" console commands)
+void sub_822943E0(void* pThis);                                           // retail 822943E0 (registers the "camera"/"fly" console commands)
 extern void sub_827102D0(void* pThis, void* pEvent, int nFlags);          // retail 827102D0
 extern char g_Event831A4688[];                                            // retail 831A4688 (PROVISIONAL name)
 extern unsigned int g_nUnknown831A4BD8;                                   // retail 831A4BD8
@@ -861,6 +862,72 @@ void cVirtualCamera::Unknown82289C00()
 {
     *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x1a4) = 0;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1970) = 2;
+}
+
+extern Cmd::cConsoleCommand g_Cmd_82E507C4; // retail 82E507C4
+extern void sub_82294148(void* pObject, wchar_t* pArgs, void* pPlayer, int nUnknown, int eFromDevice, int eToDevice); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E507E4; // retail 82E507E4
+extern void sub_82294040(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E506C4; // retail 82E506C4
+extern void sub_82293F78(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50864; // retail 82E50864
+extern void sub_82293FB0(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E506E4; // retail 82E506E4
+extern void sub_82293FD8(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50804; // retail 82E50804
+extern void sub_822940A0(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50704; // retail 82E50704
+extern void sub_82293FF0(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50724; // retail 82E50724
+extern void sub_82293FF8(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50744; // retail 82E50744
+extern void sub_82294000(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50764; // retail 82E50764
+extern void sub_82294008(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50784; // retail 82E50784
+extern void sub_82294010(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E507A4; // retail 82E507A4
+extern void sub_82294038(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50884; // retail 82E50884
+extern void sub_82294280(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50824; // retail 82E50824
+extern void sub_82294110(void* pObject, wchar_t* pArgs); // todo callee (console command)
+extern Cmd::cConsoleCommand g_Cmd_82E50844; // retail 82E50844
+extern void sub_82294390(void* pObject, wchar_t* pArgs); // todo callee (console command)
+
+// retail 822943E0 PROVISIONAL name (cVirtualCamera by its caller): registers the camera console commands.
+void sub_822943E0(void* pThis)
+{
+    g_Cmd_82E507C4.Add(L"fly", 0, 0, L"Enters fly mode",
+        L"camera", true, sub_82294148);
+    g_Cmd_82E507E4.Add(L"flymode", sub_82294040, pThis, L"Toggles between fly mode and player control mode.",
+        L"camera", false, 0);
+    g_Cmd_82E506C4.Add(L"fpcam", sub_82293F78, pThis, L"Toggle camera first person mode",
+        L"camera", true, 0);
+    g_Cmd_82E50864.Add(L"isocam", sub_82293FB0, pThis, L"Toggle Iso camera mode",
+        L"camera", true, 0);
+    g_Cmd_82E506E4.Add(L"crcam", sub_82293FD8, pThis, L"Toggle camera crash mode",
+        L"camera", true, 0);
+    g_Cmd_82E50804.Add(L"dcav", sub_822940A0, pThis, L"Toggle debug camera activity volume on/off",
+        L"camera", false, 0);
+    g_Cmd_82E50704.Add(L"autocam", sub_82293FF0, pThis, L"Use camera in automatic mode",
+        L"camera", false, 0);
+    g_Cmd_82E50724.Add(L"fixcamera", sub_82293FF8, pThis, L"Use the fixed position camera",
+        L"camera", false, 0);
+    g_Cmd_82E50744.Add(L"fixtrcam", sub_82294000, pThis, L"Use the fixed position with tracking camera",
+        L"camera", false, 0);
+    g_Cmd_82E50764.Add(L"satcam", sub_82294008, pThis, L"Use the satellite camera",
+        L"camera", false, 0);
+    g_Cmd_82E50784.Add(L"attogocam", sub_82294010, pThis, L"Move camera attached to a game object (the player)",
+        L"camera", false, 0);
+    g_Cmd_82E507A4.Add(L"flycam", sub_82294038, pThis, L"Flythrough camera",
+        L"camera", false, 0);
+    g_Cmd_82E50884.Add(L"flycamonsecondcontrol", sub_82294280, pThis, L"Flythrough camera",
+        L"camera", false, 0);
+    g_Cmd_82E50824.Add(L"animcam", sub_82294110, pThis, L"Plays test camera anim.",
+        L"camera", false, 0);
+    g_Cmd_82E50844.Add(L"showcamera", sub_82294390, pThis, L"Toggles display of camera positions",
+        L"camera", false, 0);
 }
 
 // retail 82294710

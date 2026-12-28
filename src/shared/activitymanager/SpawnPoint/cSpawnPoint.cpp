@@ -425,3 +425,53 @@ Fun_Runtime::Mtx* cSpawnPoint::RetMatrix(Fun_Runtime::Mtx* pOut) const
     ((float*)pOut)[14] = m_fZ;
     return pOut;
 }
+
+// retail 821306C0 - PROVISIONAL name: stores the spawn transform as position (+0x10) and rotation quaternion (+0x20).
+void sub_821306C0(cSpawnPoint* pThis, const Fun_Runtime::Mtx& mWorld)
+{
+    const float* m = (const float*)&mWorld;
+    char* p = (char*)pThis;
+    *(__vector4*)(p + 0x10) = *(const __vector4*)(m + 12);
+    float* q = (float*)(p + 0x20);
+    float fTrace = m[0] + m[5] + m[10];
+    float s, f;
+    if (fTrace > 0.0f) {
+        q[0] = m[6] - m[9];
+        q[1] = m[8] - m[2];
+        q[2] = m[1] - m[4];
+        s = sqrtf(fTrace + 1.0f);
+        f = 0.5f / s;
+        q[0] *= f;
+        q[1] *= f;
+        q[2] *= f;
+        q[3] = s * 0.5f;
+        return;
+    }
+    int nLargest;
+    if (m[5] > m[0])
+        nLargest = (m[10] > m[5]) ? 2 : 1;
+    else
+        nLargest = (m[10] > m[0]) ? 2 : 0;
+    if (nLargest == 0) {
+        s = sqrtf(m[0] - (m[5] + m[10]) + 1.0f);
+        f = 0.5f / s;
+        q[0] = s * 0.5f;
+        q[3] = (m[6] - m[9]) * f;
+        q[1] = (m[4] + m[1]) * f;
+        q[2] = (m[8] + m[2]) * f;
+    } else if (nLargest == 1) {
+        s = sqrtf(m[5] - (m[0] + m[10]) + 1.0f);
+        f = 0.5f / s;
+        q[1] = s * 0.5f;
+        q[3] = (m[8] - m[2]) * f;
+        q[2] = (m[9] + m[6]) * f;
+        q[0] = (m[4] + m[1]) * f;
+    } else {
+        s = sqrtf(m[10] - (m[0] + m[5]) + 1.0f);
+        f = 0.5f / s;
+        q[2] = s * 0.5f;
+        q[3] = (m[1] - m[4]) * f;
+        q[0] = (m[2] + m[8]) * f;
+        q[1] = (m[9] + m[6]) * f;
+    }
+}

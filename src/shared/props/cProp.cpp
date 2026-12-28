@@ -78,7 +78,46 @@ public:
     void DetachFromWorld();               // retail 82518B18 PROVISIONAL name
     int Unknown8251A690(int nEffectId, const float* pLocal, bool bFollow, float fPriority); // retail 8251A690 PROVISIONAL name: vtable slot 66
     void Unknown8251AEA0(float* pBounds); // retail 8251AEA0 PROVISIONAL name: vtable slot 11, fills a min/max pair
-    void Unknown825177C8();               // retail 825177C8 PROVISIONAL name: moves and switches off the two lights
+    void Unknown825177C8();               // retail 82517498 - PROVISIONAL name (cProp by its caller InitFromPrototype): when virtual 0x27C is true, moves the model box
+// (virtual 0x164) through the body or prop matrix (virtual 0x278) and stores the box centre at +0x680.
+void sub_82517498(void* pThis)
+{
+    void** pVtbl = *(void***)pThis;
+    if (!((unsigned char (*)(void*))pVtbl[0x27C / 4])(pThis))
+        return;
+    float box[8];
+    box[0] = box[1] = box[2] = 0.0f;
+    box[4] = box[5] = box[6] = 0.0f;
+    ((void (*)(void*, float*))pVtbl[0x164 / 4])(pThis, box);
+
+    __declspec(align(16)) float m[16] = {
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    const char* pBody = *(const char**)((const char*)pThis + 0x2A4);
+    if (pBody) {
+        const float* s = (const float*)(*(const char**)(pBody + 0x50) + 0x10);
+        for (int r = 0; r < 4; r++) {
+            m[r * 4 + 0] = s[r * 4 + 0];
+            m[r * 4 + 1] = s[r * 4 + 1];
+            m[r * 4 + 2] = s[r * 4 + 2];
+        }
+    } else {
+        const __vector4* s = (const __vector4*)((void* (*)(void*))pVtbl[0x150 / 4])(pThis);
+        for (int r = 0; r < 4; r++)
+            *(__vector4*)&m[r * 4] = s[r];
+    }
+
+    __declspec(align(16)) float in[8] = {box[0], box[1], box[2], 0.0f, box[4], box[5], box[6], 0.0f};
+    __declspec(align(16)) float out[8];
+    *(__vector4*)&out[0] = *(const __vector4*)&in[0];
+    *(__vector4*)&out[4] = *(const __vector4*)&in[4];
+    ((void (*)(void*, float*, float*))(*(void***)pThis)[0x278 / 4])(pThis, out, m);
+
+    float* pCentre = (float*)((char*)pThis + 0x680);
+    for (int i = 0; i < 4; i++)
+        pCentre[i] = out[i] + (out[4 + i] - out[i]) * 0.5f;
+}
+
+// retail 825177C8 PROVISIONAL name: moves and switches off the two lights
     void Unknown8251AAA8(float* pBounds); // retail 8251AAA8
     void Unknown8251A488();               // retail 8251A488 PROVISIONAL name: vtable slot 65, places the four attached effects
     void ActivateMotion(unsigned char bForce); // retail 82518F88 PROVISIONAL name
@@ -1534,4 +1573,61 @@ void cProp::Unknown82519140(char* pHit)
     __vector4 vImpulse = __vmulfp(*(__vector4*)(pHit + 0x20), __vspltw(__lvlx(&fScale, 0), 0));
     __vector4 vCopy = vImpulse;
     ((void (*)(void*, const __vector4*, const char*))(*(void***)this)[0x194 / 4])(this, &vCopy, pHit + 0x10);
+}
+
+extern void sub_82482B50(void* pThis, void* pArg); // retail 82482B50 (base-class fallback)
+extern int g_n82BA23F0;                            // retail 82BA23F0
+
+// retail 8251AAA8 - PROVISIONAL name (cProp by caller and address neighbour): forwards to the physics body (+0x2A4),
+// then hands the current 3x4 transform to virtual +0x278.
+void sub_8251AAA8(void* pThis, void* pArg)
+{
+    char* p = (char*)pThis;
+    if (*(char**)(p + 0x2A4) == 0) {
+        sub_82482B50(pThis, pArg);
+        return;
+    }
+    void** ppBody = (void**)(*(char**)(p + 0x2A4) + 0x14);
+    if (ppBody == 0 || *ppBody == 0)
+        return;
+    ((void (*)(void*, const int*, float, void*))(*(void***)*ppBody)[0xC / 4])(*ppBody, &g_n82BA23F0, 0.0f, pArg);
+
+    __declspec(align(16)) float m[16];
+    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+    m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+    m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    char* pHolder = *(char**)(p + 0x2A4);
+    if (pHolder != 0) {
+        const float* s = (const float*)(*(char**)(pHolder + 0x50) + 0x10);
+        for (int r = 0; r < 4; r++) {
+            m[r * 4 + 0] = s[r * 4 + 0];
+            m[r * 4 + 1] = s[r * 4 + 1];
+            m[r * 4 + 2] = s[r * 4 + 2];
+        }
+    } else {
+        const __vector4* s = (const __vector4*)((void* (*)(void*))(*(void***)pThis)[0x150 / 4])(pThis);
+        for (int r = 0; r < 4; r++)
+            *(__vector4*)&m[r * 4] = s[r];
+    }
+    ((void (*)(void*, void*, const float*))(*(void***)pThis)[0x278 / 4])(pThis, pArg, m);
+}
+
+// retail 8251A930 PROVISIONAL name: releases one of the particle effects held at +0x730 (stride 0x50); -1 = none. The instance
+// gets its +0x78 value reset and flag 0x10, is orphaned, loses a reference (+0x8C) and is deleted at zero.
+void sub_8251A930(cProp* pThis, signed char nIndex)
+{
+    if (nIndex == -1)
+        return;
+    char** ppEffect = reinterpret_cast<char**>(reinterpret_cast<char*>(pThis) + (nIndex + 0x17) * 0x50);
+    char* pEffect = *ppEffect;
+    if (pEffect == 0)
+        return;
+    *reinterpret_cast<float*>(pEffect + 0x78) = g_af82BADDC8[4];
+    *reinterpret_cast<unsigned int*>(pEffect + 0x90) |= 0x10;
+    sub_82205280(*ppEffect);
+    char* pInstance = *ppEffect;
+    if (--*reinterpret_cast<unsigned int*>(pInstance + 0x8C) == 0)
+        sub_822052C8(pInstance, 1);
+    *ppEffect = 0;
 }

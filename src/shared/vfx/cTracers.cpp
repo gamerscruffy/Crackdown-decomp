@@ -452,3 +452,29 @@ void* cTracers_DtorThunk_826010D8(char* pThis, unsigned nFlags)
 {
     return sub_825B6D30(pThis - 0x100, nFlags);
 }
+
+extern void sub_825FB928(void* pVec, int* pWhere, int nCount, const int* pValue); // the vector's _Insert_n
+
+// retail 825F5CD0 - PROVISIONAL name: push_back with the engine's growth rule (reserve (cap + 1) * 1.5 + 0.6 when full).
+// pVec is a std::vector (first/last/end at +4/+8/+0xC).
+void sub_825F5CD0(void* pVec, const int* pValue)
+{
+    char* p = (char*)pVec;
+    int* pFirst = *(int**)(p + 4);
+    int nSize = pFirst == 0 ? 0 : (int)(*(int**)(p + 8) - pFirst);
+    int nCapacity = pFirst == 0 ? 0 : (int)(*(int**)(p + 0xC) - pFirst);
+    if (nSize == nCapacity) {
+        unsigned int nCap = pFirst == 0 ? 0 : (unsigned int)(*(int**)(p + 0xC) - pFirst);
+        sub_8239D8F8(pVec, (int)(__int64)(((float)(__int64)nCap + 1.0f) * 1.5f + 0.6000000238418579f));
+    }
+
+    pFirst = *(int**)(p + 4);
+    unsigned int nNewSize = pFirst == 0 ? 0 : (unsigned int)(*(int**)(p + 8) - pFirst);
+    if (pFirst != 0 && nNewSize < (unsigned int)(*(int**)(p + 0xC) - pFirst)) {
+        int* pLast = *(int**)(p + 8);
+        *pLast = *pValue;
+        *(int**)(p + 8) = pLast + 1;
+    } else {
+        sub_825FB928(pVec, *(int**)(p + 8), 1, pValue);
+    }
+}

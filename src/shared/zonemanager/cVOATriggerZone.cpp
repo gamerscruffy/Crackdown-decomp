@@ -383,8 +383,21 @@ float cVOATriggerZone::Unknown826A28B8() const
     return f + (float)*(const unsigned char*)(b + 0x310);
 }
 
+extern char Vtbl_820E8010[];                                       // retail 820E8010
+extern char Vtbl_820E8080[];                                       // retail 820E8080
+extern char Vtbl_820E8034[];                                       // retail 820E8034
+extern const unsigned* g_pClassID_82E523F0;                        // retail 82E523F0
+extern const unsigned* g_pClassID_8309E218;                        // retail 8309E218
+extern const unsigned* g_pClassID_82DEC6BC;                        // retail 82DEC6BC
+extern const unsigned* g_pClassID_830A33AC;                        // retail 830A33AC
+extern const unsigned* g_pClassID_830A771C;                        // retail 830A771C
+extern const unsigned* g_pClassID_8306BC70;                        // retail 8306BC70
+extern const unsigned* g_pClassID_8306BBFC;                        // retail 8306BBFC
+extern void* sub_822A31B8(void* pObject);                          // todo callee (retail 822A31B8)
+extern void* sub_822A30D8(void* pObject);                          // todo callee (retail 822A30D8)
+extern void* g_pPlayer_82DE3F3C;                                   // retail 82DE3F3C
 extern char Vtbl_820E805C[];                                       // retail 820E805C
-extern void sub_826A2220(void* pZone, void* pObject, bool bFlag);  // retail 826A2220 (per-object zone test)
+void sub_826A2220(void* pZone, void* pObject, bool bFlag);  // retail 826A2220 (per-object zone test)
 
 // retail 826A2200 (PROVISIONAL name)
 void cVOATriggerZone::Unknown826A2200(void* pObject)
@@ -396,6 +409,85 @@ void cVOATriggerZone::Unknown826A2200(void* pObject)
 void cVOATriggerZone::Unknown826A2210(void* pObject)
 {
     sub_826A2220((char*)this - 0x40, pObject, false);
+}
+
+static bool IsObjectA(void* pIFace, const unsigned* pClassID)
+{
+    typedef unsigned char (*tIsA)(void*, const unsigned*);
+    return (*reinterpret_cast<tIsA**>(pIFace))[1](pIFace, pClassID) != 0;
+}
+
+// retail 826A2220 PROVISIONAL name (cVOATriggerZone by its callers 826A2200/826A2210/826A2590): the VOA version of the
+// per-object zone dispatch.
+void sub_826A2220(void* pZone, void* pObject, bool bFlag)
+{
+    cVOATriggerZone* pThis = static_cast<cVOATriggerZone*>(pZone);
+    char* pObj = static_cast<char*>(pObject);
+    char* pIFace = pObj + 0x34;
+    if (IsObjectA(pIFace, g_pClassID_82E523F0))
+    {
+        char* pLink = *(char**)(pObj + 0x141C);
+        if (!pLink || !(pLink - 0x20))
+            return;
+        char* pOwnerIFace = (*(char**)(pObj + 0x141C) ? *(char**)(pObj + 0x141C) - 0x20 : 0) + 0x34;
+        const unsigned* pClassID = g_pClassID_830A33AC;
+        typedef const unsigned* (*tGetClassID)(void*);
+        if (*(*reinterpret_cast<tGetClassID**>(pOwnerIFace))[0](pOwnerIFace) != *pClassID)
+            pThis->Unknown826A27F8((cGameBase*)sub_822A31B8(pObj), bFlag);
+        else if (g_pPlayer_82DE3F3C == sub_822A30D8(pObj))
+            pThis->Unknown826A2750(bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_8309E218))
+    {
+        pThis->Unknown826A2590((cGameBase*)pObj, bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_82DEC6BC))
+    {
+        pThis->Unknown826A27F8((cGameBase*)pObj, bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_830A33AC))
+    {
+        if (g_pPlayer_82DE3F3C == pObj)
+            pThis->Unknown826A2750(bFlag);
+        return;
+    }
+
+    eAIEventType nType;
+    char* pEventVtbl;
+    if (IsObjectA(pIFace, g_pClassID_830A771C))
+    {
+        nType = AIE_ZONE_PROP;
+        pEventVtbl = Vtbl_820E8010;
+    }
+    else if (IsObjectA(pIFace, g_pClassID_8306BC70))
+    {
+        nType = AIE_ZONE_PROJECTILE;
+        pEventVtbl = Vtbl_820E8080;
+    }
+    else if (IsObjectA(pIFace, g_pClassID_8306BBFC))
+    {
+        nType = AIE_ZONE_EQUIPMENT;
+        pEventVtbl = Vtbl_820E8034;
+    }
+    else
+        return;
+
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(nType, (cScriptHost*)pThis, (cGameBase*)pObj, bFlag);
+            *(char**)(pEvt + 0x0) = pEventVtbl;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
 }
 
 // retail 826A2590 (PROVISIONAL name)

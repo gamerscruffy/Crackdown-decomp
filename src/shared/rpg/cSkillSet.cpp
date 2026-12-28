@@ -463,3 +463,15 @@ void sub_82543E70(cSkillSet* pThis, int nSkill, int nDelta, int nArg, int nFlag)
         }
     }
 }
+
+// retail 825443A8 PROVISIONAL name: true when all five base skill levels (+0x0C) are at least 5. Only caller: 82544180.
+int sub_825443A8(cSkillSet* pThis)
+{
+    const signed char* p = reinterpret_cast<const signed char*>(pThis) + 0xC;
+    for (int i = 0; i < 5; ++i)
+    {
+        if (p[i] < 5)
+            return 0;
+    }
+    return 1;
+}

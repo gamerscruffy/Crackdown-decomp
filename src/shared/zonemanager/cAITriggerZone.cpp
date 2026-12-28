@@ -288,8 +288,105 @@ void cAITriggerZone::Unknown826A0B70(cGameBase* pEntity, bool bEntered)
     }
 }
 
+extern char Vtbl_820E8010[];                                       // retail 820E8010
+extern char Vtbl_820E8080[];                                       // retail 820E8080
+extern char Vtbl_820E8034[];                                       // retail 820E8034
+extern const unsigned* g_pClassID_82E523F0;                        // retail 82E523F0
+extern const unsigned* g_pClassID_8309E218;                        // retail 8309E218
+extern const unsigned* g_pClassID_82DEC6BC;                        // retail 82DEC6BC
+extern const unsigned* g_pClassID_830A33AC;                        // retail 830A33AC
+extern const unsigned* g_pClassID_830A771C;                        // retail 830A771C
+extern const unsigned* g_pClassID_8306BC70;                        // retail 8306BC70
+extern const unsigned* g_pClassID_8306BBFC;                        // retail 8306BBFC
+extern void* sub_822A31B8(void* pObject);                          // todo callee (retail 822A31B8)
+extern void* sub_822A30D8(void* pObject);                          // todo callee (retail 822A30D8)
+
+class cVOATriggerZone
+{
+public:
+    void Unknown826A27F8(cGameBase* pEntity, bool bEntered); // defined in cVOATriggerZone.cpp
+};
+
 extern char Vtbl_820E805C[];                                       // retail 820E805C
-extern void sub_826A0658(void* pZone, void* pObject, bool bFlag);  // retail 826A0658 (per-object zone test)
+void sub_826A0658(void* pZone, void* pObject, bool bFlag);  // retail 826A0658 (per-object zone test)
+
+static bool IsObjectA(void* pIFace, const unsigned* pClassID)
+{
+    typedef unsigned char (*tIsA)(void*, const unsigned*);
+    return (*reinterpret_cast<tIsA**>(pIFace))[1](pIFace, pClassID) != 0;
+}
+
+// retail 826A0658 PROVISIONAL name (cAITriggerZone by its callers 826A0648/826A0650/826A09B0): dispatches one object to the
+// zone event that matches the class of its interface at +0x34.
+void sub_826A0658(void* pZone, void* pObject, bool bFlag)
+{
+    cAITriggerZone* pThis = static_cast<cAITriggerZone*>(pZone);
+    char* pObj = static_cast<char*>(pObject);
+    char* pIFace = pObj + 0x34;
+    if (IsObjectA(pIFace, g_pClassID_82E523F0))
+    {
+        char* pLink = *(char**)(pObj + 0x141C);
+        if (!pLink || !(pLink - 0x20))
+            return;
+        char* pOwnerIFace = (*(char**)(pObj + 0x141C) ? *(char**)(pObj + 0x141C) - 0x20 : 0) + 0x34;
+        const unsigned* pClassID = g_pClassID_830A33AC;
+        typedef const unsigned* (*tGetClassID)(void*);
+        if (*(*reinterpret_cast<tGetClassID**>(pOwnerIFace))[0](pOwnerIFace) == *pClassID)
+            pThis->Unknown826A0B70((cGameBase*)sub_822A30D8(pObj), bFlag);
+        else
+            reinterpret_cast<cVOATriggerZone*>(pThis)->Unknown826A27F8((cGameBase*)sub_822A31B8(pObj), bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_8309E218))
+    {
+        pThis->Unknown826A09B0((cGameBase*)pObj, bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_82DEC6BC))
+    {
+        reinterpret_cast<cVOATriggerZone*>(pThis)->Unknown826A27F8((cGameBase*)pObj, bFlag);
+        return;
+    }
+    if (IsObjectA(pIFace, g_pClassID_830A33AC))
+    {
+        pThis->Unknown826A0B70((cGameBase*)pObj, bFlag);
+        return;
+    }
+
+    eAIEventType nType;
+    char* pEventVtbl;
+    if (IsObjectA(pIFace, g_pClassID_830A771C))
+    {
+        nType = AIE_ZONE_PROP;
+        pEventVtbl = Vtbl_820E8010;
+    }
+    else if (IsObjectA(pIFace, g_pClassID_8306BC70))
+    {
+        nType = AIE_ZONE_PROJECTILE;
+        pEventVtbl = Vtbl_820E8080;
+    }
+    else if (IsObjectA(pIFace, g_pClassID_8306BBFC))
+    {
+        nType = AIE_ZONE_EQUIPMENT;
+        pEventVtbl = Vtbl_820E8034;
+    }
+    else
+        return;
+
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(nType, (cScriptHost*)pThis, (cGameBase*)pObj, bFlag);
+            *(char**)(pEvt + 0x0) = pEventVtbl;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+}
 
 // retail 826A0648 (PROVISIONAL name)
 void cAITriggerZone::Unknown826A0648(void* pObject)

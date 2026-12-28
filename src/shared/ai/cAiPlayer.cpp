@@ -1525,7 +1525,7 @@ float cAiPlayer::Virtual_D4()
 extern void sub_822B6B30(void* pThis);  // retail 822B6B30 (cCharacterInterface::Unknown822B6B30)
 extern void sub_821F29E0(void* pTargetStack); // retail 821F29E0 (cAiTargetStack tick)
 extern void sub_8214CD18(void* pThis);  // retail 8214CD18, declared only
-extern void sub_8214C380(void* pThis);  // retail 8214C380, declared only
+void sub_8214C380(void* pThis);         // retail 8214C380
 extern unsigned int g_nUnknown8307107C; // retail 8307107C (frame counter)
 extern unsigned int g_nUnknown82DE2370; // retail 82DE2370 (PROVISIONAL name: rolling 0..9 phase counter)
 
@@ -1802,4 +1802,106 @@ void cAiPlayer_NextIndex_821447B0(char* pThis)
 void cAiPlayer_PrevIndex_821447E0(char* pThis)
 {
     *(int*)(pThis + 4) = (*(int*)(pThis + 4) - 1) % 3;
+}
+
+extern unsigned char g_bUnknown82BAA3C9;    // retail 82BAA3C9
+
+extern float g_f83071084;                   // retail 83071084
+extern float g_fUnknown82BAAB3C;            // retail 82BAAB3C
+extern void* g_pUnknown82E523F0;            // retail 82E523F0
+extern char* g_pCrowdTransitionManager_82DE261C; // retail 82DE261C
+extern char* CrowdTransitionManager_Construct_82340640(char* pThis);
+
+typedef float* (*tGetPosition8214C380)(float* pOut, void* pThis);
+typedef char* (*tGetTarget8214C380)(void* pThis);
+typedef bool (*tIsKind8214C380)(void* pThis, void* pKind);
+typedef bool (*tIsReady8214C380)(void* pThis);
+
+static char* RetOwner8214C380(char* pHolder)
+{
+    char* pBase = *(char**)(pHolder + 0x124);
+    return pBase ? pBase - 0x20 : 0;
+}
+
+static bool IsFar8214C380(char* pObject, const float* pPosition, float fLimit)
+{
+    float aOther[4];
+    const float* pOther = (*(tGetPosition8214C380**)(pObject + 0x20))[3](aOther, pObject + 0x20);
+    float dx = pOther[0] - pPosition[0];
+    float dy = pOther[1] - pPosition[1];
+    float dz = pOther[2] - pPosition[2];
+    return !(dx * dx + dy * dy + dz * dz < fLimit);
+}
+
+static char* RetTarget8214C380(char* pObject)
+{
+    char* pMgr = *(char**)(RetOwner8214C380(pObject) + 0x1420);
+    return (*(tGetTarget8214C380**)pMgr)[8](pMgr);
+}
+
+static bool IsSeenBy8214C380(char* pObject, char* pSelfHolder)
+{
+    if (!RetTarget8214C380(pObject))
+        return false;
+    char* pKindOwner = RetTarget8214C380(pObject) + 0x34;
+    if (!(*(tIsKind8214C380**)pKindOwner)[1](pKindOwner, g_pUnknown82E523F0))
+        return false;
+    char* pTarget = RetTarget8214C380(pObject);
+    return pTarget && pTarget == RetOwner8214C380(pSelfHolder);
+}
+
+// retail 8214C380 PROVISIONAL name (only caller Unknown8214BA58): once both nearby players are far away, unaware and the
+// delay has passed, queues a crowd transition (type 4) for this AI.
+void sub_8214C380(void* pThisArg)
+{
+    char* pThis = (char*)pThisArg;
+    if (!g_bUnknown82BAA3C9 || !*(unsigned char*)(pThis + 0xA89))
+        return;
+    const float fLimit = *(const float*)0x820EE308;
+    float aPosition[4];
+    {
+        float aTemp[4];
+        const float* p = (*(tGetPosition8214C380**)(pThis + 0x20))[3](aTemp, pThis + 0x20);
+        aPosition[0] = p[0];
+        aPosition[1] = p[1];
+        aPosition[2] = p[2];
+        aPosition[3] = p[3];
+    }
+    char* pGlobal = (char*)g_pUnknown82DE27E4;
+    char* pFirst = *(char**)(pGlobal + 0x418) ? *(char**)(*(char**)(pGlobal + 0x418) + 0x1DC) : 0;
+    char* pSecond = *(char**)(pGlobal + 0x41C) ? *(char**)(*(char**)(pGlobal + 0x41C) + 0x1DC) : 0;
+    bool bFarFirst = !pFirst || IsFar8214C380(pFirst, aPosition, fLimit);
+    bool bFarSecond = !pSecond || IsFar8214C380(pSecond, aPosition, fLimit);
+    bool bTimedOut = g_f83071084 > *(float*)(pThis + 0xA8C) + g_fUnknown82BAAB3C;
+    bool bSeen = false;
+    if (pFirst && IsSeenBy8214C380(pFirst, pThis))
+        bSeen = true;
+    if (pSecond && IsSeenBy8214C380(pSecond, pThis))
+        bSeen = true;
+    char* pState = *(char**)(RetOwner8214C380(pThis) + 0x934);
+    unsigned char bBusy = pState ? *(unsigned char*)(pState + 0x524) : 0;
+    char* pSelf = RetOwner8214C380(pThis);
+    bool bReady = (*(tIsReady8214C380**)pSelf)[0xC4 / 4](pSelf);
+    if (!bFarFirst || !bFarSecond || !bTimedOut || !bReady || bSeen || bBusy)
+        return;
+
+    *(unsigned char*)(pThis + 0xA89) = 0;
+    if (!g_pCrowdTransitionManager_82DE261C)
+    {
+        void* pMem = operator new(0xFC00, (eMemType)0x2F,
+                                  "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Transitions/cCrowdTransitionManager.cpp",
+                                  0x45);
+        g_pCrowdTransitionManager_82DE261C = pMem ? CrowdTransitionManager_Construct_82340640((char*)pMem) : 0;
+    }
+    int aEntry[16]; // ORIGINAL BUG: only three words are initialised before the whole entry is copied
+    aEntry[0] = 0;
+    aEntry[0x30 / 4] = (int)pThis;
+    aEntry[0x34 / 4] = 4;
+    char** ppEnd = (char**)(g_pCrowdTransitionManager_82DE261C + 0x70);
+    if ((unsigned int)((*ppEnd - (char*)ppEnd - 0x10) >> 6) < 0x1F3)
+    {
+        if (*ppEnd)
+            memcpy(*ppEnd, aEntry, sizeof(aEntry));
+        *ppEnd += 0x40;
+    }
 }

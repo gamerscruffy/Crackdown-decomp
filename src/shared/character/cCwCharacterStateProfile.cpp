@@ -319,3 +319,65 @@ void cCwCharacterStateProfile_ExposeEnum_82299808(void* pUnused)
     luaV_settable(L, gt(L), L->top - 2, L->top - 1);
     L->top -= 2;
 }
+
+struct cCwCharacterStateProfilePool
+{
+    void*    m_Unknown00;
+    unsigned m_nCapacity;
+    unsigned m_nUsed;
+    unsigned m_nIndex;
+    void*    m_Unknown10;
+    char**   m_apFree;
+};
+
+struct cCwCharacterStateProfileNode
+{
+    cCwCharacterStateProfileNode* m_pNext;
+    cCwCharacterStateProfileNode* m_pPrev;
+};
+
+struct cCwCharacterStateProfileList
+{
+    void*                         m_Unknown00;
+    cCwCharacterStateProfilePool* m_pPool;
+    cCwCharacterStateProfileNode* m_pTail;
+    cCwCharacterStateProfileNode* m_pHead;
+    int                           m_nCount;
+};
+
+// PROVISIONAL name: pool-backed AddNew of the profile list; returns the object after the node links.
+extern "C" char* cCwCharacterStateProfileList_AddNew_82316450(cCwCharacterStateProfileList* pList)
+{
+    cCwCharacterStateProfilePool* pPool = pList->m_pPool;
+    if (pPool->m_nUsed >= pPool->m_nCapacity)
+        return 0;
+    char* pItem = pPool->m_apFree[pPool->m_nIndex];
+    cCwCharacterStateProfileNode* pNode = 0;
+    if (pItem)
+    {
+        cCwCharacterStateProfile_Construct_8229D878(pItem + 8);
+        pNode = (cCwCharacterStateProfileNode*)pItem;
+    }
+    pPool->m_apFree[pPool->m_nIndex] = 0;
+    if (++pPool->m_nIndex >= pPool->m_nCapacity)
+        pPool->m_nIndex = 0;
+    ++pPool->m_nUsed;
+    if (!pNode)
+        return 0;
+    if (!pList->m_pHead)
+    {
+        pList->m_pHead = pNode;
+        pNode->m_pNext = 0;
+        pList->m_pHead->m_pPrev = 0;
+        pList->m_pTail = pList->m_pHead;
+    }
+    else
+    {
+        pNode->m_pNext = pList->m_pHead;
+        pNode->m_pPrev = 0;
+        pList->m_pHead->m_pPrev = pNode;
+        pList->m_pHead = pNode;
+    }
+    ++pList->m_nCount;
+    return (char*)pNode + 8;
+}

@@ -6,12 +6,70 @@
 // cGameObjectManager.cpp and cSkidMarks.cpp until its owner is known).
 float RetFrameTime8254C568();
 
-// PROVISIONAL name for retail 825684C8: reads d:\SpeedTree\SpeedTree.bnd, creates each .stfb tree and adds it to
-// g_SpeedTrees. Not decompiled (needs cBundleReader and the tree class).
 int LoadSpeedTrees();
 
 Fun_Runtime::cVectorip<cSpeedTree*, 16> g_SpeedTrees;
 cSpeedTreeForest* cSpeedTreeForest::ms_pInstance;
+
+struct cBundleReader
+{
+    void* m_pBundle;
+    cBundleReader();
+};
+extern void cBundleReader_LoadFile_8271F900(cBundleReader* pThis, const char* pFile);
+extern void SpeedTreeShader_EnsureInitialised_8271E500(cBundleReader* pThis);
+extern void sub_8271F5F8(cBundleReader* pThis, const char* pExt, int nMax, int* pnCount, char** ppNames); // retail 8271F5F8
+extern void sub_8271F850(cBundleReader* pThis);                                  // retail 8271F850
+extern void cSpeedTreeBodySlots_Reset(void* pTree);
+extern void Linear_8271D9E0(void* p);
+extern void sub_825680E0(void* pTree, cBundleReader* pReader, const char* pName); // retail 825680E0
+extern void sub_8271DDA0(void* p, cBundleReader* pReader, const char* pTexture);  // retail 8271DDA0
+
+// retail 825684C8 - PROVISIONAL name: reads d:\SpeedTree\SpeedTree.bnd, creates each .stfb tree (0x246A0 bytes,
+// class not modelled) and adds it to g_SpeedTrees.
+int LoadSpeedTrees()
+{
+    cBundleReader reader;
+    cBundleReader_LoadFile_8271F900(&reader, "d:\\SpeedTree\\SpeedTree.bnd");
+    SpeedTreeShader_EnsureInitialised_8271E500(&reader);
+
+    int nCount = 0;
+    char* apNames[10];
+    sub_8271F5F8(&reader, ".stfb", 10, &nCount, apNames);
+    for (int i = 0; i < nCount; i++) {
+        char szDrive[0x38];
+        char szDir[0x100];
+        char szName[0x100];
+        char szExt[0x100];
+        char szTexture[0xF0];
+        _splitpath(apNames[i], szDrive, szDir, szName, szExt);
+        _makepath(szTexture, szDrive, "", szName, "dds");
+
+        char* pTree = (char*)operator new(0x246A0, 0x3E,
+                                          "\\Rtw\\Depts\\Prog\\Libraries\\Shared\\SpeedTree\\cSpeedTree.cpp", 0x194);
+        if (pTree != 0) {
+            for (int n = 0; n < 0x1000; n++) {
+                float* pSlot = (float*)(pTree + 0x14A0 + n * 0x20);
+                pSlot[0] = 0.0f;
+                pSlot[1] = 0.0f;
+                pSlot[2] = 0.0f;
+            }
+            cSpeedTreeBodySlots_Reset(pTree);
+            Linear_8271D9E0(pTree + 0x21490);
+            *(int*)(pTree + 0x24608) = 0;
+            *(int*)(pTree + 0x2460C) = 0;
+            *(int*)(pTree + 0x24610) = 0;
+            pTree[0x24601] = 1;
+            pTree[0x24602] = 1;
+        }
+        sub_825680E0(pTree, &reader, apNames[i]);
+        sub_8271DDA0(pTree + 0x21490, &reader, szTexture);
+        g_SpeedTrees.push_back((cSpeedTree*)pTree);
+    }
+    sub_8271F850(&reader);
+    sub_8271F850(&reader);
+    return 0;
+}
 
 // retail 82B39938: static initialiser registering the class with the RWS class factory (object 830C3CA4).
 RWS_REGISTERCLASS(cSpeedTreeForest, 0x20);

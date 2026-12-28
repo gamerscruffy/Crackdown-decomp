@@ -424,7 +424,7 @@ bool kyGraph_Slot2_82A31B88(char* pThis)
     return false;
 }
 
-extern void sub_82A1AEC8(void* pThis);
+extern "C" void sub_82A1AEC8(void* pThis);
 
 // retail 82A31C08: vtable 82054850 slot 4 (PROVISIONAL name).
 void kyGraph_Slot4_82A31C08(char* pThis)
@@ -1073,7 +1073,7 @@ extern "C" int CFindNearestData_Slot3_82A23898(char* p)
 }
 
 extern "C" void (*g_pKynapseFree)(void* p); // retail 82BA2BFC
-extern void sub_82A25C70(void* pData, void* pVisitor); // todo callee (retail 82A25C70)
+extern void sub_82A25C70(void* pVisitor, void* pData); // todo callee (retail 82A25C70)
 
 struct KyAccessWaysVisitor820547D4
 {
@@ -1099,7 +1099,46 @@ extern "C" int CAccessWaysData_Slot3_82A30E18(char* p)
     KyAccessWaysVisitor820547D4 visitor;
     visitor.m_pOwner = p;
     visitor.m_nVtbl = 0x820547D4;
-    sub_82A25C70(*(void**)(p + 4), &visitor);
+    sub_82A25C70(&visitor, *(void**)(p + 4));
+    return 1;
+}
+
+extern void sub_82A25D20(void* pVisitor, void* pData); // todo callee (retail 82A25D20)
+extern void sub_82A30B20(void* pVisitor); // todo callee (retail 82A30B20)
+
+struct KyAccessWaysBuilder820547E8
+{
+    unsigned m_nVtbl;
+    float    m_afPos[3];
+    void*    m_pOwner;
+    int      m_nUnknown14;
+    void*    m_pData;
+    short    m_nCount;
+};
+
+// PROVISIONAL name: CAccessWaysData vtable slot 8 (per 820547C0): builds one node's access way list.
+extern "C" int CAccessWaysData_Slot8_82A30C58(char* p, const int* pNode)
+{
+    KyAccessWaysBuilder820547E8 builder;
+    builder.m_nVtbl = 0x820547E8;
+    builder.m_afPos[0] = ((const float*)pNode)[1];
+    builder.m_afPos[1] = ((const float*)pNode)[2];
+    builder.m_afPos[2] = ((const float*)pNode)[3];
+    builder.m_nUnknown14 = 0;
+    builder.m_pData = 0;
+    builder.m_nCount = 0;
+    builder.m_pOwner = *(void**)(p + 8);
+    sub_82A25C70(&builder, *(void**)(p + 4));
+    sub_82A25D20(&builder, *(void**)(p + 4));
+    int nCount = builder.m_nCount;
+    (*(short**)(*(char**)(p + 8) + 0xC))[*pNode] = builder.m_nCount;
+    void* pList = sub_82185520((unsigned)nCount > 0x7FFFFFFF ? 0xFFFFFFFF : nCount * 2);
+    (*(void***)(*(char**)(p + 8) + 8))[*pNode] = pList;
+    memcpy((*(void***)(*(char**)(p + 8) + 8))[*pNode], builder.m_pData, nCount * 2);
+    void (*pfnProgress)(unsigned) = *(void (**)(unsigned))(*(char**)(p + 8) + 0x14);
+    if (pfnProgress)
+        pfnProgress((unsigned)(*pNode * 100) / *(unsigned*)(*(char**)(p + 4) + 0x14));
+    sub_82A30B20(&builder);
     return 1;
 }
 
@@ -1132,5 +1171,118 @@ extern "C" int CAstarData_Slot4_82A314A8(char* p, const void* pFileName)
     if (pRow)
         g_pKynapseFree(pRow);
     g_KyCallbacks82BA2C08.m_pfnClose(pFile);
+    return 1;
+}
+
+extern "C" int g_nKynapseIterIndex_82D21C94; // retail 82D21C94 PROVISIONAL name: index of the entry being processed
+
+// retail 82A1AEC8 (vtable 82053E40 slot 4): virtual 3 on every entry of the lists at +0xC (count +0x10) and +4 (count +8).
+extern "C" void sub_82A1AEC8(void* pThis)
+{
+    typedef void (*tSlot)(void*);
+    char* p = (char*)pThis;
+    for (int i = 0; i < *(int*)(p + 0x10); ++i)
+    {
+        void* pObj = (*(void***)(p + 0xC))[i];
+        (*reinterpret_cast<tSlot**>(pObj))[0xC / 4](pObj);
+    }
+    for (int j = 0; j < *(int*)(p + 8); ++j)
+    {
+        void* pObj = (*(void***)(p + 4))[j];
+        (*reinterpret_cast<tSlot**>(pObj))[0xC / 4](pObj);
+    }
+}
+
+// retail 82A1AF60 (vtable 82053E40 slot 5): virtual 5 on the +0xC entries, then virtual 7 on the +4 entries, with the index
+// kept in the global at 82D21C94.
+extern "C" void sub_82A1AF60(void* pThis)
+{
+    typedef void (*tSlot)(void*);
+    char* p = (char*)pThis;
+    for (g_nKynapseIterIndex_82D21C94 = 0; g_nKynapseIterIndex_82D21C94 < *(int*)(p + 0x10); ++g_nKynapseIterIndex_82D21C94)
+    {
+        void* pObj = (*(void***)(p + 0xC))[g_nKynapseIterIndex_82D21C94];
+        (*reinterpret_cast<tSlot**>(pObj))[0x14 / 4](pObj);
+    }
+    for (g_nKynapseIterIndex_82D21C94 = 0; g_nKynapseIterIndex_82D21C94 < *(int*)(p + 8); ++g_nKynapseIterIndex_82D21C94)
+    {
+        void* pObj = (*(void***)(p + 4))[g_nKynapseIterIndex_82D21C94];
+        (*reinterpret_cast<tSlot**>(pObj))[0x1C / 4](pObj);
+    }
+}
+
+extern unsigned int sub_82186A98(void* pVertex); // callee (retail 82186A98): element count
+extern int* sub_82186C88(void* pVertex, unsigned int nIndex); // callee (retail 82186C88)
+extern void* sub_82A32A38(void* pData, int nIndex); // todo callee (retail 82A32A38)
+extern void* sub_82A32B70(void* pData, int nIndex); // todo callee (retail 82A32B70)
+
+typedef void (*KyDrawPoint82A31F28)(const void* pPos, int r, int g, int b);
+typedef void (*KyDrawLine82A31F28)(const void* pFrom, const void* pTo, int r, int g, int b);
+
+// PROVISIONAL name: vtable 82054850 slot 16: debug-draws a vertex and its links.
+extern "C" int Kynapse_Slot16_82A31F28(char* pThis, int* pVertex)
+{
+    unsigned char bFlag = *((unsigned char*)sub_82A32A38(*(void**)(pThis + 4), pVertex[0]) + 4);
+    KyDrawPoint82A31F28 pfnPoint = *(KyDrawPoint82A31F28*)((char*)&g_KyCallbacks82BA2C08 + 0x4C);
+    if (pfnPoint)
+    {
+        if (bFlag)
+            pfnPoint(pVertex + 1, 0xFF, 0, 0);
+        else
+            pfnPoint(pVertex + 1, 0, 0, 0xFF);
+    }
+    int nCount = sub_82186A98(pVertex);
+    for (int i = 0; i < nCount; ++i)
+    {
+        unsigned char nType = *((unsigned char*)sub_82A32B70(*(void**)(pThis + 4), *sub_82186C88(pVertex, i)) + 5);
+        int r = nType == 1 ? 0xFF : 0;
+        int b = nType == 1 ? 0 : 0xFF;
+        int* pLink = sub_82186C88(pVertex, i);
+        KyDrawLine82A31F28 pfnLine = *(KyDrawLine82A31F28*)((char*)&g_KyCallbacks82BA2C08 + 0x48);
+        if (pfnLine)
+        {
+            const char* pGraph = (const char*)pLink[1];
+            int nVertex = (*(const int**)(pGraph + 0x3C))[pLink[0]];
+            pfnLine(*(const char**)(pGraph + 0x18) + nVertex * 0x14 + 4, pVertex + 1, r, 0, b);
+        }
+    }
+    return 1;
+}
+
+extern int sub_82A286C8(void* pThis, const void* pFrom, const void* pTo); // todo callee (retail 82A286C8)
+
+static void KyDrawGraphLink82A31D88(const int* pLink, int r, int g, int b)
+{
+    KyDrawLine82A31F28 pfnLine = *(KyDrawLine82A31F28*)((char*)&g_KyCallbacks82BA2C08 + 0x48);
+    if (pfnLine)
+    {
+        const char* pGraph = (const char*)pLink[1];
+        const char* pVertices = *(const char**)(pGraph + 0x18);
+        int nTo = (*(const int**)(pGraph + 0x3C))[pLink[0]];
+        int nFrom = (*(const int**)(pGraph + 0x38))[pLink[0]];
+        pfnLine(pVertices + nFrom * 0x14 + 4, pVertices + nTo * 0x14 + 4, r, g, b);
+    }
+}
+
+// PROVISIONAL name: vtable 82054850 slot 12: debug-draws a graph link coloured by its type.
+extern "C" int Kynapse_Slot12_82A31D88(char* pThis, int* pLink)
+{
+    if (*((unsigned char*)sub_82A32B70(*(void**)(pThis + 4), pLink[0]) + 5) == 1)
+    {
+        KyDrawGraphLink82A31D88(pLink, 0xFF, 0, 0);
+    }
+    else if (*((unsigned char*)sub_82A32B70(*(void**)(pThis + 4), pLink[0]) + 4) == 1)
+    {
+        const char* pGraph = (const char*)pLink[1];
+        const char* pVertices = *(const char**)(pGraph + 0x18);
+        int bResult = sub_82A286C8(*(void**)(pThis + 8),
+            pVertices + (*(const int**)(pGraph + 0x3C))[pLink[0]] * 0x14,
+            pVertices + (*(const int**)(pGraph + 0x38))[pLink[0]] * 0x14);
+        KyDrawGraphLink82A31D88(pLink, 0xFF, bResult ? 0 : 0xC8, 0);
+    }
+    else
+    {
+        KyDrawGraphLink82A31D88(pLink, 0, 0, 0xFF);
+    }
     return 1;
 }

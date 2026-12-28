@@ -75,6 +75,28 @@ void sub_82613380(void* pSingleton, void* pEntity)
     }
 }
 
+// retail 82613458: removes pObject from the singleton's lists at +0x10 and +0x1C (sentinel at list+4, size at list+8;
+// node = next, prev, value), freeing the node.
+void sub_82613458(void* pSingleton, void* pObject)
+{
+    for (int nList = 0; nList < 2; ++nList)
+    {
+        char* pList = (char*)pSingleton + 0x10 + nList * 0xC;
+        char* pHead = *(char**)(pList + 4);
+        char* pNode = *(char**)pHead;
+        while (pNode != pHead && *(void**)(pNode + 8) != pObject)
+            pNode = *(char**)pNode;
+        if (pNode != *(char**)(pList + 4))
+        {
+            *(char**)(*(char**)(pNode + 4)) = *(char**)pNode;
+            *(char**)(*(char**)pNode + 4) = *(char**)(pNode + 4);
+            Fun_Runtime::cMemoryBlock block(pNode, (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+            --*(int*)(pList + 8);
+        }
+    }
+}
+
 // retail 826139E8 (vtable +0x1C): enters the physical state, resets the 4x3 transform at +0x110 to identity, copies its four rows into the
 // instance slot (index 82DE2708, stride 0x340) of the table at +0x170, flags it dirty and registers this entity in the singleton's list at +0x4.
 bool XUIFE_cGameStaticEntity::EnterPhysicalState()

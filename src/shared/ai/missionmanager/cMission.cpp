@@ -738,3 +738,56 @@ void* cMission_Slot0_82213330(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_822012E0(pThis - 0x1C, nFlags);
 }
+
+extern char* g_pRandomState_82DE2368; // retail 82DE2368 PROVISIONAL name: LCG seed +0x23C, +0x240 cleared on use
+extern float g_f83071084;             // retail 83071084
+
+// retail 82201B20: spawn-info update on the secondary base subobject (this = cMission + 0x1C). For every interval (+0x90)
+// that fits into the remaining time (g_f83071084 - +0x94) one random entry with flag 0x100 set is re-placed and re-evaluated.
+void sub_82201B20(void* pThis)
+{
+    char* p = static_cast<char*>(pThis);
+    if (*(unsigned int*)(p + 0x98) != 0)
+    {
+        float fInterval = *(float*)(p + 0x90);
+        float fRemain = g_f83071084 - *(float*)(p + 0x94);
+        float fAccum = fInterval;
+        if (!(fAccum > fRemain))
+        {
+            do
+            {
+                unsigned int nCount = *(unsigned int*)(p + 0x98);
+                if (nCount == 0)
+                    break;
+                char* pRand = g_pRandomState_82DE2368;
+                unsigned int nSeed = *(unsigned int*)(pRand + 0x23C) * 0x41C64E6D + 0x3039;
+                *(int*)(pRand + 0x240) = 0;
+                *(unsigned int*)(pRand + 0x23C) = nSeed;
+                unsigned int nPick = ((nSeed >> 16) & 0x7FFF) % nCount;
+
+                cMissionSpawnInfo** it = *(cMissionSpawnInfo***)(p + 0xA0);
+                cMissionSpawnInfo** end = *(cMissionSpawnInfo***)(p + 0xA4);
+                unsigned int nRef = (unsigned int)g_a82BADDC8[0];
+                unsigned int nIndex = nRef;
+                for (; it != end; ++it)
+                {
+                    char* pEntry = reinterpret_cast<char*>(*it);
+                    if ((*(unsigned int*)(pEntry + 0x64) & 0x100) != nRef)
+                    {
+                        if (nIndex == nPick)
+                        {
+                            Fun_Runtime::Mtx mtx = (*(cInfo**)(pEntry + 0x14))->RetMatrix();
+                            *reinterpret_cast<Fun_Runtime::Mtx*>(pEntry + 0x20) = mtx;
+                            *(unsigned int*)(pEntry + 0x64) |= 0x11;
+                            (*it)->Unknown822037F0();
+                            break;
+                        }
+                        ++nIndex;
+                    }
+                }
+                fAccum += *(float*)(p + 0x90);
+            } while (fAccum <= fRemain);
+        }
+    }
+    *(int*)(p + 0xAC) = *(int*)(p + 0xA0);
+}

@@ -8,6 +8,7 @@
 #include "cExplosionLevelInfo.h"
 #include "cExplosionManager.h"
 #include <string.h>
+#include <math.h>
 #include "cExplosionEffect.h"
 #include "cExplosionEffectManager.h"
 #include "rws/attributes.h"
@@ -808,4 +809,112 @@ void* cExplosionManager_Slot0_82376840(char* pThis, unsigned nFlags)
 void* cExplosionManager_Slot0_82376848(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82374038(pThis - 0x20, nFlags);
+}
+
+extern char* sub_82375AE0(void* pOut, void* pObject);                                 // todo callee (retail 82375AE0)
+extern void sub_8224DDC8(int nType, const float* pPosition, int nUnused, int nLevel); // todo callee (retail 8224DDC8)
+extern int TtcRayCast_CastSegment_82494600(const float* pFrom, const float* pTo, int nIgnore, int* pOut, int nOwner,
+                                           int nUnused, int nArg9);
+
+// retail 82374630: gathers the escalating explosives near the position, moves the blast to their centre and creates the
+// effect at the raised level.
+ExplosionManager::cExplosionEffect* cExplosionManager::CreateExplosionEffect(const Fun_Runtime::Mtx& mtxTransform, int eType,
+    int nUnknown6, int nUnknown7, int nUnknown8, int nUnknown9, int nUnknown10, unsigned short nMaterialId,
+    bool bUnknown11, bool bUnknown12, unsigned short* pUnknown)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    const char* pInfo = reinterpret_cast<char**>(pThis + 0x120)[eType];
+    if (pInfo == 0)
+        return 0;
+
+    const float* pMtxPos = reinterpret_cast<const float*>(reinterpret_cast<const char*>(&mtxTransform) + 0x30);
+    float fSumX = pMtxPos[0];
+    float fSumY = pMtxPos[1];
+    float fSumZ = pMtxPos[2];
+    int nCount = 1;
+
+    char* pHead = *reinterpret_cast<char**>(pThis + 0x108);
+    for (char* pNode = *reinterpret_cast<char**>(pHead); pNode != *reinterpret_cast<char**>(pThis + 0x108);
+         pNode = *reinterpret_cast<char**>(pNode))
+    {
+        char* pObject = *reinterpret_cast<char**>(pNode + 8);
+        if (pObject == 0)
+            continue;
+        char* pLink = *reinterpret_cast<char**>(pObject + 0x9C);
+        if (!(pObject[0xD4] && pLink && pLink - 0x20))
+            continue;
+        char* pTarget = pLink - 0x20;
+        typedef unsigned char (*tCanHit)(void*, int);
+        if (!(*reinterpret_cast<tCanHit**>(pTarget))[0x2B0 / 4](pTarget, nUnknown7))
+            continue;
+
+        __declspec(align(16)) char aTargetMtx[0x40];
+        const float* pPos = reinterpret_cast<const float*>(sub_82375AE0(aTargetMtx, pObject) + 0x30);
+        float fX = pPos[0] - pMtxPos[0];
+        float fY = pPos[1] - pMtxPos[1];
+        float fZ = pPos[2] - pMtxPos[2];
+        float fDist = (float)sqrt(fX * fX + fY * fY + fZ * fZ);
+        if (fDist > *reinterpret_cast<const float*>(pInfo + 0x24))
+            continue;
+        float fRatio = fDist / *reinterpret_cast<const float*>(pInfo + 0x34);
+        float fMax = *reinterpret_cast<const float*>(pInfo + 0x28);
+        float fMin = *reinterpret_cast<const float*>(pInfo + 0x2C);
+        pLink = *reinterpret_cast<char**>(pObject + 0x9C);
+        pTarget = pLink ? pLink - 0x20 : 0;
+        if ((fMin - fMax) * fRatio * fRatio + fMax < *reinterpret_cast<float*>(pTarget + 0x190))
+            continue;
+
+        __declspec(align(16)) float afTo[4] = {0.0f, 0.0f, 0.0f};
+        __declspec(align(16)) float afFrom[4];
+        typedef void (*tRetPos)(void*, float*);
+        (*reinterpret_cast<tRetPos**>(pTarget))[0x154 / 4](pTarget, afTo);
+        *reinterpret_cast<__vector4*>(afFrom) = *reinterpret_cast<const __vector4*>(pMtxPos);
+        int aHit[16];
+        if ((unsigned char)TtcRayCast_CastSegment_82494600(afFrom, afTo, 0x68701, aHit, 0, (int)pTarget, 0))
+            continue;
+
+        eType += *reinterpret_cast<int*>(pObject + 0xC4);
+        fSumX += pPos[0];
+        fSumY += pPos[1];
+        fSumZ += pPos[2];
+        ++nCount;
+        sub_823759F8(pObject, (char*)nUnknown7, (char*)nUnknown8, (unsigned char)nUnknown9);
+        ++*pUnknown;
+        if (pObject[0xD3])
+        {
+            pLink = *reinterpret_cast<char**>(pObject + 0x9C);
+            char* pNotify = pLink ? pLink - 0x20 : 0;
+            Activity::cActivityManager::RetActivityManager().Unknown82131278(pNotify);
+        }
+    }
+
+    float fScale = 1.0f / (float)(unsigned)nCount;
+    __declspec(align(16)) float afMtx[16];
+    sub_8213C980(afMtx, &mtxTransform);
+    afMtx[12] = fSumX * fScale;
+    afMtx[13] = fSumY * fScale;
+    afMtx[14] = fSumZ * fScale;
+
+    if ((unsigned)eType > (unsigned)m_nUnknown160)
+        eType = m_nUnknown160;
+    const char* pLevel = reinterpret_cast<char**>(pThis + 0x120)[eType];
+    if (pLevel == 0)
+        return 0;
+
+    ExplosionManager::cExplosionEffect* pEffect =
+        reinterpret_cast<ExplosionManager::cExplosionEffectManager*>(pThis + 0x170)->CreateExplosionEffect(
+            (cGameBase*)nUnknown7, (CHARACTER::cCharacter*)nUnknown8, nUnknown9 != 0,
+            *reinterpret_cast<const ExplosionManager::cExplosionLevelInfo*>(pLevel),
+            *reinterpret_cast<const Fun_Runtime::Mtx*>(afMtx), (ExplosionManager::eDetonationType)nUnknown10, nMaterialId,
+            nUnknown6 != 0, bUnknown12);
+    if (pEffect != 0)
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(pEffect) + 0x20CC) = *reinterpret_cast<const int*>(pLevel + 0x18);
+
+    int nSound = bUnknown11 + 1;
+    if (nUnknown10 == 1)
+        nSound += 6;
+    __declspec(align(16)) float afCentre[4];
+    *reinterpret_cast<__vector4*>(afCentre) = *reinterpret_cast<const __vector4*>(&afMtx[12]);
+    sub_8224DDC8(nSound, afCentre, 0, *reinterpret_cast<const int*>(pLevel + 0x18));
+    return pEffect;
 }

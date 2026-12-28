@@ -1058,3 +1058,42 @@ extern "C" void CGapDynamicAvoidance_Slot15_82A41EB8(char* p, KySteeringOutput82
         p[0xF8] = 0;
     pOut->m_bUnknown1D = false;
 }
+
+// retail 82A27D10 (traversal base vtable 820545E0 slot 17): straight-line length of an edge. pEdge = { index, graph };
+// the graph holds end indices at +0x38 / +0x3C and 0x14-byte points (position at +4) at +0x18.
+extern "C" int sub_82A27D10(void* pThis, const int* pEdge, float* pLength)
+{
+    const char* pGraph = (const char*)pEdge[1];
+    int nEdge = pEdge[0];
+    const char* pPoints = *(const char* const*)(pGraph + 0x18);
+    const float* pA = (const float*)(pPoints + (*(const int* const*)(pGraph + 0x3C))[nEdge] * 0x14 + 4);
+    const float* pB = (const float*)(pPoints + (*(const int* const*)(pGraph + 0x38))[nEdge] * 0x14 + 4);
+    float x = pA[0] - pB[0];
+    float y = pA[1] - pB[1];
+    float z = pA[2] - pB[2];
+    *pLength = sqrtf(x * x + y * y + z * z);
+    return 1;
+}
+
+extern void* sub_82A13D68();                           // retail 82A13D68
+extern "C" int sub_82A12898(int nObj, unsigned nName); // retail 82A12898
+
+// retail 82A27838 (traversal base vtable 820545E0 slot 2): XML setting reader. Names starting with '_' and "InstanceCount"
+// are accepted and ignored; "AperiodicTask" looks the value up and stores the result at +8.
+extern "C" int sub_82A27838(char* pThis, const void* pNode)
+{
+    if (pNode != 0 && sub_82690BC0(pNode) != 0 && *sub_82690BC0(pNode) == '_')
+        return 1;
+    const char* pName = sub_82690BC0(pNode);
+    if (_stricmp(pName, "InstanceCount") == 0)
+        return 1;
+    pName = sub_82690BC0(pNode);
+    if (_stricmp(pName, "AperiodicTask") == 0)
+    {
+        const char* pValue = sub_8290FF18(pNode);
+        int nObj = (int)sub_82A13D68();
+        *(int*)(pThis + 8) = sub_82A12898(nObj, (unsigned)pValue);
+        return 1;
+    }
+    return 0;
+}

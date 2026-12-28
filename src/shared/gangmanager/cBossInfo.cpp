@@ -8,6 +8,7 @@
 #include "hud/cHud.h"
 #include "savegame/cLoadStream.h"
 #include "savegame/cSaveStream.h"
+#include "fundamental/cLocalisedString.h"
 
 extern void* XUIFE_SingletonInstance_82691308(); // retail 82691308
 extern void sub_82672DD8(void* pThis, int nState);
@@ -430,4 +431,62 @@ void cBossInfo::SetGang(cGangInfo* pGang)
     pGang->m_nBossInfos = pGang->m_nBossInfos + 1;
     if (m_pMarker)
         m_pMarker->Unknown823EABD8(pGang->m_eGang);
+}
+
+// retail 823CC2D0 - PROVISIONAL name (cBossInfo by address neighbours): localised name string for index 0..20.
+const wchar_t* sub_823CC2D0(unsigned int nIndex)
+{
+    switch (nIndex) {
+    case 0: return cLocalisedString::GetString(0xC8);
+    case 1: return cLocalisedString::GetString(0xC9);
+    case 2: return cLocalisedString::GetString(0xCA);
+    case 3: return cLocalisedString::GetString(0xCB);
+    case 4: return cLocalisedString::GetString(0xCC);
+    case 5: return cLocalisedString::GetString(0xCD);
+    case 6: return cLocalisedString::GetString(0xCE);
+    case 7: return cLocalisedString::GetString(0xD6);
+    case 8: return cLocalisedString::GetString(0xD7);
+    case 9: return cLocalisedString::GetString(0xD8);
+    case 10: return cLocalisedString::GetString(0xD9);
+    case 11: return cLocalisedString::GetString(0xDA);
+    case 12: return cLocalisedString::GetString(0xDB);
+    case 13: return cLocalisedString::GetString(0xDC);
+    case 14: return cLocalisedString::GetString(0xE6);
+    case 15: return cLocalisedString::GetString(0xE9);
+    case 16: return cLocalisedString::GetString(0xE7);
+    case 17: return cLocalisedString::GetString(0xE4);
+    case 18: return cLocalisedString::GetString(0xE5);
+    case 19: return cLocalisedString::GetString(0xE8);
+    case 20: return cLocalisedString::GetString(0xEA);
+    }
+    return L"";
+}
+
+// retail 823CC3F8 - PROVISIONAL name (cBossInfo by address neighbours): localised description string for index 0..20.
+const wchar_t* sub_823CC3F8(unsigned int nIndex)
+{
+    switch (nIndex) {
+    case 0: return cLocalisedString::GetString(0xCF);
+    case 1: return cLocalisedString::GetString(0xD0);
+    case 2: return cLocalisedString::GetString(0xD1);
+    case 3: return cLocalisedString::GetString(0xD2);
+    case 4: return cLocalisedString::GetString(0xD3);
+    case 5: return cLocalisedString::GetString(0xD4);
+    case 6: return cLocalisedString::GetString(0xD5);
+    case 7: return cLocalisedString::GetString(0xDD);
+    case 8: return cLocalisedString::GetString(0xDE);
+    case 9: return cLocalisedString::GetString(0xDF);
+    case 10: return cLocalisedString::GetString(0xE0);
+    case 11: return cLocalisedString::GetString(0xE1);
+    case 12: return cLocalisedString::GetString(0xE2);
+    case 13: return cLocalisedString::GetString(0xE3);
+    case 14: return cLocalisedString::GetString(0xED);
+    case 15: return cLocalisedString::GetString(0xF0);
+    case 16: return cLocalisedString::GetString(0xEE);
+    case 17: return cLocalisedString::GetString(0xEB);
+    case 18: return cLocalisedString::GetString(0xEC);
+    case 19: return cLocalisedString::GetString(0xEF);
+    case 20: return cLocalisedString::GetString(0xF1);
+    }
+    return L"";
 }

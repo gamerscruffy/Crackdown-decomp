@@ -330,3 +330,17 @@ void* CDistanceFilter_DeletingDtor(void* pThis, unsigned nFlags)
         g_pKynapseFree(pThis);
     return pThis;
 }
+
+// retail 82A1D000 (CUnconditionalFilterBase vtable 82053F28 slot 5): negation of virtual 6.
+extern "C" bool sub_82A1D000(void* pThis)
+{
+    typedef bool (*tSlot)(void*);
+    return !(*reinterpret_cast<tSlot**>(pThis))[0x18 / 4](pThis);
+}
+
+// retail 82A1D040 (CUnconditionalFilterBase vtable 82053F28 slot 4): negation of virtual 5.
+extern "C" bool sub_82A1D040(void* pThis)
+{
+    typedef bool (*tSlot)(void*);
+    return !(*reinterpret_cast<tSlot**>(pThis))[0x14 / 4](pThis);
+}

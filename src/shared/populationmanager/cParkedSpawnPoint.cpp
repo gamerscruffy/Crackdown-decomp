@@ -3,12 +3,14 @@
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Matrix.h"
 
 class cParkedSpawnPoint
 {
 public:
     const Fun_Runtime::cClass& RetClass() const; // retail 825145E8 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825145F8 (non-virtual here)
+    void* Unknown82514900(); // retail 82514900 PROVISIONAL name (vtable 820BCD68 slot 4)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82514718
     // retail 82514668. Builds the class descriptor on first use: class ID 381428, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -31,6 +33,7 @@ class cSpawnPoint
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 821330F8
+    Fun_Runtime::Mtx* RetMatrix(Fun_Runtime::Mtx* pOut) const;
 };
 
 // retail 82B2EA28: cParkedSpawnPoint inherits cSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -107,4 +110,40 @@ const Fun_Runtime::cClass& cParkedSpawnPoint::RetClass() const
 bool cParkedSpawnPoint::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cParkedSpawnPoint->IsA(testClass);
+}
+
+extern char Glob_830A5B68[0x60];
+extern void* cPopulationManager_ResolveSlotObject(void* pObj, char bSkip); // retail 825113B8
+extern void* sub_82516250(void* pObject, const Fun_Runtime::Mtx* pMtx, int nArg); // retail 82516250
+extern float g_f82C62B40; // retail 82C62B40 PROVISIONAL name
+extern float g_f820ED814; // retail 820ED814
+
+// retail 82514900 PROVISIONAL name: when nothing is spawned yet (+0x34), rolls the 830A5B68 LCG against the probability at
+// +0x50 and spawns from the population slot (+0x30) at this spawn point's matrix; returns the new object or 0.
+void* cParkedSpawnPoint::Unknown82514900()
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(p + 0x34) != 0)
+        return 0;
+    void* pSpawned = 0;
+    *reinterpret_cast<int*>(Glob_830A5B68 + 0xC) = 0;
+    unsigned int nSeed = *reinterpret_cast<unsigned int*>(Glob_830A5B68 + 8) * 0x41C64E6D + 0x3039;
+    *reinterpret_cast<unsigned int*>(Glob_830A5B68 + 8) = nSeed;
+    float fRoll = (float)(int)((nSeed >> 16) & 0x7FFF) * g_f82C62B40 * g_f820ED814;
+    if (!(fRoll > *reinterpret_cast<float*>(p + 0x50)))
+    {
+        void* pObject = cPopulationManager_ResolveSlotObject(*reinterpret_cast<void**>(p + 0x30), 0);
+        if (pObject != 0)
+        {
+            Fun_Runtime::Mtx mtx;
+            pSpawned = sub_82516250(pObject, reinterpret_cast<cSpawnPoint*>(this)->RetMatrix(&mtx), 2);
+            if (pSpawned != 0)
+            {
+                *reinterpret_cast<void**>(p + 0x34) = pSpawned;
+                typedef void (*tSlot)(void*, void*);
+                (*reinterpret_cast<tSlot**>(pSpawned))[0x4C / 4](pSpawned, this);
+            }
+        }
+    }
+    return pSpawned;
 }

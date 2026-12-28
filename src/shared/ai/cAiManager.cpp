@@ -430,7 +430,7 @@ cAiManager* cAiManager::ms_pInstance;
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiManager_cNonGameBase(*cAiManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 extern void sub_821C2C00(void* pGraphs, const char* pPath, const char* pName, int nFlag); // retail 821C2C00
-extern void sub_82146A98(cAiManager* pThis); // retail 82146A98
+void sub_82146A98(cAiManager* pThis); // retail 82146A98
 
 // retail 82146E10. Three path strings (+0x164, +0x180, +0x19C).
 void cAiManager::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -909,4 +909,84 @@ void cAiManager_Slot3_82145ED8(char* pThis)
     *pCount = *pCount + 1;
     *pSum = (double)(*(int*)(p + 0x1F4)) + *pSum;
     *pCount = *pCount + 1;
+}
+
+extern void* g_pUnknown82D28568;                                       // retail 82D28568
+extern int sub_82A15580(void* pWorld, const void* pKey);              // todo callee (retail 82A15580)
+extern int sub_82A13D68();                                            // todo callee (retail 82A13D68)
+extern int sub_82A12968(int nManager, const char* pName);             // todo callee (retail 82A12968)
+extern float sub_82A12B48(int nManager, int nHandle);                 // todo callee (retail 82A12B48)
+extern int sub_82A12898(int nManager, const char* pName);             // todo callee (retail 82A12898)
+extern int sub_82A208E8(int nService, const char* pName);             // todo callee (retail 82A208E8)
+extern void* sub_82A18768(void* pNode, const char* pName);            // retail 82A18768
+extern void* sub_82A187F0(void* pNode, const char* pName);            // todo callee (retail 82A187F0)
+extern const char* sub_8290FF18(void* pNode);                         // todo callee (retail 8290FF18)
+extern int sub_82AB5EA8(const char* pText);                           // todo callee (retail 82AB5EA8)
+extern void sub_82A6F0E0(void* pDocument);                            // todo callee (retail 82A6F0E0)
+extern const char* g_apKynapseParamNames_82BAAB58[16];                 // retail 82BAAB58
+extern float g_afKynapseParams_82D30FE8[16];                           // retail 82D30FE8
+
+struct cAiKynapseLoader8207C8AC
+{
+    void* m_pVtbl;
+};
+
+// retail 82146A98 PROVISIONAL name (cAiManager by file string and caller): creates the Kynapse world once, then caches its
+// parameters, profiling handles and the A* memory size from the configuration.
+void sub_82146A98(cAiManager* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    if (*(void**)(p + 0x140))
+        return;
+    cAiKynapseLoader8207C8AC* pLoader = new((eMemType)0x26, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\cAiManager.cpp", 0x1A9)
+        cAiKynapseLoader8207C8AC;
+    if (pLoader)
+        pLoader->m_pVtbl = (void*)0x8207C8AC;
+    *(cAiKynapseLoader8207C8AC**)(p + 0x144) = pLoader;
+    typedef void* (*tLoad)(void*, void*);
+    char* pWorld = (char*)(*(tLoad**)pLoader)[1](pLoader, p + 0x180);
+    *(char**)(p + 0x140) = pWorld;
+    g_pUnknown82D28568 = 0;
+    (*(cAiObjectPool**)(p + 0x1B8))->InitFromConfig(pWorld);
+
+    *(int*)(p + 0x1BC) = sub_82A15580(*(void**)(p + 0x140), (const void*)0x82D23DA0);
+    *(int*)(p + 0x1C0) = sub_82A15580(*(void**)(p + 0x140), (const void*)0x82D20B58);
+    *(int*)(p + 0x1C4) = sub_82A15580(*(void**)(p + 0x140), (const void*)0x82DEE418);
+    *(int*)(p + 0x1C8) = sub_82A15580(*(void**)(p + 0x140), (const void*)0x82DEE300);
+    *(int*)(p + 0x1CC) = sub_82A15580(*(void**)(p + 0x140), (const void*)0x82DF58CC);
+
+    for (int i = 0; i < 16; ++i)
+    {
+        int nHandle = sub_82A12968(sub_82A13D68(), g_apKynapseParamNames_82BAAB58[i]);
+        g_afKynapseParams_82D30FE8[i] = sub_82A12B48(sub_82A13D68(), nHandle);
+    }
+
+    int nManager = sub_82A13D68();
+    *(int*)(p + 0x1E8) = sub_82A12898(nManager, "CEntityInfoManager::Update");
+    *(int*)(p + 0x1EC) = sub_82A12898(nManager, "cAiTargetInfo::CalcVisibilityInfo");
+    *(int*)(p + 0x1F0) = sub_82A12898(nManager, "cAiTargetInfo::CalcPrimaryFireInfo");
+    *(int*)(p + 0x1F4) = sub_82A12898(nManager, "cAiTargetInfo::CalcSecondaryFireInfo");
+    *(int*)(p + 0x1F8) = sub_82A12898(nManager, "cAiTargetInfo::CalcThrowInfo");
+    *(int*)(p + 0x1FC) = sub_82A12898(nManager, "cAiTargetInfo::CalcInventoryWeapon");
+    *(int*)(p + 0x200) = sub_82A12898(nManager, "cAiTargetInfo::CalcAreaWeapon");
+    *(int*)(p + 0x204) = sub_82A12898(nManager, "cAiTargetInfo::CalcAreaVehicle");
+    *(int*)(p + 0x208) = sub_82A12898(nManager, "cAiTargetInfo::CalcDangerousObject");
+    *(int*)(p + 0x20C) = sub_82A12898(nManager, "cBackAwayAgent::ComputeSafePosition");
+    *(int*)(p + 0x210) = sub_82A12898(nManager, "cCircleAgent::ComputeSafePosition");
+    *(int*)(p + 0x214) = sub_82A12898(nManager, "cDodgeAgent::ComputeSafePosition");
+    *(int*)(p + 0x218) = sub_82A12898(nManager, "cDodgeAgent::ComputeSafePosition");
+    *(int*)(p + 0x21C) = sub_82A12898(nManager, "cProtectAgent::ComputeSafePosition");
+    *(int*)(p + 0x220) = sub_82A12898(nManager, "cIntelliFleeTraversal::TraversalComputation");
+    *(int*)(p + 0x224) = sub_82A12898(nManager, "cTraversalCallback::TraversalComputation");
+    *(int*)(p + 0x228) = sub_82A12898(nManager, "CPathFinder::FindNextMove::ASTAR");
+    *(int*)(p + 0x22C) = sub_82A12898(nManager, "TraversalCallback");
+    *(int*)(p + 0x230) = sub_82A208E8(*(int*)(p + 0x1BC), "TraversalCallback");
+    *(int*)(p + 0x234) = sub_82A208E8(*(int*)(p + 0x1BC), "IntelliFleeTraversal");
+
+    void* pNode = sub_82A18768(*(void**)(*(char**)(p + 0x140) + 8), "Services");
+    pNode = sub_82A187F0(pNode, "GraphManager");
+    pNode = sub_82A18768(pNode, "AstarMemory");
+    *(int*)(p + 0x100) = sub_82AB5EA8(sub_8290FF18(pNode));
+    sub_82A6F0E0(*(void**)(*(char**)(p + 0x140) + 8));
+    *(void**)(*(char**)(p + 0x140) + 8) = 0;
 }

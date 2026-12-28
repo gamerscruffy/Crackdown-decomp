@@ -61,7 +61,28 @@ RWS_REGISTERCLASS(cRenderToTextureManager, 0x120);
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRenderToTextureManager_cNonGameBase(*cRenderToTextureManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 extern cRenderToTextureManager* g_pRenderToTextureManager; // retail 82DE4224 PROVISIONAL name
-extern void sub_825F9518(void* pArray, int count, sRenderToTextureSlot value); // array resize
+extern void sub_825F9518_Insert(void* pArray, sRenderToTextureSlot* pWhere, unsigned int nCount,
+                                const sRenderToTextureSlot& value); // the vector's _Insert_n instantiation
+
+// retail 825F9518 - the slot array's resize, with the count (5) propagated into the body.
+void sub_825F9518(void* pArray, int count, sRenderToTextureSlot value)
+{
+    sRenderToTextureSlots* pSlots = (sRenderToTextureSlots*)pArray;
+    sRenderToTextureSlot* pFirst = pSlots->m_pSlots;
+    sRenderToTextureSlot*& pLast = *(sRenderToTextureSlot**)&pSlots->m_Unknown08;
+    unsigned int nSize = pFirst == 0 ? 0 : (unsigned int)(pLast - pFirst);
+    if (nSize < 5) {
+        sub_825F9518_Insert(pArray, pLast, 5 - nSize, value);
+    } else if (nSize > 5) {
+        sRenderToTextureSlot* pNewLast = pSlots->m_pSlots + 5;
+        if (pNewLast != pLast) {
+            // erase the tail (nothing follows it, so only the end moves)
+            for (sRenderToTextureSlot* p = pLast; p != pLast; ++p)
+                *pNewLast++ = *p;
+            pLast = pNewLast;
+        }
+    }
+}
 
 // retail 825AFC00
 cRenderToTextureManager::cRenderToTextureManager(const RWS::CAttributePacket& attr)
