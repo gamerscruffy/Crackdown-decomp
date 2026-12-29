@@ -281,6 +281,14 @@ cPickupItemFinishedEvent::cPickupItemFinishedEvent(cScriptHost* pSource, bool bF
     m_bFlag = bFlag;
 }
 
+// retail 8218A488
+cPickUpFinishedEvent::cPickUpFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_PICKUP_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
 // retail 8218A520
 cEnterVehicleFinishedEvent::cEnterVehicleFinishedEvent(cScriptHost* pSource, bool bFlag)
     : cAIEvent(AIE_ENTER_VEHICLE_FINISHED, pSource)

@@ -1,6 +1,7 @@
 #include <xtl.h>
 #include <xboxmath.h>
 #include "../cCharacterEntityIF.h"
+#include "fundamental/Vector.h"
 // cFaceAgent (evidenced by the RetName string "FaceAgent"; agent base unmodelled)
 
 // retail 8218C9F0 (no .pdata): RetName virtual of cFaceAgent (PROVISIONAL free-function form)
@@ -219,4 +220,68 @@ void cFaceAgent_Approach_8218EEC0(char* pThis)
         }
     }
     sub_82190908(pThis);
+}
+
+extern float g_f820ED5EC;                           // retail 820ED5EC (360.0f)
+extern float g_f820722DC;                           // retail 820722DC (0.0f)
+extern float g_f8206F070;                           // retail 8206F070 (pi / 180)
+
+// retail 8218EC88 - PROVISIONAL name: cFaceAgent: the point +0xD0 units away from the target along its heading
+// turned by +0xD4 degrees.
+void sub_8218EC88(XMVECTOR* pOut, void* pThis, void* pTarget)
+{
+    typedef float (*tHeading)(void*);
+    float fAngle = (*(tHeading**)pTarget)[0x48 / 4](pTarget) + *(float*)((char*)pThis + 0xD4);
+    float fTurn = g_f820ED5EC;
+    if (fAngle >= fTurn)
+    {
+        do
+            fAngle -= fTurn;
+        while (fAngle >= fTurn);
+    }
+    float fZero = g_f820722DC;
+    if (fAngle < fZero)
+    {
+        do
+            fAngle += fTurn;
+        while (fAngle < fZero);
+    }
+    __declspec(align(16)) Fun_Runtime::Vec3 vDir = Fun_Runtime::HeadingFromAngle(fAngle * g_f8206F070);
+    XMVECTOR vOffset = XMVectorScale(*(XMVECTOR*)&vDir, *(float*)((char*)pThis + 0xD0));
+    XMVECTOR vPos;
+    typedef XMVECTOR* (*tPos)(XMVECTOR*, void*);
+    *pOut = XMVectorAdd(*(*(tPos**)pTarget)[0x30 / 4](&vPos, pTarget), vOffset);
+}
+
+extern int cPhysicsUniverse_CastBetween_82492A58(const float* pFrom, const float* pTo, int c, int d);
+extern float g_f82D1FF20;                           // retail 82D1FF20 (running total of the cast lift)
+extern char g_Unknown82D30FE8[];
+extern float g_f8207047C;
+extern float g_f82070DD0;
+extern float g_f820722DC;
+
+// retail 8218ED98 - PROVISIONAL name: cFaceAgent: box cast at pPos (lifted by the probe offset) with the
+// character's extents and collision filter.
+unsigned char sub_8218ED98(void* pThis, XMVECTOR* pPos)
+{
+    char* pChar = *(char**)(*(char**)((char*)pThis + 0x58) + 0xC0);
+    float fLift = *(float*)(g_Unknown82D30FE8 + 0x18);
+    sub_82A13D68();
+    __declspec(align(16)) float afLift[4];
+    afLift[0] = g_f820722DC;
+    afLift[1] = g_f82070DD0;
+    afLift[2] = g_f820722DC;
+    char* pShape = *(char**)(pChar + 0x9D4);
+    char* pRadius = *(char**)(pShape + 0xCC);
+    char* pHeight = *(char**)(pShape + 0xD0);
+    g_f82D1FF20 += fLift;
+    XMVECTOR vFrom = XMVectorAdd(*pPos, *(XMVECTOR*)afLift);
+    __declspec(align(16)) float afExtent[4];
+    afExtent[0] = *(float*)(pRadius + 4) * g_f8207047C;
+    afExtent[1] = *(float*)(pHeight + 4) * g_f8207047C;
+    afExtent[2] = *(float*)(pRadius + 4) * g_f8207047C;
+    char* pOwner = *(char**)(pChar + 0x124) ? *(char**)(pChar + 0x124) - 0x20 : 0;
+    typedef int (*tFilter)(void*);
+    int nFilter = (*(tFilter**)pOwner)[0x1A0 / 4](pOwner);
+    return cPhysicsUniverse_CastBetween_82492A58((const float*)&vFrom, afExtent, nFilter, -1) != 0;
 }

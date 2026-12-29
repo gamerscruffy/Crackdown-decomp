@@ -1442,3 +1442,15 @@ extern "C" void* kyEntityInfo_ConstructBase_82A47688(char* p, void* pA, char* pB
     *(void**)(p + 0x64) = pMem ? sub_82A1D7B0(pMem, nParam) : 0;
     return p;
 }
+
+// retail 82A46C38 (CDistanceEntityInfo slot 10) - PROVISIONAL name: tail call into the virtual at +0x24
+extern "C" void CDistanceEntityInfo_Slot10_82A46C38(void* pThis)
+{
+    (*(void (**)(void*))(*(char**)pThis + 0x24))(pThis);
+}
+
+// retail 82A46C48 (CNearestReachableVertexEntityInfo slot 22) - PROVISIONAL name
+extern "C" int CNearestReachableVertexEntityInfo_Slot22_82A46C48(char* pThis)
+{
+    return *(int*)(*(char**)(*(char**)(pThis + 8) + 8) + 0x14);
+}

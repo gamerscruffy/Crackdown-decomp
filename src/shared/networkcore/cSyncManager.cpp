@@ -50,7 +50,24 @@ public:
     static void ReceiveType28(DWORD bMaster, const BYTE* pData); // retail 8246BB50
 };
 
-extern void* sub_8246E648(void* pPool);                  // retail 8246E648, declared only
+// retail 8246E648 (PROVISIONAL name; callers all here): takes the next node from a ring free list
+// (capacity +4, used +8, index +0xC, slot array +0x14) and clears its +0x1C.
+void* cSyncManager_TakeFreeNode_8246E648(void* pPool)
+{
+    unsigned int* p = static_cast<unsigned int*>(pPool);
+    if (p[2] < p[1])
+    {
+        char* pNode = reinterpret_cast<char**>(p[5])[p[3]];
+        if (pNode)
+            *reinterpret_cast<int*>(pNode + 0x1C) = 0;
+        reinterpret_cast<char**>(p[5])[p[3]] = 0;
+        if (++p[3] >= p[1])
+            p[3] = 0;
+        ++p[2];
+        return pNode;
+    }
+    return 0;
+}
 // retail 8246DDC8 (PROVISIONAL name): inserts pNode (next at +0, prev at +4) at the head of the list: head pointer at pPool+0xC, tail at +8 (set only when the list was empty), count at +0x10.
 void sub_8246DDC8(void* pPool, void* pNode)
 {
@@ -80,7 +97,7 @@ void* cSyncManager::AllocRecord(unsigned char bSecondPool)
     char* pPool = pThis + 0x2C;
     if (bSecondPool != 0)
         pPool = pThis + 0x40;
-    char* pNode = static_cast<char*>(sub_8246E648(*reinterpret_cast<void**>(pPool + 4)));
+    char* pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(*reinterpret_cast<void**>(pPool + 4)));
     if (pNode == 0)
     {
         DebugLogCategory(g_pDebugLog, 7);
@@ -339,7 +356,7 @@ void cSyncManager::ReceiveType25(DWORD bMaster, const BYTE* pData)
         pPool = pThis + 0x44;
         nLine = 0x815;
     }
-    pNode = static_cast<char*>(sub_8246E648(*reinterpret_cast<void**>(pPool)));
+    pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(*reinterpret_cast<void**>(pPool)));
     char* pRecord = pNode + 8;
     *reinterpret_cast<void**>(pRecord + 0x14) = Fun_Runtime::FunMalloc(32000, 0, (eMemType)0x3D, false,
                                                                       Fun_Runtime::eMemCtorType_None, __FILE__, nLine);
@@ -380,12 +397,12 @@ void cSyncManager::ReceiveType26(DWORD bMaster, const BYTE* pData)
     int nLine;
     if ((*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0)
     {
-        pNode = static_cast<char*>(sub_8246E648(*reinterpret_cast<void**>(pThis + 0x30)));
+        pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(*reinterpret_cast<void**>(pThis + 0x30)));
         nLine = 0x870;
     }
     else
     {
-        pNode = static_cast<char*>(sub_8246E648(*reinterpret_cast<void**>(pThis + 0x44)));
+        pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(*reinterpret_cast<void**>(pThis + 0x44)));
         nLine = 0x87B;
     }
     char* pRecord = pNode + 8;
@@ -498,7 +515,7 @@ BOOL cSyncManager::ReceiveType27(DWORD bMaster, const BYTE* pData)
         void* pPool = (*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0
                           ? *reinterpret_cast<void**>(pThis + 0x30)
                           : *reinterpret_cast<void**>(pThis + 0x44);
-        char* pNode = static_cast<char*>(sub_8246E648(pPool));
+        char* pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(pPool));
         char* pRecord = pNode + 8;
         *reinterpret_cast<unsigned int*>(pRecord) = nId + i;
         cSyncManager::ParseRecord(pThis, &pCursor, pRecord);
@@ -538,7 +555,7 @@ void cSyncManager::ReceiveType28(DWORD bMaster, const BYTE* pData)
             pPool = *reinterpret_cast<void**>(pThis + 0x44);
         else
             pPool = *reinterpret_cast<void**>(pThis + 0x30);
-        char* pNode = static_cast<char*>(sub_8246E648(pPool));
+        char* pNode = static_cast<char*>(cSyncManager_TakeFreeNode_8246E648(pPool));
         int* pRecord = reinterpret_cast<int*>(pNode + 8);
         *pRecord = i + nBaseId;
         cSyncManager::ParseRecord(pThis, &pCursor, pRecord);

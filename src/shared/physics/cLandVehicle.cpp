@@ -210,7 +210,7 @@ void* cLandVehicle_DeletingDtor(void* pThis, unsigned int nFlags)
 
 extern void sub_824D5B38(void* pThis);
 extern void sub_824E29E8(void* pThis, int nIndex, float fDt);
-extern void sub_825B8D80(void* pObj, float fValue);
+extern void cGlobalLight_SetScale_825B8D80(char* pLight, float fScale);
 extern float g_f820722CC;   // 1.0f
 
 // retail 824C7FE8 (PROVISIONAL name): per-frame update. Runs the virtual update slots, ticks each wheel/part of the
@@ -268,7 +268,7 @@ void cLandVehicle_Update(char* pThis, float fDt)
     else
         return;
     if (pTarget)
-        sub_825B8D80(pTarget, *(float*)(pThis + 0x17D0));
+        cGlobalLight_SetScale_825B8D80((char*)pTarget, *(float*)(pThis + 0x17D0));
 }
 
 // PROVISIONAL name: true when every wheel's offset from pPoint exceeds its limit radius
@@ -1149,7 +1149,7 @@ void sub_824C9A48(void* pThis)
             *(float*)(p + 0x17D8) = -*(float*)(p + 0x17D8);
         }
         if (*(int*)(p + 0x174C) != 0)
-            sub_825B8D80(*(void**)(p + 0x174C), *(float*)(p + 0x17DC));
+            cGlobalLight_SetScale_825B8D80(*(char**)(p + 0x174C), *(float*)(p + 0x17DC));
     }
 }
 
@@ -2574,4 +2574,40 @@ void cLandVehicle_ComposeMatrix_824C69E0(const Fun_Runtime::Vec3& vPos, float fP
     mScale.Set(vScale.X(), 0.0f, 0.0f, 0.0f, vScale.Y(), 0.0f, 0.0f, 0.0f, vScale.Z(), 0.0f, 0.0f, 0.0f);
     mScale.TransformPost(mHeading).TransformPost(mPitch).TransformPost(mTrans);
     mOut = mScale;
+}
+
+// retail 824CB9C0 (PROVISIONAL name): vehicle virtual (slot 303/319/333/389 across the cLandVehicle-family tables).
+// Averages the positions of the active entries (stride 0xC0, flag at +0x24) of the array held by +0x146C.
+int cLandVehicle_AverageActivePoints_824CB9C0(void* pThis, float* pOut)
+{
+    char* pObj = *(char**)((char*)pThis + 0x146C);
+    if (pObj && pOut)
+    {
+        XMVECTOR vSum = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+        int nCount = *(int*)(pObj + 0x50);
+        int nActive = 0;
+        if (nCount > 0)
+        {
+            const char* pEntry = *(const char**)(pObj + 0x4C);
+            do
+            {
+                if (*(const int*)(pEntry + 0x24))
+                {
+                    ++nActive;
+                    vSum = XMVectorAdd(vSum, *(const XMVECTOR*)pEntry);
+                }
+                pEntry += 0xC0;
+            } while (--nCount != 0);
+            if (nActive > 0)
+            {
+                XMFLOAT4A vOut;
+                XMStoreFloat4A(&vOut, XMVectorScale(vSum, 1.0f / (float)nActive));
+                pOut[0] = vOut.x;
+                pOut[1] = vOut.y;
+                pOut[2] = vOut.z;
+                return 1;
+            }
+        }
+    }
+    return 0;
 }

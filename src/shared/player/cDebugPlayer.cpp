@@ -322,7 +322,7 @@ void cDebugPlayer_HandleEvent_82505530(char* pThis, int* pEvent)
 // retail 82505A08 - PROVISIONAL name: per-frame pad poll. Selects the input source (networked-lobby device, the local
 // player's pad at +0x3C28 of the input manager, or none), shifts the previous button states (+0x10F/+0x111 into
 // +0x110/+0x112) and reads the debug-fly controls into +0x101..+0x111.
-extern void* sub_8240E8E8(void* pInput); // retail 8240E8E8
+extern char* ControlManager_GetPad_8240E8E8(char* pThis); // retail 8240E8E8
 extern void* sub_8240E880(void* pInput); // retail 8240E880
 extern void* g_pUnknown82DE3EA8;        // retail 82DE3EA8
 extern char* g_pInput82D94DD8;           // retail 82D94DD8
@@ -349,7 +349,7 @@ void cDebugPlayer::PollPad()
     char* pThis = (char*)this;
     void* pPad;
     if (g_bUnknown82DE25B3 != 0 && g_bUnknown82DE25B4 != 0)
-        pPad = sub_8240E8E8(g_pInput82D94DD8);
+        pPad = ControlManager_GetPad_8240E8E8((char*)g_pInput82D94DD8);
     else if (g_pUnknown82DE3EA8 != 0)
         pPad = g_pInput82D94DD8 + 0x3C28;
     else

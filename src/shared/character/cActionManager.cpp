@@ -1,4 +1,7 @@
 // cActionManager (character/cActionManager.cpp). Class not modeled; raw offsets.
+#include <string.h>
+#include <math.h>
+#include "fundamental/Matrix.h"
 #include "character/cActionMsg.h"
 #include "character/cCharacterInterface.h"
 #include "gameobjectmanager/cNonGameBase.h"
@@ -13,8 +16,8 @@ extern void cActionManager_ReleaseHandlersB_822DB8B8(char* pThis);   // retail 8
 extern int Glob_8306BC78;   // retail 8306BC78
 extern float g_afUnknown82BAE734[];
 extern const float Glob_8306F480[];
-extern void sub_822D9D30(char* pThis, const float* pA, const float* pB, float fValue);   // retail 822D9D30, declared only
-extern void sub_822D9730(char* pThis);   // retail 822D9730, declared only
+extern unsigned char sub_822D9D30(char* pThis, const float* pA, const float* pB, float fValue);   // retail 822D9D30, defined below
+extern unsigned char sub_822D9730(char* pThis);   // retail 822D9730, defined below
 extern void sub_822D9980(char* pThis);   // retail 822D9980, declared only
 extern const float Glob_820722DC;
 extern const char Glob_82089DB4[];
@@ -332,6 +335,356 @@ void cActionManager_SendKind2Msg_822D96B8(char* pThis)
     msg.m_n0C = 4;
     msg.m_b10 = 1;
     cActionManager_SendMessage_822D67C0(pThis, &msg, 2);
+}
+
+// retail 822D9730 - PROVISIONAL name: releases the item at +0x1A4, launching it forward with its speed, then detaches
+// the attached object and dispatches a kind-1 message.
+extern void cActionManager_SendBodyRequest_822DBE70(char* pThis, char* pTarget, int nArg1, int nArg2);
+extern void cActionManager_Restore_822DB440(char* pCharacter);
+extern void cActionManager_ClearAttachedObject_822DCD50(char* pThis);
+extern float g_f82071E20;   // retail 82071E20
+
+unsigned char sub_822D9730(char* pThis)
+{
+    char* pItem = *(char**)(pThis + 0x1A4);
+    if (pItem == 0)
+        return 0;
+    char* pState = *(char**)(pThis + 0x68);
+    if (pState != 0 && (*(unsigned int*)(pState + 0x20) & 0x40000000))
+        cActionManager_SendKind2Msg_822D96B8(pThis);
+    cActionManager_ReleaseHandlersB_822DB8B8(pThis);
+
+    if (*(unsigned char*)(pThis + 0x121) & 0x20)
+    {
+        if (((int (*)(char*))(*(void***)pItem)[0x218 / 4])(pItem) != 0)
+            cActionManager_Restore_822DB440(pItem);
+        cActionManager_SendBodyRequest_822DBE70(pThis, pItem, 2, 0);
+
+        __declspec(align(16)) float vDir[4];
+        vDir[0] = ((const float*)&g_vZero8306F480)[0];
+        vDir[1] = ((const float*)&g_vZero8306F480)[1];
+        vDir[2] = ((const float*)&g_vZero8306F480)[2];
+        vDir[3] = 1.0f;
+        char* pBody = *(char**)(pThis + 0x104);
+        const char* pMatrix = ((const char* (*)(char*))(*(void***)pBody)[0x150 / 4])(pBody);
+        memcpy(vDir, pMatrix + 0x20, sizeof(vDir));
+
+        float fMass = ((float (*)(char*))(*(void***)pItem)[0x16C / 4])(pItem);
+        float fSpeed = (((float (*)(char*))(*(void***)pItem)[0x19C / 4])(pItem) + g_f82071E20) * fMass;
+        __declspec(align(16)) float vScaled[4];
+        vScaled[0] = vDir[0] * fSpeed;
+        vScaled[1] = vDir[1] * fSpeed;
+        vScaled[2] = vDir[2] * fSpeed;
+        vScaled[3] = vDir[3] * fSpeed;
+
+        pBody = *(char**)(pThis + 0x104);
+        const float* pBase = ((const float* (*)(char*))(*(void***)pBody)[0xBC / 4])(pBody);
+        __declspec(align(16)) float vSum[4];
+        vSum[0] = pBase[0] + vScaled[0];
+        vSum[1] = pBase[1] + vScaled[1];
+        vSum[2] = pBase[2] + vScaled[2];
+        vSum[3] = pBase[3] + vScaled[3];
+        float vVelocity[4];
+        memcpy(vVelocity, vSum, sizeof(vVelocity));
+        ((void (*)(char*, float*))(*(void***)pItem)[0x18C / 4])(pItem, vVelocity);
+    }
+
+    cActionManager_ClearAttachedObject_822DCD50(pThis + 0x120);
+    *(unsigned char*)(pThis + 0x121) &= 0x9F;
+    if (*(int*)(pThis + 0x470) != 0 && !(*(unsigned char*)(pThis + 0x120) & 0x80))
+        *(unsigned char*)(pThis + 0x120) |= 0x10;
+
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 1;
+    msg.m_bStatus = 1;
+    cActionManager_DispatchMsg_822D68A8(pThis, &msg);
+    return 1;
+}
+
+// retail 822D9D30 - PROVISIONAL name: releases the item held in slot +0x470 (flag 0x80) or +0x474 (flag 0x40) and
+// throws it along pDirection, scaled by the item's virtual 0x16C times fScale.
+unsigned char sub_822D9D30(char* pThis, const float* pA, const float* pDirection, float fScale)
+{
+    if (*(int*)(pThis + 0x1E0) == 0)
+        return 0;
+    unsigned char nFlags = *(unsigned char*)(pThis + 0x120);
+    if (!(nFlags & 0x80) && !(nFlags & 0x40))
+        return 0;
+    cActionManager_ReleaseHandlersB_822DB8B8(pThis);
+
+    char* pItem = *(char**)(pThis + 0x470);
+    char* pOther = *(char**)(pThis + 0x474);
+    if (pItem != 0)
+        ((void (*)(char*, int))(*(void***)pItem)[0x424 / 4])(pItem, 2);
+    if (pOther != 0)
+        ((void (*)(char*, int))(*(void***)pOther)[0x424 / 4])(pOther, 2);
+
+    nFlags = *(unsigned char*)(pThis + 0x120);
+    if ((nFlags & 0x80) || (nFlags & 0x40))
+    {
+        if (!(nFlags & 0x80))
+            pItem = pOther;
+        if (pItem != 0)
+        {
+            ((cEquipmentInventory*)(pThis + 0x1C0))->Unknown82356F38(pItem);
+            ((void (*)(char*, int))(*(void***)pItem)[0x424 / 4])(pItem, 1);
+            float fSpeed = ((float (*)(char*))(*(void***)pItem)[0x16C / 4])(pItem) * fScale;
+            __declspec(align(16)) float vScaled[4];
+            vScaled[0] = pDirection[0] * fSpeed;
+            vScaled[1] = pDirection[1] * fSpeed;
+            vScaled[2] = pDirection[2] * fSpeed;
+            vScaled[3] = pDirection[3] * fSpeed;
+            float vVelocity[4];
+            memcpy(vVelocity, vScaled, sizeof(vVelocity));
+            char* pBody = *(char**)(pThis + 0x104);
+            void* pOwner = ((void* (*)(char*))(*(void***)pBody)[0xBC / 4])(pBody);
+            ((void (*)(char*, void*))(*(void***)pItem)[0x174 / 4])(pItem, pOwner);
+            ((void (*)(char*, float*, const float*))(*(void***)pItem)[0x194 / 4])(pItem, vVelocity, pA);
+        }
+    }
+
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    *(unsigned char*)(pThis + 0x120) &= 0x0F;
+    msg.m_b08 = 1;
+    msg.m_bStatus = 1;
+    cActionManager_DispatchMsg_822D68A8(pThis, &msg);
+
+    char* pBody = *(char**)(pThis + 0x104);
+    char* pLink = *(char**)(pBody + 0x141C);
+    if (pLink != 0 && pLink - 0x20 != 0)
+    {
+        char* pDriver = *(char**)(pBody + 0x141C) != 0 ? *(char**)(pBody + 0x141C) - 0x20 : 0;
+        ((void (*)(char*, int, int, int))(*(void***)pDriver)[0x118 / 4])(pDriver, 2, 6, 3);
+    }
+    return 1;
+}
+
+// retail 822D9F68 - PROVISIONAL name: once per flag bit 0x10 of +0x122, when the impact speed exceeds the body's
+// +0x4D0 threshold, damages the body with a record scaled between the two thresholds and plays its effect.
+extern void sub_82317E18(void* pOut, float fDamage, char* pSub, char* pBody, void* pAttacker, const float* pPos,
+    const float* pDir, float fScale, int n0, int n1, int n2, int n3, int n4, char n5, char n6);   // retail 82317E18
+extern void sub_82257E20(int nA, int nB, float fA, int nC);   // retail 82257E20 (plays a UI sound/effect)
+extern float g_f820716F0;
+extern float g_f820722DC;
+extern unsigned char g_b82BAA55F;
+extern int g_n82D578F8[];
+
+void sub_822D9F68(char* pThis, float fSpeed, int nUnused, unsigned char bAlt)
+{
+    unsigned char nFlags = *(unsigned char*)(pThis + 0x122);
+    if (nFlags & 0x10)
+        return;
+    *(unsigned char*)(pThis + 0x122) = (unsigned char)(nFlags | 0x10);
+
+    char* pBody = *(char**)(pThis + 0x104);
+    char* pParams = *(char**)(pBody + 0x4D0);
+    if (*(unsigned char*)(pBody + 0x370) != 0)
+        fSpeed = *(float*)(pParams + 0x1C4) * fSpeed;
+    if (fSpeed <= *(float*)(pParams + 0x1BC))
+        return;
+
+    float fRange = *(float*)(pParams + 0x1C0) - *(float*)(pParams + 0x1BC);
+    float fFull = *(float*)(pBody + 0x198) * *(float*)(pBody + 0x194)
+        + *(float*)(*(char**)(pBody + 0x1354) + 0x224) + 1.0f;
+    float fDamage;
+    if (fRange > 0.0001f)
+        fDamage = (fSpeed - *(float*)(pParams + 0x1BC)) / fRange * fFull;
+    else
+        fDamage = fFull + 10.0f;
+    if (fDamage <= 0.0001f)
+        return;
+
+    char* pLink = *(char**)(pBody + 0x141C);
+    char aRecord[0xA0];
+    sub_82317E18(aRecord, fDamage, pLink != 0 ? pLink - 0x20 : 0, pBody, 0, (const float*)&g_vZero8306F480, (const float*)&g_vZero8306F480,
+        g_f820722DC, 2, 0, -1, 0, 0, 1, -1);
+
+    char* pTarget = *(char**)(pThis + 0x104);
+    if (bAlt != 0)
+        ((void (*)(char*, void*))(*(void***)pTarget)[0x504 / 4])(pTarget, aRecord);
+    else
+        ((void (*)(char*, void*))(*(void***)pTarget)[0x114 / 4])(pTarget, aRecord);
+
+    pTarget = *(char**)(pThis + 0x104);
+    if (((unsigned char (*)(char*))(*(void***)pTarget)[0xC4 / 4])(pTarget) == 0 && g_b82BAA55F)
+        sub_82257E20(*(int*)(*(char**)(pThis + 0x104) + 0x184), (unsigned short)g_n82D578F8[6] + 0x55,
+            g_f820716F0, 0);
+}
+
+// retail 822DA100 - PROVISIONAL name: builds a damage record from the body against pTarget, opposed to
+// pDirection, adds the hit point and hands it to pTarget's virtual 0x114.
+void sub_822DA100(char* pThis, char* pTarget, void* pAttacker, const float* pDirection, float fScale, int nUnknown,
+    const unsigned int* pPoint)
+{
+    __declspec(align(16)) float vNeg[4];
+    vNeg[0] = -pDirection[0];
+    vNeg[1] = -pDirection[1];
+    vNeg[2] = -pDirection[2];
+    vNeg[3] = 1.0f;
+    float vDir[4];
+    memcpy(vDir, vNeg, sizeof(vDir));
+
+    char* pBody = *(char**)(pThis + 0x104);
+    char* pLink = *(char**)(pBody + 0x141C);
+    char aRecord[0xA0];
+    sub_82317E18(aRecord, *(float*)(*(char**)(pBody + 0x4D4) + 0x138), pLink != 0 ? pLink - 0x20 : 0, pBody,
+        pAttacker, pDirection, vDir, fScale, 8, nUnknown, -1, 0, 2, 1, -1);
+
+    unsigned int* pOut = (unsigned int*)(aRecord + 0x50);
+    pOut[0] = pPoint[0];
+    pOut[1] = pPoint[1];
+    pOut[2] = pPoint[2];
+    ((void (*)(char*, void*))(*(void***)pTarget)[0x114 / 4])(pTarget, aRecord);
+}
+
+// retail 822DA288 - PROVISIONAL name: places pObj at the character's attach transform (body virtual 0x150, or a
+// transform built from the body virtual 0x448 when bit 0 of body +0xBB is set), then runs pObj virtual 0xAC.
+extern void sub_822DDF40(void* pSource, char* pObj, float* pMatrix);   // retail 822DDF40
+extern void sub_82185FF0(float* pMatrix);                             // retail 82185FF0
+
+void sub_822DA288(char* pThis, char* pObj)
+{
+    float aMatrix[4][4];
+    aMatrix[0][0] = 1.0f; aMatrix[0][1] = 0.0f; aMatrix[0][2] = 0.0f;
+    aMatrix[1][0] = 0.0f; aMatrix[1][1] = 1.0f; aMatrix[1][2] = 0.0f;
+    aMatrix[2][0] = 0.0f; aMatrix[2][1] = 0.0f; aMatrix[2][2] = 1.0f;
+    aMatrix[3][0] = 0.0f; aMatrix[3][1] = 0.0f; aMatrix[3][2] = 0.0f;
+
+    char* pBody = *(char**)(pThis + 0x104);
+    if (*(unsigned char*)(pBody + 0xBB) & 1)
+        sub_822DDF40(((void* (*)(char*))(*(void***)pBody)[0x448 / 4])(pBody), pObj, &aMatrix[0][0]);
+    else
+        memcpy(aMatrix, ((const float* (*)(char*))(*(void***)pBody)[0x150 / 4])(pBody), sizeof(aMatrix));
+
+    sub_82185FF0(&aMatrix[0][0]);
+    ((void (*)(char*, float*))(*(void***)pObj)[0xAC / 4])(pObj, &aMatrix[0][0]);
+    if (*(unsigned char*)(*(char**)(pThis + 0x104) + 0x234B) < 3)
+        ((void (*)(char*))(*(void***)pObj)[0x64 / 4])(pObj);
+}
+
+// retail 822DA3A8 - PROVISIONAL name: like 822DA288, but the attach transform is turned 90 degrees about its two
+// side axes and lifted by a quarter before pObj's virtual 0xAC.
+extern void sub_8213C980(void* pOut, void* pIn);   // retail 8213C980 (64-byte matrix copy)
+extern float g_mIdentity82C3E430[16];              // retail 82C3E430
+
+void sub_822DA3A8(char* pThis, char* pObj)
+{
+    Fun_Runtime::Mtx mtx;
+    sub_8213C980(&mtx, g_mIdentity82C3E430);
+
+    char* pBody = *(char**)(pThis + 0x104);
+    if (*(unsigned char*)(pBody + 0xBB) & 1)
+    {
+        sub_822DDF40(((void* (*)(char*))(*(void***)pBody)[0x448 / 4])(pBody), pObj, (float*)&mtx);
+
+        float* pRows = (float*)&mtx;
+        float vPos[4];
+        float vSide[4];
+        float vUp[4];
+        memcpy(vPos, pRows + 12, sizeof(vPos));
+        memcpy(vSide, pRows + 4, sizeof(vSide));
+        memcpy(vUp, pRows + 8, sizeof(vUp));
+        mtx.RotatePost(*(const Fun_Runtime::Vec3*)vSide, 90.0f);
+        mtx.RotatePost(*(const Fun_Runtime::Vec3*)vUp, 90.0f);
+        vPos[1] += 0.25f;
+
+        pBody = *(char**)(pThis + 0x104);
+        const char* pFrame = ((const char* (*)(char*))(*(void***)pBody)[0x448 / 4])(pBody);
+        const float* pOffset = (const float*)(pFrame + 0x60);
+        pRows[12] = vPos[0] + pOffset[0] * 0.25f;
+        pRows[13] = vPos[1] + pOffset[1] * 0.25f;
+        pRows[14] = vPos[2] + pOffset[2] * 0.25f;
+    }
+    else
+        memcpy(&mtx, ((const float* (*)(char*))(*(void***)pBody)[0x150 / 4])(pBody), 64);
+
+    ((void (*)(char*, float*))(*(void***)pObj)[0xAC / 4])(pObj, (float*)&mtx);
+    if (*(unsigned char*)(*(char**)(pThis + 0x104) + 0x234B) < 3)
+        ((void (*)(char*))(*(void***)pObj)[0x64 / 4])(pObj);
+}
+
+// retail 822DAE98 - PROVISIONAL name: levels pMatrix (its second row replaces a forward row that is nearly
+// perpendicular to it), re-orients it along the flattened forward vector and keeps its position.
+extern void sub_821858C0(void* pMtx, const float* pDir);   // retail 821858C0 (orientation from a forward vector)
+extern float g_v8306F4A0[4];   // retail 8306F4A0
+
+void sub_822DAE98(char* pThis, float* pMatrix)
+{
+    __declspec(align(16)) float vUp[4];
+    vUp[0] = g_v8306F4A0[0];
+    vUp[1] = g_v8306F4A0[1];
+    vUp[2] = g_v8306F4A0[2];
+    vUp[3] = 1.0f;
+    __declspec(align(16)) float vAt[4];
+    memcpy(vAt, pMatrix + 8, sizeof(vAt));
+    float vSide[4];
+    memcpy(vSide, pMatrix + 4, sizeof(vSide));
+    float vPos[4];
+    memcpy(vPos, pMatrix + 12, sizeof(vPos));
+
+    float fDot = vSide[0] * vUp[0] + vSide[1] * vUp[1] + vSide[2] * vUp[2];
+    if (fDot < 0.01f && fDot > -0.01f)
+        memcpy(vAt, pMatrix + 4, sizeof(vAt));
+    vAt[1] = 0.0f;
+
+    float fLen2 = vAt[0] * vAt[0] + vAt[1] * vAt[1] + vAt[2] * vAt[2];
+    if (fLen2 != 0.0f)
+    {
+        float fInv = 1.0f / sqrtf(fLen2);
+        vAt[0] *= fInv;
+        vAt[1] *= fInv;
+        vAt[2] *= fInv;
+        vAt[3] *= fInv;
+    }
+    sub_821858C0(pMatrix, vAt);
+    pMatrix[12] = vPos[0];
+    pMatrix[13] = vPos[1];
+    pMatrix[14] = vPos[2];
+}
+
+// retail 822DAD00 - PROVISIONAL name: builds the frame for entry nIndex of pTable (824DFEB0), levels it, keeps the
+// body's height when the forward probe hits, and hands it to the body's virtual 0xAC.
+extern void sub_824DFEB0(void* pEntry, void* pArg, const void* pFrame, float* pMatrix, float fA, float fB);   // retail 824DFEB0
+extern int cCharacterMotion_ForwardProbe_822BB8B0(char* p, float* pPos, int nArg);
+
+void sub_822DAD00(char* pThis, char* pTable, int nIndex, void* pArg)
+{
+    void* pEntry = ((*(int*)(pTable + 0xC30) - (int)(pTable + 0xC30) - 0x10) >> 2) > nIndex
+        ? *(void**)(pTable + (nIndex + 0x310) * 4) : 0;
+
+    __declspec(align(16)) float mtx[4][4];
+    mtx[0][0] = 1.0f; mtx[0][1] = 0.0f; mtx[0][2] = 0.0f;
+    mtx[1][0] = 0.0f; mtx[1][1] = 1.0f; mtx[1][2] = 0.0f;
+    mtx[2][0] = 0.0f; mtx[2][1] = 0.0f; mtx[2][2] = 1.0f;
+    mtx[3][0] = 0.0f; mtx[3][1] = 0.0f; mtx[3][2] = 0.0f;
+
+    char* pBody = *(char**)(pThis + 0x104);
+    float fSpeed = ((float (*)(char*))(*(void***)pBody)[0x198 / 4])(pBody);
+    const void* pFrame = ((const void* (*)(char*))(*(void***)pBody)[0x438 / 4])(pBody);
+    sub_824DFEB0(pEntry, pArg, pFrame, &mtx[0][0], 0.06f, fSpeed);
+    sub_822DAE98(pThis, &mtx[0][0]);
+
+    float vPos[4];
+    memcpy(vPos, mtx[3], sizeof(vPos));
+    if ((unsigned char)cCharacterMotion_ForwardProbe_822BB8B0(*(char**)(pThis + 0x104), vPos, (int)pTable) == 0)
+    {
+        pBody = *(char**)(pThis + 0x104);
+        const char* pMat = ((const char* (*)(char*))(*(void***)pBody)[0x150 / 4])(pBody);
+        memcpy(vPos, pMat + 0x30, sizeof(vPos));
+        mtx[3][0] = vPos[0];
+        mtx[3][1] = vPos[1];
+        mtx[3][2] = vPos[2];
+    }
+    pBody = *(char**)(pThis + 0x104);
+    ((void (*)(char*, float*))(*(void***)pBody)[0xAC / 4])(pBody, &mtx[0][0]);
 }
 
 // retail 822DB220 - PROVISIONAL name: calls 8298B220 on every pointer in the array at (this+0x54)+0x34.
@@ -772,6 +1125,41 @@ void cActionManager_Restore_822DB440(char* pCharacter)
         }
     }
     cDynamicBody_PromoteBodyState_82489F50(pCharacter);
+}
+
+extern void sub_822D1378(float* pOut, char* pUsed);   // retail 822D1378, declared only
+extern void sub_822CB568(float* pOut, char* pUsed);   // retail 822CB568, declared only
+extern void sub_822BAD88(char* pChar, float* pVec);   // retail 822BAD88, declared only
+
+// retail 822D92D0 - PROVISIONAL name: sends message 0xB to the handlers and restores the character's position and
+// direction from the object it was using (+0x934).
+void sub_822D92D0(char* pThis)
+{
+    float vPos[4];
+    float vDir[4];
+    char* pUsed = *(char**)(*(char**)(pThis + 0x104) + 0x934);
+    sub_822D1378(vPos, pUsed);
+    sub_822CB568(vDir, pUsed);
+
+    // ORIGINAL BUG: pUsed is read before the null check below.
+    unsigned char bSeated = *(unsigned char*)(pUsed + 0x525);
+    char* pMsg = (char*)&Glob_82BAE87C;
+    pMsg[9] = 0;
+    pMsg[0xB] &= 0x1F;
+    *(int*)(pMsg + 4) = 0;
+    pMsg[0xA] = 11;
+    cActionManager_OfferToHandlers_822DB978(pThis);
+
+    char* pChar = *(char**)(pThis + 0x104);
+    char* pNow = *(char**)(pChar + 0x934);
+    if (!(pNow != 0 && pNow[0x524] != 0 && pNow[0x525] == 0))
+        memcpy(pChar + 0x750, vPos, 16);
+    if (!bSeated)
+    {
+        char* pBody = *(char**)(pThis + 0x104);
+        if (((char (*)(void*))(*(void***)pBody)[0xC4 / 4])(pBody) & 0xFF)
+            sub_822BAD88(*(char**)(pThis + 0x104), vDir);
+    }
 }
 
 // retail 822DB680 (PROVISIONAL name): detaches the owner from what it is using, restores its health and resets its

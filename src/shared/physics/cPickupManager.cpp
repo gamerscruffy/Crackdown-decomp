@@ -85,7 +85,27 @@ void cPickupManager_DtorBody_824EF068(void* pThis)
 }
 
 class cPickup;
-extern void sub_824EFA08(void* pMgr, float* pPos, int* pX, int* pY);
+extern const float g_f82070478; // 0.01
+
+// retail 824EFA08 - PROVISIONAL name: the 100-unit cell (x offset by 1000, z negated) of a position, clamped to
+// the 50x50 grid. Returns pThis.
+char* cPickupManager_GetGridCell_824EFA08(void* pThis, const float* pPos, int* pX, int* pY)
+{
+    float fX = pPos[0] + 1000.0f;
+    float fZ = -pPos[2] + 0.0f;
+    *pX = (int)(fX * g_f82070478);
+    int nY = (int)(fZ * g_f82070478);
+    *pY = nY;
+    if (*pX >= 50)
+        *pX = 49;
+    if (*pY >= 50)
+        *pY = 49;
+    if (*pX < 0)
+        *pX = 0;
+    if (*pY < 0)
+        *pY = 0;
+    return (char*)pThis;
+}
 
 // retail 824EF458 - PROVISIONAL name: add a pickup to the list (+0xC) and the 50-wide spatial grid (+0xFC8).
 void* sub_824EF458(void* pOwner, cPickup* pPickup)
@@ -101,7 +121,7 @@ void* sub_824EF458(void* pOwner, cPickup* pPickup)
     aPos[2] = *(float*)(p + 0x118);
     *(char**)(mgr + (*(int*)(mgr + 0xFAC) + 3) * 4) = p;
     int nIndex = *(int*)(mgr + 0xFAC);
-    sub_824EFA08(mgr, aPos, &x, &y);
+    cPickupManager_GetGridCell_824EFA08(mgr, aPos, &x, &y);
     int nCell = (x * 50 + y + 0x3F2) * 4;
     char* pHead = *(char**)(mgr + nCell);
     if (pHead != 0)

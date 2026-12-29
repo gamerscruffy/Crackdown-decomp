@@ -1,9 +1,11 @@
 #include <xtl.h>
 #include <xboxmath.h>
+#include <math.h>
+#include "ai/cPointLockQuery.h"
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cIntelliFleeAgent.cpp (part)
 extern void sub_82190688(void* pThis);       // retail 82190688 (cMoveAgent common init)
 extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
-extern char* g_pUnknown82DE2368;             // cAiManager instance
+extern unsigned char* g_pUnknown82DE2368;         // cAiManager instance
 extern int g_i82BAB350;                      // retail 82BAB350
 extern float g_f82BAB360;                    // retail 82BAB360
 extern void StartPhase110(int p);            // retail 8219D9C8
@@ -380,7 +382,7 @@ void AI_cIntelliFleeAgent_PickRandomTime_8219D658(char* pThis)
     float fMin = *(float*)(pThis + 0x114);
     float fRange = *(float*)(pThis + 0x118) - fMin;
     *(int*)(pThis + 0x108) = 4;
-    char* pMgr = g_pUnknown82DE2368;
+    char* pMgr = (char*)g_pUnknown82DE2368;
     *(int*)(pMgr + 0x240) = 0;
     unsigned int nSeed = *(unsigned int*)(pMgr + 0x23C) * 0x41C64E6Du + 0x3039;
     *(unsigned int*)(pMgr + 0x23C) = nSeed;
@@ -422,6 +424,22 @@ void AI_cIntelliFleeAgent_EndSubState_8219D890(char* pThis)
 
 extern "C" float sqrtf(float);
 extern unsigned char sub_82A03148(void* pA, void* pB, float* pPos, float* pT, float* pNormal);
+
+extern void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
+
+// retail 8219EB90 (PROVISIONAL name): factory for the 0x14-byte member object of vtable 8207E5A4 (registry entry 820F1C98).
+char* cIntelliFleeAgent_Create_8219EB90()
+{
+    char* p = (char*)sub_82185520(0x14);
+    if (p != 0)
+    {
+        *(int*)(p + 4) = 0;
+        *(void**)p = Vtbl_8207E5A4;
+        *(int*)(p + 0x10) = 0;
+        return p;
+    }
+    return 0;
+}
 
 // retail 8219EBE8: vtable 8207E5A4 slot 2 (PROVISIONAL name): 0 when the segment from pFrom to pTo crosses the sphere around the last
 // tracked object within the radius at +0xC, otherwise 1 with the segment length written to pLength.
@@ -614,4 +632,115 @@ void AI_cIntelliFleeAgent_UpdateCower_8219D8F0(char* pThis)
             sub_8218FC80(pThis, pThis + 0x154, 1, 0, 1, g_fUnknown8207047C, g_fUnknown8207047C);
         }
     }
+}
+
+extern unsigned sub_82186A98(void* pSet);                                  // retail 82186A98 (count)
+float AI_cIntelliFleeAgent_PathWeight_8219EA58(char* pThis, const float* pFrom, const float* pPos); // retail 8219EA58
+extern char g_Unknown82BAB350[];                                                  // retail 82BAB350 (tuning block)
+extern const float g_fUnknown82BAAEEC;                                            // retail 82BAAEEC (lock radius)
+extern const float g_flt82072F40;                                                 // retail 82072F40
+extern unsigned char* g_pUnknown82DE2368;                                  // retail 82DE2368
+
+
+// retail 8219EA58 (PROVISIONAL name): weights a flee position by how close the run from pFrom passes to the last known threat
+float AI_cIntelliFleeAgent_PathWeight_8219EA58(char* pThis, const float* pFrom, const float* pPos)
+{
+    int nLink = *(int*)(pThis + 0x9C);
+    float fBest = *(float*)(pThis + 0xA8);
+    char* pObj = nLink ? (char*)(nLink - 0x20) : 0;
+    char* pList = pObj + 0x994;
+    void** ppBegin = *(void***)(pList + 0x18);
+    if (ppBegin != 0 && *(void***)(pList + 0x1C) - ppBegin != 0)
+    {
+        void* pLast = (*(void***)(pList + 0x1C))[-1];
+        if (pLast != 0)
+        {
+            float afOut[3] = { 0.0f, 0.0f, 0.0f };
+            float fDistance = *(float*)(g_Unknown82BAB350 + 0x10);
+            float afBuf[4];
+            const float* pLastPos = ((const float* (*)(float*, void*))(*(void***)pLast)[0x30 / 4])(afBuf, pLast);
+            float afLast[3] = { pLastPos[0], pLastPos[1], pLastPos[2] };
+            float afTo[3] = { pPos[0], pPos[1], pPos[2] };
+            float afFrom[3] = { pFrom[0], pFrom[1], pFrom[2] };
+            if (sub_82A03148(afFrom, afTo, afLast, &fDistance, afOut) && fDistance < fBest)
+                fBest = fDistance;
+        }
+    }
+    float fOne = *(float*)(g_Unknown82BAB350 + 0x14);
+    return fOne / (fOne + fBest) + fOne;
+}
+
+// PROVISIONAL: true when somebody other than pOwner holds a point lock near pPos
+static __forceinline bool IntelliFlee_IsLockedByOther(const float* pPos, float fRadius, void* pOwner)
+{
+    cPointLockQuery* pQuery = *(cPointLockQuery**)(g_pUnknown82DE2368 + 0x1C4);
+    float afPos[3];
+    afPos[0] = pPos[0];
+    afPos[1] = pPos[1];
+    afPos[2] = pPos[2];
+    for (void** ppLock = pQuery->FindFirst(afPos, fRadius * fRadius); ppLock != 0; ppLock = pQuery->FindNext())
+    {
+        if (*ppLock != pOwner)
+            return true;
+    }
+    return false;
+}
+
+// retail 8219E850 (PROVISIONAL name): scores pPos as a place to flee to
+float AI_cIntelliFleeAgent_ScorePosition_8219E850(char* pThis, const float* pPos, unsigned nIndex)
+{
+    XMVECTOR vPos = *(const XMVECTOR*)pPos;
+    float fRange = *(float*)(pThis + 0xA4);
+    float fBest = fRange * fRange;
+    int nLink = *(int*)(pThis + 0x9C);
+    char* pObj = nLink ? (char*)(nLink - 0x20) : 0;
+    char* pList = pObj + 0x994;
+    void** ppBegin = *(void***)(pList + 0x18);
+    if (ppBegin != 0 && *(void***)(pList + 0x1C) - ppBegin != 0)
+    {
+        void* pLast = (*(void***)(pList + 0x1C))[-1];
+        if (pLast != 0)
+        {
+            XMVECTOR vBuf;
+            XMVECTOR* pLastPos = ((XMVECTOR* (*)(XMVECTOR*, void*))(*(void***)pLast)[0x30 / 4])(&vBuf, pLast);
+            XMVECTOR vDelta = XMVectorSubtract(vPos, *pLastPos);
+            float fDistSq = XMVector3Dot(vDelta, vDelta).x;
+            if (fDistSq < fBest)
+                fBest = fDistSq;
+        }
+    }
+    float fRangeSq = *(float*)(pThis + 0xA4) * *(float*)(pThis + 0xA4);
+    float fScore;
+    if (nIndex == *(unsigned*)(g_Unknown82BAB350 + 4))
+        fScore = *(float*)(g_Unknown82BAB350 + 0x14);
+    else
+        fScore = (fRangeSq - fBest) / fRangeSq;
+
+    nLink = *(int*)(pThis + 0x9C);
+    pObj = nLink ? (char*)(nLink - 0x20) : 0;
+    XMVECTOR vSelf;
+    ((void (*)(XMVECTOR*, void*))(*(void***)pObj)[0xB8 / 4])(&vSelf, pObj);
+    XMVECTOR vDelta = XMVectorSubtract(vSelf, vPos);
+    float fDist = sqrtf(XMVector3Dot(vDelta, vDelta).x);
+    fRange = *(float*)(pThis + 0xA4);
+    if (fDist > fRange)
+        fScore = (fDist / fRange - *(float*)(g_Unknown82BAB350 + 0x14)) + fScore;
+    fScore = AI_cIntelliFleeAgent_PathWeight_8219EA58(pThis, (const float*)&vSelf, pPos) * fScore;
+
+    nLink = *(int*)(pThis + 0x9C);
+    pObj = nLink ? (char*)(nLink - 0x20) : 0;
+    if (IntelliFlee_IsLockedByOther(pPos, g_fUnknown82BAAEEC, *(void**)(pObj + 0x9D4)))
+        return g_flt82072F40;
+    return fScore;
+}
+
+// retail 8219E7E8 (PROVISIONAL name): copies the set's position and passes it with its count to 8219E850.
+void AI_cIntelliFleeAgent_FleeFrom_8219E7E8(void* pThis, char* pSet)
+{
+    unsigned nCount = sub_82186A98(pSet);
+    float afPos[3];
+    afPos[0] = *(float*)(pSet + 4);
+    afPos[1] = *(float*)(pSet + 8);
+    afPos[2] = *(float*)(pSet + 0xC);
+    AI_cIntelliFleeAgent_ScorePosition_8219E850((char*)pThis, afPos, nCount);
 }

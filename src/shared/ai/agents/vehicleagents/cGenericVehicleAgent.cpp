@@ -1,6 +1,9 @@
 // cGenericVehicleAgent.cpp - retail source path cGenericVehicleAgent.cpp (AI vehicle agents).
 // The class is not modelled yet; functions are raw-offset free functions with PROVISIONAL names.
 
+#include <xtl.h>
+#include <xboxmath.h>
+#include <math.h>
 #include "ai/aieventmanager/cActionFinishedEvents.h"
 #include "network/cNetRoleObject.h"
 #include <new>
@@ -12,7 +15,58 @@ extern void sub_821BBC88(void* pObj, int nArg);
 extern bool sub_821A0C90(float fA, float fB, int nA, int nB);
 extern void sub_821B0050(char* pThis);
 extern void sub_821AB5A0(char* pThis);
-extern void sub_821B34F0(void* pObj);
+extern bool sub_821BC1E0(char* pTimer); // retail 821BC1E0
+extern float g_afUnknown82BAB4E8[];
+extern char* g_pUnknown82DE2674;
+
+// The vehicle object's host, returned by value through vtable slot 0xC.
+struct sGVAgentPos
+{
+    XMVECTOR m_v;
+};
+
+static float cGenericVehicleAgent_Now()
+{
+    return (float)*(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+}
+
+// retail 821B34F0 - PROVISIONAL name: progress tracking of the state at +0x8C: counts moves of more than
+// g_afUnknown82BAB4E8[5] (squared) and samples the speed for two timers.
+void cGenericVehicleAgent_UpdateProgress_821B34F0(void* pObj)
+{
+    char* p = (char*)pObj;
+    void* pHost = *(void**)(p + 0x64);
+    sGVAgentPos pos;
+    ((void (*)(sGVAgentPos*, void*))(*(void***)pHost)[3])(&pos, pHost);
+    XMVECTOR* pLast = (XMVECTOR*)(p + 0xE0);
+    XMVECTOR vDelta = XMVectorSubtract(pos.m_v, *pLast);
+    if (XMVector3LengthSq(vDelta).x > g_afUnknown82BAB4E8[5])
+    {
+        *pLast = pos.m_v;
+        ++*(int*)(p + 0xF0);
+    }
+    if (sub_821BC1E0(p + 0x110))
+    {
+        XMVECTOR* pSample = (XMVECTOR*)(p + 0x100);
+        XMVECTOR v = XMVectorSubtract(pos.m_v, *pSample);
+        *(float*)(p + 0xCC) = sqrtf(XMVector3LengthSq(v).x) / *(float*)(p + 0x118);
+        *pSample = pos.m_v;
+        *(float*)(p + 0x114) = 1.0f;
+        *(float*)(p + 0x110) = cGenericVehicleAgent_Now();
+        *(float*)(p + 0x118) = 1.0f;
+    }
+    if (sub_821BC1E0(p + 0x130))
+    {
+        XMVECTOR* pSample = (XMVECTOR*)(p + 0x120);
+        float fScale = *(float*)(p + 0xD4);
+        XMVECTOR v = XMVectorSubtract(pos.m_v, *pSample);
+        *(float*)(p + 0xD0) = sqrtf(XMVector3LengthSq(v).x) / *(float*)(p + 0x138);
+        *pSample = pos.m_v;
+        *(float*)(p + 0x134) = fScale;
+        *(float*)(p + 0x130) = cGenericVehicleAgent_Now();
+        *(float*)(p + 0x138) = fScale;
+    }
+}
 extern void sub_821B2F80(void* pObj, int nArg);
 extern void sub_821B5FB8(void* pObj, float fArg);
 extern float g_f82072038;
@@ -614,7 +668,7 @@ void cGenericVehicleAgent_Tick_821AFF40(char* pThis)
         sub_821B0050(pThis);
     sub_821AB5A0(pThis);
     *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x8C) + 0xD4) = g_f82072F40;
-    sub_821B34F0(*reinterpret_cast<void**>(pThis + 0x8C));
+    cGenericVehicleAgent_UpdateProgress_821B34F0(*reinterpret_cast<void**>(pThis + 0x8C));
     char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
     cGenericVehicleAgent_UpdateSpeedState_821B2698(*reinterpret_cast<char**>(pThis + 0x88), pVeh ? pVeh - 0x20 : 0);
     cGenericVehicleAgent_UpdateState_821AFE40(pThis);
@@ -855,4 +909,17 @@ void cGenericVehicleAgent_PostVehicleEvent_821AB7E0(char* pThis)
         }
         sub_82140A40(pMgr, pEvt);
     }
+}
+
+extern int g_n82DEC6BC;                             // retail 82DEC6BC (class id)
+
+// retail 821AAAD0 - PROVISIONAL name: cGenericVehicleAgent: the host's controlled object (+0x128) when it is of
+// the class with id 82DEC6BC.
+void* sub_821AAAD0(char* pThis)
+{
+    char* pObject = *(char**)(*(char**)(*(char**)(pThis + 0x58) + 0x14) + 0x128);
+    typedef bool (*tIsKindOf)(void*, int);
+    if (pObject && (*(tIsKindOf**)(pObject + 0x34))[1](pObject + 0x34, g_n82DEC6BC))
+        return pObject;
+    return 0;
 }

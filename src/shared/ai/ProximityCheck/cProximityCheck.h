@@ -43,6 +43,8 @@ public:
     }
 
     ~cProximityCheck(); // retail 82173248 (destroys m_pTarget then m_pHost)
+    // retail 821834A0: member-wise (the manager's vector uses it).
+    cProximityCheck& operator=(const cProximityCheck& other);
     // retail 82172D38 PROVISIONAL name: whether the host is within the radius of the target or position.
     bool IsInProximity();
     // retail 82172E28 PROVISIONAL name (cAiManager::Update 821472F8 runs it): posts AIE_TARGET_IN_PROXIMITY /

@@ -542,3 +542,35 @@ void ParticleNodeFactoryVariant_BuildConstant_825EA2C8(char* pThis, char* pOut)
     float fScale = Glob_82C63FD0[5] / *(float*)(*(char**)(pThis + 0x9C) + 0x40);
     *(XMVECTOR*)(pOut + 0x10) = XMVectorSet(fScale, fValue, fValue, fValue);
 }
+
+extern unsigned g_Unknown82D07F98[]; // [1] = D3D device
+
+// retail 825EA338 - PROVISIONAL name (vtable 820DACBC slot 4): draws the live quads out of the index ring buffer
+void ParticleNodeFactoryVariant_Draw_825EA338(char* pThis)
+{
+    if (*(unsigned*)(pThis + 0x88) == 0)
+        return;
+    D3DDevice* pDevice = (D3DDevice*)g_Unknown82D07F98[1];
+    D3DDevice_SetStreamSource(pDevice, 0, *(D3DVertexBuffer**)(pThis + 0x8C), 0, 0x20, 1);
+    D3DDevice_SetIndices(pDevice, *(D3DIndexBuffer**)(pThis + 0x90));
+    unsigned short* pStart = *(unsigned short**)(pThis + 0x80) - *(unsigned*)(pThis + 0x88);
+    unsigned short* pBase = *(unsigned short**)(pThis + 0x74);
+    if (pStart < pBase)
+    {
+        unsigned short* pLimit = *(unsigned short**)(pThis + 0x78);
+        pStart += pLimit - pBase;
+        if (pStart < pLimit)
+            D3DDevice_DrawIndexedVertices(pDevice, (D3DPRIMITIVETYPE)0xD, 0, pStart - pBase, pLimit - pStart);
+        unsigned short* pEnd = *(unsigned short**)(pThis + 0x80);
+        pBase = *(unsigned short**)(pThis + 0x74);
+        if (pEnd > pBase)
+            D3DDevice_DrawIndexedVertices(pDevice, (D3DPRIMITIVETYPE)0xD, 0, 0, pEnd - pBase);
+    }
+    else
+    {
+        unsigned short* pEnd = *(unsigned short**)(pThis + 0x80);
+        D3DDevice_DrawIndexedVertices(pDevice, (D3DPRIMITIVETYPE)0xD, 0, pStart - pBase, pEnd - pStart);
+    }
+    D3DDevice_SetStreamSource(pDevice, 0, 0, 0, 0, 1);
+    D3DDevice_SetIndices(pDevice, 0);
+}

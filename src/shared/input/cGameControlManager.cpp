@@ -1405,7 +1405,7 @@ extern unsigned char g_b82DE3F8C;                  // retail 82DE3F8C
 extern unsigned char g_b82DE2924;                  // retail 82DE2924
 extern void* g_p82DE3EA8;                          // retail 82DE3EA8
 extern int g_n82BA6F0C;                            // retail 82BA6F0C
-extern char* sub_8240E8E8(char* pThis);            // retail 8240E8E8
+char* ControlManager_GetPad_8240E8E8(char* pThis); // retail 8240E8E8
 extern void sub_8240DE70(char* pThis);             // retail 8240DE70
 extern void sub_8246AB78(void* pObj, int nFlag);   // retail 8246AB78
 extern void sub_82537280(void* pWriter, const void* pData, unsigned int nSize);
@@ -1428,9 +1428,9 @@ void ControlManager_Update_8240E518(char* pThis)
     if (bPlay)
     {
         nBit = 0;
-        if (g_b82DE3F8C == 0 && sub_8240E8E8(pThis) != 0)
+        if (g_b82DE3F8C == 0 && ControlManager_GetPad_8240E8E8(pThis) != 0)
         {
-            char* pDev = sub_8240E8E8(pThis);
+            char* pDev = ControlManager_GetPad_8240E8E8(pThis);
             int nSlot = (*(int (**)(char*))(*(char**)pDev + 0x40))(pDev);
             nBit = 1 << nSlot;
         }
@@ -1727,4 +1727,20 @@ sControlBinding* ControlBinding_GetDefault_8240CCA0()
 {
     static sControlBinding s_binding;
     return &s_binding;
+}
+
+extern unsigned char g_b82DE2924; // retail 82DE2924
+
+// retail 8240E8E8 (PROVISIONAL name): the pad the game reads: the replay pad during replay, else the current device's pad
+char* ControlManager_GetPad_8240E8E8(char* pThis)
+{
+    bool bReplay = g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4;
+    if (bReplay && g_b82DE3F8C != 0)
+        return pThis + 0x52D0;
+    if (pThis[0x3C24] != 0 && g_b82DE2924 != 0)
+    {
+        void* pDevices = *(void**)(pThis + 0x14);
+        return ((char* (*)(void*, int))(*(void***)pDevices)[0xC / 4])(pDevices, *(int*)(pThis + 0x3C20));
+    }
+    return 0;
 }

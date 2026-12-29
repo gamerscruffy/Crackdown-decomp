@@ -2305,3 +2305,8 @@ S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner
 - 82488158, 824880A8 (vtable 8209C090 slots 9/10), 82187930 (STL streambuf body), 823FC6B8: owner class not evidenced.
 - 822E5270, 82390110 (vector<64B>::push_back), 821CDD80: single caller is in an owned file but `this` is an unmodelled type; owner not evidenced.
 - 825ECB98, 825F7FD8, 825F83A8 (ParticleSystem node vtable slots): node classes unmodeled, only home is the invented-name ParticleNodeReaders.cpp (migrate-only); owner unevidenced, left todo.
+- 8250CDA8 (debug "Summoner" listing, table 820BC384): owner class unevidenced.
+- 824CDCB8 (instance-slot matrix from two points; table 820B7090/820B7838 walk-back): owner class unevidenced.
+- 8218FD80 (move-agent slot 7 override, table 8207DAA0): agent class unevidenced.
+- 8257C8A0 (table 820CA7F8, ctor 8257A4F8 1844 B todo; slot 17 cGangInfo::SetRecruitment): table class unconfirmed.
+- 0x82466220 (message serializer: writer class of 'this' unknown; callers only in cCWNetServerManager), 0x829EC198/0x829EC088 (Havok-style constraint ctor near cWheelGroup, owner not evidenced)

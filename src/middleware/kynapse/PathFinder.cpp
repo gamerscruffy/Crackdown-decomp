@@ -457,3 +457,9 @@ void CPathFinder_Slot19_82A3A640(char* pThis, char* pFrom, char* pTo)
 {
     (*(void (**)(char*, char*, char*))(*(char**)pThis + 0x50))(pThis, pFrom + 4, pTo + 4);
 }
+
+// retail 82A39418 (CPathFinder slot 29) - PROVISIONAL name: whether the word at +0x154 is set
+extern "C" bool CPathFinder_Slot29_82A39418(char* pThis)
+{
+    return *(int*)(pThis + 0x154) != 0;
+}

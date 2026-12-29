@@ -162,33 +162,85 @@ bool cAudioPortalsProfile::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cAudioPortalsProfile->IsA(testClass);
 }
 
-extern void sub_82282D48(void* pObj, int a2, int a3); // retail 82282D48
-extern void sub_82282DD0(void* pObj, int a2, int a3); // retail 82282DD0
-extern void sub_82282E58(void* pObj, int a2, int a3); // retail 82282E58
-extern void sub_82282F48(void* pObj, int a2, int a3); // retail 82282F48
+struct lua_State;
+class cScriptHost;
+extern "C" double lua_tonumber(lua_State* L, int nIndex);
+extern "C" const char* lua_tostring(lua_State* L, int nIndex);
+extern int ExposePushObject(lua_State* L, cScriptHost* pObj); // retail 82560B30
+
+struct sExposeVec3 { float x, y, z, w; };
+extern sExposeVec3* ExposeGetVector3(sExposeVec3* pOut, sExposeVec3 vDefault, lua_State* L, int nIndex); // retail 82561000
+
+// The four script thunks below are reached through vtable 82087C4C slots 2-5, which pass the bound C function held
+// at +0xC and the Lua state. PROVISIONAL names.
+
+// retail 82282D48
+int cAudioPortalsProfile_CallScript_82282D48(void (*pfn)(int, unsigned int, double), lua_State* L, int)
+{
+    int nA = (int)lua_tonumber(L, 1);
+    unsigned int nB = (unsigned int)lua_tonumber(L, 2);
+    double dC = lua_tonumber(L, 3);
+    pfn(nA, nB, dC);
+    return 0;
+}
+
+// retail 82282DD0
+int cAudioPortalsProfile_CallScript_82282DD0(void (*pfn)(const char*, const char*, sExposeVec3), lua_State* L, int)
+{
+    const char* pA = lua_tostring(L, 1);
+    const char* pB = lua_tostring(L, 2);
+    sExposeVec3 vDefault;
+    vDefault.x = vDefault.y = vDefault.z = g_af820722DC[0];
+    sExposeVec3 vOut;
+    pfn(pA, pB, *ExposeGetVector3(&vOut, vDefault, L, 3));
+    return 0;
+}
+
+// retail 82282E58
+int cAudioPortalsProfile_CallScript_82282E58(void (*pfn)(sExposeVec3, int, unsigned short, unsigned char, unsigned short), lua_State* L, int)
+{
+    sExposeVec3 vPos;
+    vPos.x = vPos.y = vPos.z = g_af820722DC[0];
+    sExposeVec3 vOut;
+    vPos = *ExposeGetVector3(&vOut, vPos, L, 1);
+    int nA = (int)lua_tonumber(L, 2);
+    unsigned short nB = (unsigned short)(__int64)lua_tonumber(L, 3);
+    unsigned char nC = (unsigned char)(__int64)lua_tonumber(L, 4);
+    unsigned short nD = (unsigned short)(__int64)lua_tonumber(L, 5);
+    pfn(vPos, nA, nB, nC, nD);
+    return 0;
+}
+
+// retail 82282F48: pushes the object returned for the name in argument 1 (its script host is at +0x20).
+int cAudioPortalsProfile_CallScript_82282F48(char* (*pfn)(const char*), lua_State* L, int)
+{
+    char* pObj = pfn(lua_tostring(L, 1));
+    ExposePushObject(L, pObj ? (cScriptHost*)(pObj + 0x20) : 0);
+    return 0;
+}
 
 // retail 82282D08: vtable 82087C4C slot 2 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
 void cAudioPortalsProfile_Slot2_82282D08(char* pThis, int a2)
 {
-    sub_82282D48(*(void**)(pThis + 0xC), a2, 1);
+    cAudioPortalsProfile_CallScript_82282D48((void (*)(int, unsigned int, double))*(void**)(pThis + 0xC), (lua_State*)a2, 1);
 }
 
 // retail 82282D18: vtable 82087C4C slot 3 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
 void cAudioPortalsProfile_Slot3_82282D18(char* pThis, int a2)
 {
-    sub_82282DD0(*(void**)(pThis + 0xC), a2, 1);
+    cAudioPortalsProfile_CallScript_82282DD0((void (*)(const char*, const char*, sExposeVec3))*(void**)(pThis + 0xC), (lua_State*)a2, 1);
 }
 
 // retail 82282D28: vtable 82087C4C slot 4 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
 void cAudioPortalsProfile_Slot4_82282D28(char* pThis, int a2)
 {
-    sub_82282E58(*(void**)(pThis + 0xC), a2, 1);
+    cAudioPortalsProfile_CallScript_82282E58((void (*)(sExposeVec3, int, unsigned short, unsigned char, unsigned short))*(void**)(pThis + 0xC), (lua_State*)a2, 1);
 }
 
 // retail 82282D38: vtable 82087C4C slot 5 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
 void cAudioPortalsProfile_Slot5_82282D38(char* pThis, int a2)
 {
-    sub_82282F48(*(void**)(pThis + 0xC), a2, 1);
+    cAudioPortalsProfile_CallScript_82282F48((char* (*)(const char*))*(void**)(pThis + 0xC), (lua_State*)a2, 1);
 }
 
 extern void sub_8227D828(void* pThis, unsigned nFlags); // retail 8227D828 (cAudioPortalsProfile scalar deleting destructor)

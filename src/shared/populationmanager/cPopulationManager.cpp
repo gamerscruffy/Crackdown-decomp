@@ -1292,3 +1292,20 @@ void* cPopulationManager_Slot0_82516A70(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82510920(pThis - 0x40, nFlags);
 }
+
+extern unsigned char g_ScalerBytes_830A5B68[];                                 // retail 830A5B68 (cPerformanceScaler byte table)
+
+// retail 82513230 - PROVISIONAL name: scaled spawn count for one category of an area record, less the number already live, capped at nMax.
+int cPopulationManager_CalcSpawnCount_82513230(float fScale, unsigned char nType, int nArea, unsigned char nLive, unsigned char nMax)
+{
+    unsigned char* g = g_ScalerBytes_830A5B68;
+    unsigned char* pRecord = g + *(int*)(g + 0x58) * 0x3C8 + nArea + 0x60;
+    int nCount = pRecord[0x140];
+    if (nCount == 0)
+        return 0;
+    float fBase = (float)pRecord[nCount * 40 - 0x24] * 0.003921568859368563f;
+    int n = (int)(float)floor(fBase * ((float*)(g + 0x5C))[nType] * fScale * (float)g[0x1C]) - nLive;
+    unsigned char nResult = (unsigned char)(n > 0 ? n : 0);
+    return nMax < nResult ? nMax : nResult;
+}
+

@@ -41,7 +41,35 @@ void sub_8224F580(int nCue, void* pBank, void* pCue, int nUnknownA, int nUnknown
 bool sub_82258440(const char* pBankName, int* pnBank, int* pnUnknown);
 int sub_822584D0(int nBank, const char* pCueName);
 void sub_8213C980(void* pMatrix, const void* pSource);
-void sub_822580A0(int nUnknownA, void* pMatrix, int nUnknownB, int nSound);
+void cAudioLogic_QueuePositionalSound_822580A0(int nUnknownA, void* pMatrix, int nUnknownB, int nSound);
+
+// Positional-sound request queue (PROVISIONAL names).
+struct sQueuedSound
+{
+    int m_nUnknown00;      // +0x00
+    char m_Unknown04[0xC];
+    XMMATRIX m_Matrix;     // +0x10
+    int m_nSound;          // +0x50
+    char m_Unknown54[0x15];
+    char m_bUnknown69;     // +0x69
+    char m_Unknown6A[6];
+};
+extern char g_bUnknown82DE239E;                    // retail 82DE239E
+extern int g_nQueuedSounds_82DE2458;               // retail 82DE2458
+extern sQueuedSound g_aQueuedSounds_82E437F0[50];  // retail 82E437F0
+
+// retail 822580A0
+void cAudioLogic_QueuePositionalSound_822580A0(int nUnknownA, void* pMatrix, int /*nUnknownB*/, int nSound)
+{
+    if (g_bUnknown82DE239E && g_nQueuedSounds_82DE2458 < 50)
+    {
+        sQueuedSound& entry = g_aQueuedSounds_82E437F0[g_nQueuedSounds_82DE2458++];
+        entry.m_nUnknown00 = nUnknownA;
+        entry.m_Matrix = *static_cast<const XMMATRIX*>(pMatrix);
+        entry.m_bUnknown69 = 0;
+        entry.m_nSound = nSound;
+    }
+}
 
 inline void TestSoundCue(int nBank, int nCue)
 {
@@ -108,6 +136,6 @@ void cAudioLogicRWSScriptObjectInterface::PlaySoundFromPosition(const char* pBan
         aMatrix[12] = vecPosition.X();
         aMatrix[13] = vecPosition.Y();
         aMatrix[14] = vecPosition.Z();
-        sub_822580A0(0, aMatrix, 0, (nBank << 16) | (nCue & 0xffff));
+        cAudioLogic_QueuePositionalSound_822580A0(0, aMatrix, 0, (nBank << 16) | (nCue & 0xffff));
     }
 }

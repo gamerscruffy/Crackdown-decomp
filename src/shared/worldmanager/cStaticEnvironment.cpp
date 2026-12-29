@@ -424,6 +424,49 @@ bool cStaticEnvironment::EnterPhysicalState()
 
 extern void cWorldManager_RemovePendingEnvironment_82605D90(char* pThis, char* pEnvironment);
 
+extern unsigned char g_b82DE3F99;                          // retail 82DE3F99
+extern int g_n82DE2708;                                     // retail 82DE2708
+extern char g_Unknown830B6F58[];                            // retail 830B6F58
+extern void sub_8253AC48(void* pScene, char* pModel, unsigned char bRelease);            // retail 8253AC48
+extern void sub_8253B078(void* pScene, char* pModel, char* pParent, unsigned char bRelease); // retail 8253B078
+extern void sub_8253D5A0(char* pModel);                     // retail 8253D5A0
+
+// retail 82607288 - PROVISIONAL name: resource-listener sub-object at +0x2E0 (four resources at +0x30): for each loaded (state 7)
+// resource whose type bit is covered by nTypeBits, asks it to release (vslot 0x10, when forced or 82DE3F99); a forced release of a
+// state-5 resource also drops its render data. Returns whether the last one ended up in state 0 and none was still loading.
+unsigned char sub_82607288(char* pListener, int nTypeBits, unsigned char bForce)
+{
+    typedef int (*StateFn)(void*);
+    typedef void (*ReleaseFn)(void*, unsigned char);
+    unsigned char bDone = 1;
+    void** ppResource = reinterpret_cast<void**>(pListener + 0x30);
+    for (int i = 4; i != 0; --i, ++ppResource)
+    {
+        char* pResource = static_cast<char*>(*ppResource);
+        if (pResource == 0 || (*reinterpret_cast<StateFn**>(pResource))[3](pResource) == 0)
+            continue;
+        if ((*reinterpret_cast<StateFn**>(pResource))[3](pResource) != 7)
+        {
+            bDone = 0;
+            continue;
+        }
+        if (!GOM::DoesTypeBitCover(nTypeBits, (int)GOM::RetResourceTypeBit(reinterpret_cast<RWS::CResource*>(pResource))))
+            continue;
+        if (bForce || g_b82DE3F99)
+            (*reinterpret_cast<ReleaseFn**>(pResource))[4](pResource, bForce);
+        if (bForce && (*reinterpret_cast<StateFn**>(pResource))[3](pResource) == 5)
+        {
+            GameRenderer::StopRenderThread();
+            char* pModel = *reinterpret_cast<char**>(pResource + 0x60);
+            if (pModel && *reinterpret_cast<int*>(pModel + 0x16C) == 5)
+                sub_8253D5A0(pModel);
+            GameRenderer::StartRenderThread();
+        }
+        bDone = (*reinterpret_cast<StateFn**>(pResource))[3](pResource) == 0;
+    }
+    return bDone;
+}
+
 // retail 826073D0 - PROVISIONAL name: resource-listener sub-object at +0x2E0 of cStaticEnvironment: the largest vslot 0x0C value
 // among its four resources (at +0x30, i.e. environment +0x310) that are ready (vslot 0x1C) and whose type bit is covered by nTypeBits.
 int sub_826073D0(char* pListener, int nTypeBits)
@@ -723,3 +766,42 @@ void cStaticEnvironment_ApplyLinked_82605CC0(char* pThis, void* pArg)
         (*(void (**)(void*, int, void*))(*(char**)pListener))(pListener, 2, pArg);
     }
 }
+
+// retail 82607D10 - PROVISIONAL name: attaches this environment's model (+0x1B4) to the scene, relative to pParent's when given
+// (flagging the parent's current render slot); bRelease also drops the model's render data.
+void sub_82607D10(char* pThis, char* pParent, unsigned char bRelease)
+{
+    if (pParent)
+    {
+        char* pData = *reinterpret_cast<char**>(pParent + 0x170);
+        pData[(g_n82DE2708 + 1) * 0x340] = 1;
+        *reinterpret_cast<unsigned int*>(pData + 0x6B8) |= 2;
+        sub_8253B078(g_Unknown830B6F58, *reinterpret_cast<char**>(pThis + 0x1B4),
+                     *reinterpret_cast<char**>(*reinterpret_cast<char**>(pParent + 0x1B4) + 0x118), bRelease);
+    }
+    else
+    {
+        sub_8253AC48(g_Unknown830B6F58, *reinterpret_cast<char**>(pThis + 0x1B4), bRelease);
+    }
+    if (bRelease)
+        sub_8253D5A0(*reinterpret_cast<char**>(pThis + 0x1B4));
+}
+
+// retail 82607DC0 - PROVISIONAL name: appends this environment's linked objects (list at +0x40, end pointer +0x30; entries point
+// at +0x2E0) to the 20-slot list at pOut + 0x1C0.
+void sub_82607DC0(char* pThis, char* pOut)
+{
+    char** ppCur = reinterpret_cast<char**>(pThis + 0x40);
+    char*** ppEnd = reinterpret_cast<char***>(pOut + 0x1C0);
+    for (; ppCur != *reinterpret_cast<char***>(pThis + 0x30); ++ppCur)
+    {
+        char* pObject = *ppCur ? *ppCur - 0x2E0 : 0;
+        if (static_cast<unsigned int>((*ppEnd - reinterpret_cast<char**>(ppEnd) - 4)) < 0x14)
+        {
+            if (*ppEnd)
+                **ppEnd = pObject;
+            ++*ppEnd;
+        }
+    }
+}
+

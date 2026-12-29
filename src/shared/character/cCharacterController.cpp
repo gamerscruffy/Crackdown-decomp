@@ -1,5 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\character\ccharactercontroller.cpp (path from the string at retail 822A8FA0)
 // The class is not modelled yet: members are reached by raw offset (PROVISIONAL names).
+#include <xtl.h>
+#include <xboxmath.h>
 #include <string.h>
 #include <math.h>
 #include "fundamental/Vector.h"
@@ -766,7 +768,31 @@ void cCharacterController_ApplyStep_822ACC08(char* p, float* pPos, float* pOut)
     memcpy(pOut, vOut, 16);
 }
 
-extern void sub_82317AA0(char* p);                                     // retail 82317AA0
+
+// retail 82317AA0 - PROVISIONAL name: resets the 10-sample average ring (capacity +0, count +1, sum +0x10,
+// average +0x20, samples +0x30).
+void cCharacterController_ResetRing_82317AA0(char* p)
+{
+    float f = g_f820ED650;
+    float* pSum = (float*)(p + 0x10);
+    float* pAvg = (float*)(p + 0x20);
+    pSum[0] = f;
+    pSum[1] = f;
+    pSum[2] = f;
+    pSum[3] = f;
+    pAvg[0] = f;
+    pAvg[1] = f;
+    pAvg[2] = f;
+    pAvg[3] = f;
+    float* pSample = (float*)(p + 0x30);
+    for (int i = 0; i < 40; ++i)
+        pSample[i] = f;
+    p[0] = 10;
+    p[2] = 0;
+    p[1] = 0;
+    *(XMVECTOR*)pSum = XMVectorZero();
+    *(XMVECTOR*)pAvg = XMVectorZero();
+}
 extern void sub_82297BF8(char* p);                                     // retail 82297BF8
 extern float g_f82CFF620;                                              // retail 82CFF620
 extern float g_f82071FE0;                                              // retail 82071FE0
@@ -789,7 +815,7 @@ char* cCharacterController_Ctor_822A7398(char* p)
     float fZero = g_f820722DC;
     for (int i = 0; i < (int)(sizeof(s_aZero) / sizeof(s_aZero[0])); ++i)
         *(float*)(p + s_aZero[i]) = fZero;
-    sub_82317AA0(p + 0x80);
+    cCharacterController_ResetRing_82317AA0(p + 0x80);
     sub_82297BF8(p + 0x150);
     for (int i = 0; i < (int)(sizeof(s_aZero2) / sizeof(s_aZero2[0])); ++i)
         *(float*)(p + s_aZero2[i]) = fZero;
@@ -995,7 +1021,52 @@ extern float g_af82E508C0[];                                          // retail 
 extern float g_f82BAE7E0;                                             // retail 82BAE7E0
 extern float g_f82070470;                                             // retail 82070470
 extern float g_f820EDC70;                                             // retail 820EDC70
-extern float* sub_82317C88(void* pRing);                              // retail 82317C88
+extern const float g_f82BAE748;
+
+extern float g_Table_82BAE734[]; // retail 82BAE734 (float 0 at [4], float 1 at [5])
+
+// retail 82317BB8 - PROVISIONAL name: pushes a sample into the float ring {capacity, count, head, pad, sum, average, samples[]}
+void cCharacterController_PushSample_82317BB8(unsigned char* p, float fValue)
+{
+    ((float*)p)[p[2] + 3] = fValue;
+    p[2] = p[2] + 1;
+    if (p[2] >= p[0])
+        p[2] = 0;
+    if (p[1] < p[0])
+        p[1] = p[1] + 1;
+}
+
+// retail 82317C08 - PROVISIONAL name: recomputes and returns the float ring's average
+float cCharacterController_GetSampleAverage_82317C08(unsigned char* p)
+{
+    float* pf = (float*)p;
+    if (p[1] != 0)
+    {
+        pf[1] = g_Table_82BAE734[4];
+        for (int i = 0; i < p[1]; ++i)
+            pf[1] += pf[3 + i];
+        pf[2] = g_Table_82BAE734[5] / (float)(int)p[1] * pf[1];
+    }
+    return pf[2];
+}
+
+// retail 82317C88 - PROVISIONAL name: recomputes the sample ring's average (+0x20) from its sum (+0x10) over the
+// +1 samples at +0x30, and returns it.
+float* cCharacterController_GetRingAverage_82317C88(void* pRing)
+{
+    unsigned char* p = (unsigned char*)pRing;
+    if (p[1] != 0)
+    {
+        XMVECTOR* pSum = (XMVECTOR*)(p + 0x10);
+        *pSum = XMVectorZero();
+        const XMVECTOR* pSample = (const XMVECTOR*)(p + 0x30);
+        for (int i = 0; i < p[1]; ++i)
+            *pSum = XMVectorAdd(*pSum, pSample[i]);
+        float fScale = g_f82BAE748 / (float)(__int64)p[1];
+        *(XMVECTOR*)(p + 0x20) = XMVectorMultiply(*pSum, XMVectorReplicate(fScale));
+    }
+    return (float*)(p + 0x20);
+}
 extern unsigned char sub_822B3840(char* p, float* pPos, int nArg, int nFlag); // retail 822B3840
 extern unsigned char sub_822AD4F0(char* p, int nUnknown, char* pArg, float fDt); // retail 822AD4F0 (r4 not set by the caller)
 
@@ -1074,7 +1145,7 @@ void cCharacterController_UpdateMovement_822AB708(char* p, char* pArg, float fDt
         *(unsigned char*)(pRing + 2) = 0;
     if (*(unsigned char*)(pRing + 1) < nCnt)
         *(unsigned char*)(pRing + 1) = (unsigned char)(*(unsigned char*)(pRing + 1) + 1);
-    float* pAvg = sub_82317C88(pRing);
+    float* pAvg = cCharacterController_GetRingAverage_82317C88(pRing);
     *(float*)(p + 0x270) = pAvg[0];
     *(float*)(p + 0x278) = pAvg[2];
     *(float*)(p + 0x274) = pAvg[1];
@@ -1085,7 +1156,7 @@ void cCharacterController_UpdateMovement_822AB708(char* p, char* pArg, float fDt
     vS[1] = g_fTbl_82BAE734[4];
     vS[2] = *(float*)(p + 0x248);
     *(float*)(p + 0x260) = sqrtf(vS[0] * vS[0] + vS[1] * vS[1] + vS[2] * vS[2]);
-    pAvg = sub_82317C88(pRing);
+    pAvg = cCharacterController_GetRingAverage_82317C88(pRing);
     vS[0] = pAvg[0];
     vS[1] = fZero;
     vS[2] = pAvg[2];
@@ -1279,7 +1350,7 @@ void cCharacterController_AccumulateState_822A7BA0(char* p)
     cCharacterController_AccumulateValue(p, *(float*)(p + 0x234));
     cCharacterController_AccumulateValue(p, *(float*)(p + 0x238));
     cCharacterController_AccumulateValue(p, (double)((*(unsigned char*)(p + 0x3EA) >> 4) & 1));
-    pAvg = sub_82317C88(p + 0x80);
+    pAvg = cCharacterController_GetRingAverage_82317C88(p + 0x80);
     cCharacterController_AccumulateValue(p, pAvg[0]);
     cCharacterController_AccumulateValue(p, pAvg[1]);
     cCharacterController_AccumulateValue(p, pAvg[2]);
@@ -2008,7 +2079,7 @@ bool sub_822B28D0(char* p, float* pPos)
     float aDiff[4];
     char* pLink = *(char**)(p + 0x2A0);
     if (*(unsigned char*)(pLink + 0x12) != 0) {
-        float* pNew = sub_82317C88(pLink + 0x10);
+        float* pNew = cCharacterController_GetRingAverage_82317C88(pLink + 0x10);
         aDiff[0] = pNew[0] - fX;
         aDiff[1] = pNew[1] - fY;
         aDiff[2] = pNew[2] - fZ;

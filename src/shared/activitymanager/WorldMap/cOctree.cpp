@@ -1,4 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\activitymanager\WorldMap/cOctree.cpp (part)
+#include <xtl.h>
+#include <xboxmath.h>
 #include "fundamental/Memory.h"
 #include <string.h>
 #include <math.h>
@@ -7,6 +9,13 @@ extern void* sub_82380F80(void* p, unsigned nSize, int a, int b, const char* pFi
 extern float g_f8207047C; // retail 8207047C (0.5f)
 extern float g_f820722CC; // retail 820722CC (1.0f)
 void sub_821366D0(void* pOctree, int nIndex, const void* pItem);
+
+struct sOctreeQuery // PROVISIONAL
+{
+    void (*pfn)(void* pItem, void* pArg); // +0x00
+    void* pArg;                           // +0x04
+    void* pOwner;                         // +0x08 (object table at +0x24)
+};
 
 struct cOctree
 {
@@ -103,6 +112,47 @@ void sub_821366D0(void* pOctree, int nIndex, const void* pItem)
     char* pEntry = pO->m_pItems + ((unsigned)(unsigned short)nIndex << 5);
     *(unsigned short*)(pEntry + 0x1C) = *(unsigned short*)(pNode + 0x20);
     *(unsigned short*)(pNode + 0x20) = (unsigned short)nIndex;
+}
+
+// PROVISIONAL: squared distance (as its bit pattern) from vPos to the box [vMin, vMax]
+static __forceinline int Octree_BoxDistSqBits(const XMVECTOR& vMin, const XMVECTOR& vMax, const XMVECTOR& vPos)
+{
+    XMVECTOR vDelta = XMVectorSubtract(XMVectorMin(vMax, XMVectorMax(vMin, vPos)), vPos);
+    XMVECTOR vDot = XMVector3Dot(vDelta, vDelta);
+    return *(int*)&vDot;
+}
+
+// retail 82136C90 (PROVISIONAL name): walks the tree from pRoot and calls the query for every item whose box touches the sphere
+void cOctree_ForEachInSphere_82136C90(char* pOctree, char* pRoot, const XMVECTOR* pPos, float fRadius, int nUnused, void* pUnused,
+                                      const sOctreeQuery* pQuery, int nFlag)
+{
+    char* apStack[32] = { pRoot };
+    float fRadiusSq = fRadius * fRadius;
+    int nRadiusSqBits = *(int*)&fRadiusSq;
+    char** pSp = apStack + 1;
+    do
+    {
+        char* pNode = *--pSp;
+        XMVECTOR vCentre = XMLoadFloat3((const XMFLOAT3*)(pNode + 0x10));
+        XMVECTOR vHalf = XMLoadFloat3((const XMFLOAT3*)(*(char**)(pOctree + 4) + *(unsigned char*)(pNode + 0x22) * 0x10));
+        if (Octree_BoxDistSqBits(XMVectorSubtract(vCentre, vHalf), XMVectorAdd(vCentre, vHalf), *pPos) >= nRadiusSqBits)
+            continue;
+        for (unsigned nItem = *(unsigned short*)(pNode + 0x20); nItem != 0xFFFF;)
+        {
+            char* pItem = *(char**)(pOctree + 0x10) + nItem * 0x20;
+            const float* pF = (const float*)pItem;
+            XMVECTOR vMin = XMVectorSet(pF[1], pF[2], pF[3], 0.0f);
+            XMVECTOR vMax = XMVectorSet(pF[4], pF[5], pF[6], 0.0f);
+            if (Octree_BoxDistSqBits(vMin, vMax, *pPos) < nRadiusSqBits)
+                pQuery->pfn(((void**)*(void**)((char*)pQuery->pOwner + 0x24))[*(int*)pItem], pQuery->pArg);
+            nItem = *(unsigned short*)(pItem + 0x1C);
+        }
+        for (unsigned short* pChild = (unsigned short*)pNode; pChild != (unsigned short*)(pNode + 0x10); ++pChild)
+        {
+            if (*pChild != 0xFFFF)
+                *pSp++ = *(char**)(pOctree + 8) + *pChild * 0x24;
+        }
+    } while (pSp != apStack);
 }
 
 // retail 821367E0 - PROVISIONAL name: descends one level from nNode; returns the child node (creating it with AddNode when

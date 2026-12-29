@@ -23,7 +23,7 @@ public:
     // retail 822C8AD0 PROVISIONAL name: secondary-base (+0x18) interface query thunk; pSubObject is the +0x18 base, not the cStrengthSkillProfile.
     static void Unknown822C8AD0(char* pSubObject, unsigned* pQuery);
     // retail 822C8AF0 PROVISIONAL name: piecewise-linear lookup over a row of 6 float break points (rows are 6 floats, base row nRow+0x18).
-    static float Unknown822C8AF0(const float* pTable, float fValue, int nUnused, int nRow);
+    static float Unknown822C8AF0(const float* pTable, float fValue, int nRow);
 
     virtual ~cStrengthSkillProfile(); // retail 822C6758 (deleting)
 

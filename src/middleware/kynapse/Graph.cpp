@@ -1567,3 +1567,24 @@ void CGraph_Slot13_82A26BB8(char* pThis, int nValue)
         }
     }
 }
+
+// retail 82A230D0 (PROVISIONAL name): CFindNearestData constructor (vtable 82054358).
+void* CFindNearestData_Ctor_82A230D0(char* p, char* pOwner)
+{
+    *(char**)(p + 4) = pOwner;
+    *(unsigned*)p = 0x82054358;
+    *(int*)(p + 8) = pOwner ? *(int*)(pOwner + 0x14) : 0;
+    *(int*)(p + 0xC) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(int*)(p + 0x18) = 0;
+    *(unsigned char*)(p + 0x1C) = 0;
+    return p;
+}
+
+// retail 82A38130 (CSeedPathObject slot 14) - PROVISIONAL name
+extern "C" char* CSeedPathObject_Slot14_82A38130(char* pThis)
+{
+    char* pOwner = *(char**)(pThis + 0x184);
+    return *(char**)(pOwner + 0x14) + *(int*)(pOwner + 0x30);
+}

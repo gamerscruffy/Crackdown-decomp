@@ -446,3 +446,28 @@ void* cTriggerManager_Slot0_825931A8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8258CD20(pThis - 0x10, nFlags);
 }
+
+extern unsigned char g_bUnknown835AA862; // retail 835AA862
+
+// retail 8258CF00 (PROVISIONAL name; vtable 820D3260, between HandleEvent and Slot0): folds the manager's counts into its serializer checksum and forwards to each trigger. pThis is the
+// secondary base at +0x10.
+void cTriggerManager_Checksum_8258CF00(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    (*pCount)++;
+    *pSum = (double)*(unsigned int*)(pThis + 0x68) + *pSum;
+    (*pCount)++;
+    *pSum = (double)*(unsigned int*)(pThis + 0x6C) + *pSum;
+    (*pCount)++;
+    *pSum = (double)*(unsigned char*)(pThis + 0xD3C) + *pSum;
+    (*pCount)++;
+    *pSum = (double)*(unsigned int*)(pThis + 0xD2C) + *pSum;
+    (*pCount)++;
+    *pSum = (double)*(unsigned int*)(pThis + 0xD38) + *pSum;
+    for (char** it = *(char***)(pThis + 0x5C); it != *(char***)(pThis + 0x60); ++it) {
+        char* pTrigger = *it;
+        typedef void (*tChecksum)(char*, char*, unsigned char);
+        ((tChecksum)(*(void***)pTrigger)[1])(pTrigger, pThis - 0x10, g_bUnknown835AA862);
+    }
+}

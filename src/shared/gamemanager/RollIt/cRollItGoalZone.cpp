@@ -1,3 +1,6 @@
+#include <xtl.h>
+#include <xboxmath.h>
+#include <math.h>
 #include "fundamental/Memory.h"
 // z:\rtw\depts\prog\libraries\shared\gamemanager\rollit\cRollItGoalZone.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cRollItGoalZone.h"
@@ -136,7 +139,7 @@ void sub_8238E750(void* pThis, unsigned int nState)
 }
 
 extern char* g_p82DE27E4; // retail 82DE27E4 (game state object)
-extern void sub_8238F298(void* pThis); // retail 8238F298
+void cRollItGoalZone_UpdateScoring_8238F298(char* pThis); // retail 8238F298
 
 class cRollItTarget_
 {
@@ -210,6 +213,53 @@ void cRollItGoalZone_Score_8238EE18(void* pThis, unsigned char nSide)
     }
 }
 
+extern char g_Unknown82C3E4C4[]; // retail 82C3E4C4 (tuning block)
+
+// PROVISIONAL: true when the actor at pActor is within fRange of vCentre
+static __forceinline bool RollIt_IsInside(char* pActor, const XMVECTOR& vCentre, float fRange)
+{
+    int* pSub = (int*)(pActor + 0x20);
+    XMVECTOR vBuf;
+    XMVECTOR* pPos = ((XMVECTOR* (*)(XMVECTOR*, int*))(*(void***)pSub)[0xC / 4])(&vBuf, pSub);
+    XMVECTOR vDelta = XMVectorSubtract(*pPos, vCentre);
+    return sqrtf(XMVector3Dot(vDelta, vDelta).x) < fRange - *(float*)(g_Unknown82C3E4C4 + 0x14);
+}
+
+// retail 8238F298 (PROVISIONAL name): scores when exactly one of the two actors has stayed in the zone for long enough
+void cRollItGoalZone_UpdateScoring_8238F298(char* pThis)
+{
+    unsigned char* pMgr = g_pUnknown82DE2674;
+    if (pMgr == 0)
+        return;
+    if (pThis[0xAC] == 0)
+    {
+        *(char**)(pMgr + 0x2C0) = pThis;
+        pThis[0xAC] = 1;
+    }
+    pThis[0x74] = 0;
+    pThis[0x75] = 0;
+    XMVECTOR vCentre = *(XMVECTOR*)(pThis + 0x60);
+    float fRange = (float)*(unsigned*)(pThis + 0x9C);
+    if (*(char**)(pMgr + 0x2C8) != 0 && RollIt_IsInside(*(char**)(pMgr + 0x2C8), vCentre, fRange))
+        pThis[0x74] = 1;
+    if (*(char**)(pMgr + 0x2C4) != 0 && RollIt_IsInside(*(char**)(pMgr + 0x2C4), vCentre, fRange))
+        pThis[0x75] = 1;
+    if (!((pThis[0x74] != 0 && pThis[0x75] == 0) || (pThis[0x74] == 0 && pThis[0x75] != 0)))
+    {
+        *(int*)(pThis + 0xA8) = 0;
+        *(int*)(pThis + 0xA4) = *(int*)(pThis + 0x98);
+        return;
+    }
+    unsigned uNow = *(unsigned*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+    if (uNow - *(unsigned*)(pThis + 0xA8) > 1000)
+    {
+        --*(int*)(pThis + 0xA4);
+        *(int*)(pThis + 0xA8) = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+    }
+    if (*(int*)(pThis + 0xA4) == 0)
+        cRollItGoalZone_Score_8238EE18(g_pUnknown82DE2674, pThis[0x74] != 0 ? 1 : 2);
+}
+
 // retail 8238F260 (PROVISIONAL name; vtable 820A0C74 slot 5, handler at +0x18): when the game state at (82DE27E4)+0x304 is 7
 // and the message id is the one the handler listens for (831A4680), runs 8238F298 on the owning zone (handler - 0x18).
 void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)
@@ -217,7 +267,7 @@ void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)
     if (*(int*)(g_p82DE27E4 + 0x304) != 7)
         return;
     if ((unsigned)*pMsg == (unsigned)g_831A4680)
-        sub_8238F298(pHandler - 0x18);
+        cRollItGoalZone_UpdateScoring_8238F298(pHandler - 0x18);
 }
 
 extern void sub_8238F058(void* pThis, unsigned nFlags); // retail 8238F058 (cRollItGoalZone scalar deleting destructor)

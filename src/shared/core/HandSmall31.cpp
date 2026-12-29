@@ -147,26 +147,6 @@ char Store7D020(int* p) // retail 82A789B0
     return 0;
 }
 
-extern char VT_82516C80[];
-extern char VT_82185510[];
-extern char VT_820C49A0[];
-extern void Fn_8213FE38(void* p, int a, int b);
-void* CtorVT8218A488(int* p, int b, char c) // retail 8218A488
-{
-    Fn_8213FE38(p, 0x25, b);
-    p[0] = (int)VT_82516C80;
-    p[5] = (int)VT_82185510;
-    p[7] = (int)VT_820C49A0;
-    int o = b - 0x20;
-    if (b == 0) {
-        o = 0;
-    }
-    int v = *(int*)(*(int*)(o + 0x9d8) + 0x94);
-    *(char*)(p + 0x11) = c;
-    p[0x10] = v;
-    return p;
-}
-
 extern int* g_835D95D0;
 extern int* g_835D95D4;
 extern void* Fn_82AC31E8(int a, int b);

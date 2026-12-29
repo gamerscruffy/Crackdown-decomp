@@ -775,3 +775,13 @@ float cTransformingTruck_Slot69_824C1A10(char* pThis, char* pContact)
         return g_fImpactNone_82C626B0[4];
     return sub_824C9E08(pThis, pContact);
 }
+
+extern bool cLandVehicle_CheckWheelsClear_824CCA98(char* pThis, const float* pPoint);
+
+// retail 82481028 - PROVISIONAL name: the wheels are clear and the primary-base virtual 0x34 is false
+bool cTransformingTruck_CanStand_82481028(char* pThis, const float* pPoint)
+{
+    typedef bool (*tQuery)(char*);
+    char* pBase = pThis - 0x3ABC;
+    return !(*(tQuery**)pBase)[0x34 / 4](pBase) && cLandVehicle_CheckWheelsClear_824CCA98(pThis, pPoint);
+}

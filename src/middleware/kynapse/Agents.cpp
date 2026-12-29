@@ -1302,7 +1302,7 @@ extern void* sub_82A207C0(void* pManager, int nGraph, void* pKey);  // retail 82
 extern int sub_82A208E8(void* pManager, const char* pName);         // retail 82A208E8 (traversal config lookup)
 extern "C" void sub_82A0A0E0(void* pThis, int nA, int nB);          // retail 82A0A0E0
 extern void sub_82A052B0(void* pThis, int nGraph, void* pData);     // retail 82A052B0
-extern void sub_82A05318(void* pThis, float fSpeed);                // retail 82A05318
+void sub_82A05318(void* pThis, float fSpeed);                       // retail 82A05318
 
 // retail 82A0A710 (vtable 820534D4 slot 2) - PROVISIONAL name: CHideAgent reads one setting node.
 bool kyAgent_Slot2_82A0A710(CHideAgent* pThis, void* pNode)
@@ -1360,6 +1360,86 @@ bool kyAgent_Slot2_82A0A710(CHideAgent* pThis, void* pNode)
         return true;
     }
     return kyAgent_IsPrivateNode_82A1F2D0(pThis, pNode);
+}
+
+extern "C" float g_f82000A94;
+extern "C" float* sub_82A117B0(float* pOut, float* pDirection); // todo callee (retail 82A117B0)
+extern "C" float* sub_82A11638(float* pOut, float* pAngles);    // todo callee (retail 82A11638)
+
+// retail 82A05318 - PROVISIONAL name: stores the speed, clamped to the max-speed property
+void sub_82A05318(void* pThis, float fSpeed)
+{
+    char* p = (char*)pThis;
+    if (fSpeed > g_f82000A94)
+    {
+        int pRec = sub_82A19468(*(int*)(*(int*)(p + 8) + 0x14), 0x82D1D5D8);
+        if (pRec != 0 && !(fSpeed <= *(float*)(pRec + 4)))
+            *(float*)(p + 0x88) = *(float*)(pRec + 4);
+        else
+            *(float*)(p + 0x88) = fSpeed;
+    }
+}
+
+// retail 82A05F20 - PROVISIONAL name: as 82A05318 for the field at +0x14
+extern "C" void sub_82A05F20(void* pThis, float fSpeed)
+{
+    char* p = (char*)pThis;
+    if (fSpeed > g_f82000A94)
+    {
+        int pRec = sub_82A19468(*(int*)(*(int*)(p + 8) + 0x14), 0x82D1D5D8);
+        if (pRec == 0)
+            *(float*)(p + 0x14) = fSpeed;
+        else if (fSpeed > *(float*)(pRec + 4))
+            *(float*)(p + 0x14) = *(float*)(pRec + 4);
+    }
+}
+
+// retail 82A05C68 - PROVISIONAL name: recomputes the heading toward the target
+extern "C" void sub_82A05C68(char* pThis)
+{
+    float afDelta[4];
+    float afAngles[4];
+    float afDir[4];
+    const float* pTarget = (const float*)(*(char**)(pThis + 0x20) + 0x30);
+    for (int i = 0; i < 3; ++i)
+        afDelta[i] = pTarget[i] - ((float*)(pThis + 0x34))[i];
+    sub_82A117B0(afAngles, afDelta);
+    float fAngle = afAngles[1];
+    if (fAngle > *(const float*)0x82001C04)
+        fAngle -= *(const float*)0x820ED5EC;
+    else if (fAngle < *(const float*)0x820ED5E4)
+        fAngle += *(const float*)0x820ED5EC;
+    *(float*)(pThis + 0x4C) = fAngle;
+    float* pResult = sub_82A11638(afDir, afAngles);
+    for (int j = 0; j < 3; ++j)
+        ((float*)(pThis + 0x40))[j] = pResult[j];
+}
+
+// retail 82A05DD0 - PROVISIONAL name: picks a jittered direction and publishes it
+extern "C" void sub_82A05DD0(char* pThis)
+{
+    float afAngles[4];
+    float afDir[4];
+    *(char*)(*(char**)(pThis + 0x7C) + 4) = 0;
+    sub_82A117B0(afAngles, (float*)(pThis + 0x40));
+    for (int i = 1; i >= 0; --i)
+    {
+        float fSpread = *(float*)(pThis + 0x2C);
+        afAngles[i] += (float)rand() * fSpread * *(const float*)0x82000A8C * *(const float*)0x820ED814 - fSpread;
+    }
+    float* pResult = sub_82A11638(afDir, afAngles);
+    float* pDir = (float*)(pThis + 0x40);
+    for (int j = 0; j < 3; ++j)
+        pDir[j] = pResult[j];
+    char* pOut = *(char**)(pThis + 0x7C);
+    for (int k = 0; k < 3; ++k)
+        ((float*)(pOut + 8))[k] = pDir[k];
+    pOut[4] = 1;
+    const float* pPos = (const float*)(*(char**)(pThis + 0x20) + 0x30);
+    for (int m = 0; m < 3; ++m)
+        ((float*)(pOut + 0x14))[m] = pPos[m];
+    pOut[0x20] = 1;
+    pOut[4] = 1;
 }
 
 // retail 82A054A8 (vtable 8205323C slot 5) - PROVISIONAL name: CWanderAgent reads one setting node.
@@ -1470,6 +1550,56 @@ extern "C" bool sub_82A1EAA8(void* pThis, int nArg)
 
 extern float sub_82A07BC8(void* pThis);                       // retail 82A07BC8 (PROVISIONAL: CShootAgent helper)
 extern unsigned char sub_82A07CD0(void* pThis, void* pTarget); // retail 82A07CD0 (PROVISIONAL: CShootAgent helper)
+
+extern "C" char g_vtbl_82053248[], g_vtbl_8205323C[], g_vtbl_8207CAEC[]; // retail 82053248 / 8205323C / 8207CAEC
+extern "C" float g_f82000A94;                                            // retail 82000A94
+
+// retail 82A052B0 - PROVISIONAL name: stores the graph and its data; with a graph it forwards to vslot 0x2C, otherwise it seeds
+// the path state (+0x1C) from the body's position and restarts the request at +0x78.
+void sub_82A052B0(void* pThis, int nGraph, void* pData)
+{
+    char* p = static_cast<char*>(pThis);
+    *reinterpret_cast<int*>(p + 0x14) = nGraph;
+    *reinterpret_cast<void**>(p + 0x18) = pData;
+    if (nGraph)
+    {
+        typedef void (*GraphFn)(void*, int, void*);
+        reinterpret_cast<GraphFn>((*reinterpret_cast<void***>(p))[0x2C / 4])(p, nGraph, pData);
+        return;
+    }
+    char* pState = p + 0x1C;
+    char* pExtra = p + 0x78;
+    const float* pPos = reinterpret_cast<const float*>(*reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 8) + 0x14) + 0x30);
+    *reinterpret_cast<float*>(pState + 4) = pPos[0];
+    *reinterpret_cast<float*>(pState + 8) = pPos[1];
+    *reinterpret_cast<float*>(pState + 0xC) = pPos[2];
+    pState[0x58] = 0;
+    *reinterpret_cast<int*>(pExtra + 4) = 0;
+    *reinterpret_cast<int*>(pExtra + 8) = -1;
+    sub_82A1E478(pState, pExtra);
+}
+
+// retail 82A05390 - PROVISIONAL name: CShootAgent constructor body (vtable 82053248).
+char* CShootAgent_Construct_82A05390(char* pThis, void* pParent)
+{
+    sub_82A1E968(pThis, pParent);
+    char* pState = pThis + 0x1C;
+    *reinterpret_cast<char**>(pThis) = g_vtbl_82053248;
+    *reinterpret_cast<int*>(pThis + 0xC) = 0;
+    *reinterpret_cast<int*>(pThis + 0x14) = 0;
+    *reinterpret_cast<char**>(pState) = g_vtbl_8207CAEC;
+    *reinterpret_cast<float*>(pState + 4) = g_f82000A94;
+    *reinterpret_cast<float*>(pState + 8) = g_f82000A94;
+    *reinterpret_cast<float*>(pState + 0xC) = g_f82000A94;
+    int* pSlot = reinterpret_cast<int*>(pState + 0x10);
+    for (int i = 0; i < 0x10; ++i)
+        pSlot[i] = 0;
+    pState[0x58] = 0;
+    *reinterpret_cast<int*>(pThis + 0x7C) = 0;
+    *reinterpret_cast<int*>(pThis + 0x80) = -1;
+    *reinterpret_cast<char**>(pThis + 0x78) = g_vtbl_8205323C;
+    return pThis;
+}
 
 // retail 82A05C00 (vtable 820532D0 slot 11) - PROVISIONAL name: CShootAgent: has a shooter (+0x74 or +0x78) and a weapon (+0x7C).
 int CShootAgent_Slot11_82A05C00(const char* pThis)
@@ -1705,7 +1835,7 @@ extern "C" bool CShootAgent_Slot12_82A05C38(const char* p)
 extern "C" void sub_82A44130(void* pManager, void* pData, float* pPos); // todo callee (retail 82A44130)
 extern "C" void sub_82A09318(void* pThis, float fValue);                // todo callee (retail 82A09318)
 extern "C" void sub_82A09390(void* pThis, float fValue);                // todo callee (retail 82A09390)
-extern "C" void sub_82A092B8(void* pThis);                              // todo callee (retail 82A092B8)
+extern "C" void sub_82A092B8(void* pThis);                              // retail 82A092B8
 extern "C" void* sub_82A11B20(void* pObj, unsigned nKey);               // todo callee (retail 82A11B20)
 extern "C" char sub_82A0CFA8(void* pThis);                              // todo callee (retail 82A0CFA8)
 extern "C" void sub_82A0C460(void* pThis);                              // todo callee (retail 82A0C460)
@@ -2433,3 +2563,271 @@ extern "C" void CShootAgent_Slot17_82A05DB0(char* p)
     *(int*)(p + 0xC) = 0;
     *(float*)(p + 0xA4) = *(float*)(p + 0x98) + g_fKynapseNow;
 }
+
+// retail 82A04510 - PROVISIONAL name: fetches the handle of the current entry
+extern "C" int sub_82A04510(char* pThis, int* pOut)
+{
+    int nIndex = *(int*)(pThis + 0x38);
+    if (nIndex == -1)
+        return 0;
+    char* pList = *(char**)(pThis + 4);
+    int nEntry = 0;
+    if ((unsigned)nIndex < *(unsigned*)(pList + 0xC))
+    {
+        int* pEntry = (int*)(*(char**)(pList + 0x18) + nIndex * 0x14);
+        if (*pEntry != -1)
+            nEntry = (int)pEntry;
+    }
+    *pOut = nEntry;
+    return nEntry != 0;
+}
+
+// retail 82A04BA0 - PROVISIONAL name: returns the word at +4 through the out param
+extern "C" int sub_82A04BA0(char* pThis, int* pOut)
+{
+    *pOut = *(int*)(pThis + 4);
+    return 1;
+}
+
+// retail 82A06008 - PROVISIONAL name: whether the entity is one of the tracked ones
+extern "C" bool sub_82A06008(char* pThis, char* pFrom, char* pEntity)
+{
+    if (*(unsigned*)(pFrom + 0x60) == *(unsigned*)(pThis + 8))
+    {
+        unsigned nTarget = *(unsigned*)(pEntity + 0x60);
+        if (nTarget != 0)
+        {
+            unsigned nCount = *(unsigned*)(pThis + 0x78);
+            unsigned* pList = *(unsigned**)(pThis + 0x70);
+            for (unsigned i = 0; i < nCount; ++i)
+                if (pList[i] == nTarget)
+                    return true;
+        }
+    }
+    return false;
+}
+
+// retail 82A092B8 - PROVISIONAL name: wraps the path-way index and clears the state flags
+extern "C" void sub_82A092B8(void* pThis)
+{
+    char* p = (char*)pThis;
+    unsigned nIndex = *(unsigned*)(p + 0x48);
+    if (nIndex == 0 || nIndex >= *(unsigned*)(*(char**)(p + 0x44) + 8))
+    {
+        if (p[0x4E] != 0)
+            *(unsigned*)(p + 0x48) = *(unsigned*)(*(char**)(p + 0x44) + 8) - 1;
+        else
+            *(unsigned*)(p + 0x48) = 0;
+    }
+    p[0x4C] = 0;
+    p[0x4D] = 0;
+    p[0x4F] = 0;
+    p[0x54] = 0;
+    p[0x5C] = 0;
+}
+
+// retail 82A09848 - PROVISIONAL name: tail call into 82A092B8
+extern "C" void sub_82A09848(void* pThis)
+{
+    sub_82A092B8(pThis);
+}
+
+// retail 82A09B70 - PROVISIONAL name: copies the path point at an index
+extern "C" int sub_82A09B70(char* pThis, unsigned nIndex, float* pOut)
+{
+    if (nIndex >= *(unsigned*)(pThis + 0x3C))
+        return 0;
+    const float* pPoint = (const float*)(*(char**)(pThis + 0x38) + nIndex * 0xC);
+    for (int i = 0; i < 3; ++i)
+        pOut[i] = pPoint[i];
+    return 1;
+}
+
+// retail 82A09BB0 - PROVISIONAL name: fetches the word at an index
+extern "C" int sub_82A09BB0(char* pThis, unsigned nIndex, int* pOut)
+{
+    if (nIndex >= *(unsigned*)(pThis + 0x48))
+        return 0;
+    *pOut = (*(int**)(pThis + 0x44))[nIndex];
+    return 1;
+}
+
+// retail 82A0AE90 - PROVISIONAL name: whether the word at +0x18 is set
+extern "C" bool sub_82A0AE90(char* pThis)
+{
+    return *(int*)(pThis + 0x18) != 0;
+}
+
+struct KynapsePoint_82A0A0E0
+{
+    float m_af[3];
+    KynapsePoint_82A0A0E0()
+    {
+        for (int i = 0; i < 3; ++i)
+            m_af[i] = g_f82000A94;
+    }
+    void* operator new[](size_t nSize) throw() { return sub_82185520(nSize); }
+};
+
+// retail 82A0A0E0 - PROVISIONAL name: grows the path point buffer
+extern "C" void sub_82A0A0E0(void* pThis, int nCount, int bForce)
+{
+    char* p = (char*)pThis;
+    if ((char)bForce == 0 && (unsigned)nCount <= *(unsigned*)(p + 0x40))
+        return;
+    void* pOld = *(void**)(p + 0x38);
+    *(unsigned*)(p + 0x40) = nCount;
+    if (pOld != 0)
+    {
+        if (pOld != 0)
+        {
+            g_pKynapseFree(pOld);
+            *(void**)(p + 0x38) = 0;
+        }
+    }
+    unsigned n = *(unsigned*)(p + 0x40);
+    if (n == 0)
+        *(void**)(p + 0x38) = 0;
+    else
+        *(KynapsePoint_82A0A0E0**)(p + 0x38) = new KynapsePoint_82A0A0E0[n];
+    *(int*)(p + 0x3C) = 0;
+}
+
+// retail 82A0A1B8 - PROVISIONAL name: grows the path handle buffer
+extern "C" void sub_82A0A1B8(void* pThis, int nCount, int bForce)
+{
+    char* p = (char*)pThis;
+    if ((char)bForce == 0 && (unsigned)nCount <= *(unsigned*)(p + 0x4C))
+        return;
+    void* pOld = *(void**)(p + 0x44);
+    *(unsigned*)(p + 0x4C) = nCount;
+    if (pOld != 0)
+        g_pKynapseFree(pOld);
+    unsigned n = *(unsigned*)(p + 0x4C);
+    if (n == 0)
+        *(void**)(p + 0x44) = 0;
+    else
+        *(void**)(p + 0x44) = sub_82185520(n > 0x3FFFFFFF ? 0xFFFFFFFF : n * 4);
+    *(int*)(p + 0x48) = 0;
+}
+
+extern "C" float* sub_82A11638(float* pOut, float* pAngles);
+
+// retail 82A0AF18 - PROVISIONAL name: the point a target view looks at, else the owner position
+extern "C" void sub_82A0AF18(float* pOut, char* pView)
+{
+    char* pTarget = *(char**)(pView + 0xC);
+    if (pTarget != 0)
+    {
+        float afAngles[4];
+        float afDir[4];
+        for (int i = 0; i < 3; ++i)
+            afAngles[i] = ((const float*)(pTarget + 0x3C))[i];
+        afAngles[1] += *(const float*)(pView + 0x14);
+        afAngles[0] = g_f82000A94;
+        sub_82A11638(afDir, afAngles);
+        float fScale = *(const float*)(pView + 0x10);
+        const float* pBase = (const float*)(*(char**)(pView + 0xC) + 0x30);
+        for (int j = 0; j < 3; ++j)
+            pOut[j] = pBase[j] + afDir[j] * fScale;
+    }
+    else
+    {
+        const float* pPos = (const float*)(*(char**)(*(char**)(pView + 8) + 0x14) + 0x30);
+        for (int k = 0; k < 3; ++k)
+            pOut[k] = pPos[k];
+    }
+}
+
+extern "C" char g_vtbl_820535C4[], g_vtbl_82053964[]; // retail 820535C4 / 82053964
+extern "C" int sub_82A07990(void* pMetric, void* pFrom, const void* pTo, float* pDistance, int a, int b); // todo callee (retail 82A07990)
+extern "C" char sub_82A1EE48(const float* pPoint, const float* pA, const float* pB, float f1, float f2); // todo callee (retail 82A1EE48)
+
+// retail 82A0B078 - PROVISIONAL name: constructs the follow-style agent
+extern "C" void* sub_82A0B078(void* pThis, void* pParent)
+{
+    char* p = (char*)pThis;
+    sub_82A1E968(pThis, pParent);
+    *(void**)p = g_vtbl_820535C4;
+    *(int*)(p + 0xC) = 0;
+    *(int*)(p + 0x18) = 0;
+    *(int*)(p + 0x1C) = 0;
+    for (int i = 0; i < 6; ++i)
+        ((float*)(p + 0x28))[i] = g_f82000A94;
+    char* pPath = p + 0x44;
+    *(void**)pPath = g_vtbl_8207CAEC;
+    for (int j = 0; j < 3; ++j)
+        ((float*)(pPath + 4))[j] = g_f82000A94;
+    int* pWords = (int*)(pPath + 0x10);
+    for (int k = 0; k < 16; ++k)
+        pWords[k] = 0;
+    pPath[0x58] = 0;
+    *(int*)(p + 0xA4) = 0;
+    *(int*)(p + 0xA8) = -1;
+    *(void**)(p + 0xA0) = g_vtbl_8205323C;
+    p[0xB0] = 1;
+    p[0xB2] = 0;
+    return pThis;
+}
+
+// retail 82A0CEF0 - PROVISIONAL name: path distance to a point, else straight line
+extern "C" float sub_82A0CEF0(char* pThis, const float* pTo)
+{
+    void* pMetric = *(void**)(pThis + 0x28);
+    if (pMetric != 0)
+    {
+        float fDistance = *(const float*)0x820ED64C;
+        if (sub_82A07990(pMetric, *(void**)(*(char**)(pThis + 8) + 0x14), pTo, &fDistance, 1, 2))
+            return fDistance;
+    }
+    const float* pFrom = (const float*)(*(char**)(*(char**)(pThis + 8) + 0x14) + 0x30);
+    float x = pTo[0] - pFrom[0];
+    float y = pTo[1] - pFrom[1];
+    float z = pTo[2] - pFrom[2];
+    return sqrtf(x * x + y * y + z * z);
+}
+
+// retail 82A0D9F8 - PROVISIONAL name: whether a point is within an entity's view
+extern "C" char sub_82A0D9F8(const float* pPoint, char* pEntity)
+{
+    if (pEntity == 0)
+        return 0;
+    float fAngle = *(const float*)0x82001C04;
+    char* pView = (char*)sub_82A19468((int)pEntity, 0x82D1E82C);
+    if (pView != 0)
+        fAngle = *(const float*)(pView + 8);
+    float afEye[4];
+    float afLook[4];
+    for (int i = 0; i < 3; ++i)
+    {
+        afEye[i] = ((const float*)(pEntity + 0x30))[i];
+        afLook[i] = ((const float*)(pEntity + 0x48))[i];
+    }
+    char* pEyes = (char*)sub_82A19468((int)pEntity, 0x82D1DE78);
+    if (pEyes != 0)
+        for (int j = 0; j < 3; ++j)
+            afEye[j] = ((const float*)(pEyes + 4))[j];
+    char* pDir = (char*)sub_82A19468((int)pEntity, 0x82D1EB68);
+    if (pDir != 0)
+        for (int k = 0; k < 3; ++k)
+            afLook[k] = ((const float*)(pDir + 4))[k];
+    return sub_82A1EE48(pPoint, afEye, afLook, fAngle, *(const float*)0x82000E2C);
+}
+
+// retail 82A0E030 - PROVISIONAL name: initializes the timer-based settings
+extern "C" void* sub_82A0E030(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(void**)p = g_vtbl_82053964;
+    float fStep = g_pKynapseTimer != 0 ? *(float*)((char*)g_pKynapseTimer + 0xC) : g_f82000A94;
+    *(float*)(p + 4) = fStep * *(const float*)0x82000A88;
+    *(float*)(p + 8) = *(const float*)0x82000BBC;
+    return pThis;
+}
+
+// retail 82A0E4D0 - PROVISIONAL name: whether the three property keys are registered
+extern "C" bool sub_82A0E4D0()
+{
+    return *(const int*)0x82D1EFBC != -1 && *(const int*)0x82D1F4DC != -1 && *(const int*)0x82D1F5F0 != -1;
+}
+

@@ -19,25 +19,25 @@ extern void BodyDtor_82316900(cDerivedObject* pThis); // retail 82316900
 extern void* const g_vtbl_8208A74C[]; // retail 8208A74C
 extern void BodyDtor_82316A00(cDerivedObject* pThis); // retail 82316A00
 extern void* const g_vtbl_8208A750[]; // retail 8208A750
-extern void BodyDtor_8234F300(cDerivedObject* pThis); // retail 8234F300
+extern void VehicleDamageManager_ReleaseAll_8234F300(char* pPool); // retail 8234F300
 extern void* const g_vtbl_82096EC4[]; // retail 82096EC4
-extern void BodyDtor_8234F3F8(cDerivedObject* pThis); // retail 8234F3F8
+extern void VehicleDamageManager_ReleaseAll_8234F3F8(char* pPool); // retail 8234F3F8
 extern void* const g_vtbl_82096FBC[]; // retail 82096FBC
-extern void BodyDtor_8234F548(cDerivedObject* pThis); // retail 8234F548
+extern void VehicleDamageManager_ReleaseAll_8234F548(char* pPool); // retail 8234F548
 extern void* const g_vtbl_82096FC0[]; // retail 82096FC0
-extern void BodyDtor_8234F7A0(cDerivedObject* pThis); // retail 8234F7A0
+extern void VehicleDamageManager_ReleaseAll_8234F7A0(char* pPool); // retail 8234F7A0
 extern void* const g_vtbl_82096FC4[]; // retail 82096FC4
-extern void BodyDtor_8234F900(cDerivedObject* pThis); // retail 8234F900
+extern void VehicleDamageManager_ReleaseAll_8234F900(char* pPool); // retail 8234F900
 extern void* const g_vtbl_82096FC8[]; // retail 82096FC8
-extern void BodyDtor_8234FB40(cDerivedObject* pThis); // retail 8234FB40
+extern void VehicleDamageManager_ReleaseAll_8234FB40(char* pPool); // retail 8234FB40
 extern void* const g_vtbl_82096FCC[]; // retail 82096FCC
-extern void BodyDtor_8234FD48(cDerivedObject* pThis); // retail 8234FD48
+extern void VehicleDamageManager_ReleaseAll_8234FD48(char* pPool); // retail 8234FD48
 extern void* const g_vtbl_82096FD0[]; // retail 82096FD0
-extern void BodyDtor_82350028(cDerivedObject* pThis); // retail 82350028
+extern void VehicleDamageManager_ReleaseAll_82350028(char* pPool); // retail 82350028
 extern void* const g_vtbl_82096FD4[]; // retail 82096FD4
-extern void BodyDtor_82350290(cDerivedObject* pThis); // retail 82350290
+extern void VehicleDamageManager_ReleaseAll_82350290(char* pPool); // retail 82350290
 extern void* const g_vtbl_82096FD8[]; // retail 82096FD8
-extern void BodyDtor_823504F8(cDerivedObject* pThis); // retail 823504F8
+extern void VehicleDamageManager_ReleaseAll_823504F8(char* pPool); // retail 823504F8
 extern void* const g_vtbl_82096FDC[]; // retail 82096FDC
 extern void BodyDtor_8236B1C0(cDerivedObject* pThis); // retail 8236B1C0
 extern void* const g_vtbl_82099D88[]; // retail 82099D88
@@ -189,7 +189,7 @@ cDerivedObject* DeletingDtor_82316820(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234EDE8(cDerivedObject* pThis, unsigned nFlags) // retail 8234EDE8
 {
     pThis->m_pVTable = (void*)g_vtbl_82096EC4;
-    BodyDtor_8234F300(pThis);
+    VehicleDamageManager_ReleaseAll_8234F300(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -202,7 +202,7 @@ cDerivedObject* DeletingDtor_8234EDE8(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234EEC8(cDerivedObject* pThis, unsigned nFlags) // retail 8234EEC8
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FBC;
-    BodyDtor_8234F3F8(pThis);
+    VehicleDamageManager_ReleaseAll_8234F3F8(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -215,7 +215,7 @@ cDerivedObject* DeletingDtor_8234EEC8(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234EF40(cDerivedObject* pThis, unsigned nFlags) // retail 8234EF40
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FC0;
-    BodyDtor_8234F548(pThis);
+    VehicleDamageManager_ReleaseAll_8234F548(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -228,7 +228,7 @@ cDerivedObject* DeletingDtor_8234EF40(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234EFB8(cDerivedObject* pThis, unsigned nFlags) // retail 8234EFB8
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FC4;
-    BodyDtor_8234F7A0(pThis);
+    VehicleDamageManager_ReleaseAll_8234F7A0(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -241,7 +241,7 @@ cDerivedObject* DeletingDtor_8234EFB8(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F030(cDerivedObject* pThis, unsigned nFlags) // retail 8234F030
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FC8;
-    BodyDtor_8234F900(pThis);
+    VehicleDamageManager_ReleaseAll_8234F900(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -254,7 +254,7 @@ cDerivedObject* DeletingDtor_8234F030(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F0A8(cDerivedObject* pThis, unsigned nFlags) // retail 8234F0A8
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FCC;
-    BodyDtor_8234FB40(pThis);
+    VehicleDamageManager_ReleaseAll_8234FB40(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -267,7 +267,7 @@ cDerivedObject* DeletingDtor_8234F0A8(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F120(cDerivedObject* pThis, unsigned nFlags) // retail 8234F120
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FD0;
-    BodyDtor_8234FD48(pThis);
+    VehicleDamageManager_ReleaseAll_8234FD48(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -280,7 +280,7 @@ cDerivedObject* DeletingDtor_8234F120(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F198(cDerivedObject* pThis, unsigned nFlags) // retail 8234F198
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FD4;
-    BodyDtor_82350028(pThis);
+    VehicleDamageManager_ReleaseAll_82350028(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -293,7 +293,7 @@ cDerivedObject* DeletingDtor_8234F198(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F210(cDerivedObject* pThis, unsigned nFlags) // retail 8234F210
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FD8;
-    BodyDtor_82350290(pThis);
+    VehicleDamageManager_ReleaseAll_82350290(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {
@@ -306,7 +306,7 @@ cDerivedObject* DeletingDtor_8234F210(cDerivedObject* pThis, unsigned nFlags) //
 cDerivedObject* DeletingDtor_8234F288(cDerivedObject* pThis, unsigned nFlags) // retail 8234F288
 {
     pThis->m_pVTable = (void*)g_vtbl_82096FDC;
-    BodyDtor_823504F8(pThis);
+    VehicleDamageManager_ReleaseAll_823504F8(reinterpret_cast<char*>(pThis));
     BaseDtor_8234E560(pThis);
     if (nFlags & 1)
     {

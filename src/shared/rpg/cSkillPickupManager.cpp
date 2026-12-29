@@ -1,6 +1,10 @@
 // cSkillPickupManager.cpp (z:\rtw\depts\prog\libraries\shared\rpg\cSkillPickupManager.cpp)
 // Manager layout is only partly modeled; entries are 0x1C bytes, raw offsets.
+#include <xtl.h>
+#include <xboxmath.h>
 #include <string.h>
+#include "gameobjectmanager/cGameBase.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "fundamental/cRandGen.h"
 
 extern char* g_pRPGData_82DE3FA0; // PROVISIONAL: RPG data block; +0x58.. hold 5 (count, ptr) pairs
@@ -12,6 +16,7 @@ public:
     cSkillPickupManager();
     void ResetEntries(); // PROVISIONAL name, retail 82548A20
     void Unknown82547768(); // retail 82547768 (dtor body)
+    void UpdateEffects();   // PROVISIONAL name, retail 825479A8
     virtual ~cSkillPickupManager() {}
     char m_Entries[0x8C];   // +0x04
     cRandGen m_Rand;        // +0x90
@@ -159,4 +164,51 @@ void cSkillPickupManager::Unknown82547768()
     } while (uIdx < 5);
     sub_823781C0(g_pRandManager_82DE2648, p + 0x90);
     *(int*)p = (int)Vtbl_820A1B44;
+}
+
+extern const float g_flt8206F3B4; // retail 8206F3B4: scale per unit of squared distance
+extern const float g_flt8206F9AC; // retail 8206F9AC: squared distance where the scale stops
+
+// retail 825479A8: shrinks each live effect near its attach point and moves it to its entry
+void cSkillPickupManager::UpdateEffects()
+{
+    char* pBase = (char*)this;
+    Fun_Runtime::Mtx mtx;
+    for (char* pEntry = pBase + 4; pEntry != pBase + 0x90; pEntry += 0x1C)
+    {
+        char* pItem = *(char**)pEntry;
+        char* pEnd = pItem + *(unsigned short*)(pEntry + 6) * 0x40;
+        for (; pItem != pEnd; pItem += 0x40)
+        {
+            if (*(void**)(pItem + 0x18) == 0)
+                continue;
+            int nLink = *(int*)(*(int*)(pBase + 0x98) + 0x124);
+            int* pLinked = nLink ? (int*)(nLink - 0x20) : 0;
+            if (((void* (*)(int*, unsigned char))(*(void***)pLinked)[0x1A8 / 4])(pLinked, *(unsigned char*)(pItem + 0x34)) != 0)
+            {
+                nLink = *(int*)(*(int*)(pBase + 0x98) + 0x124);
+                pLinked = nLink ? (int*)(nLink - 0x20) : 0;
+                cAttachPoint* pPoint = (cAttachPoint*)
+                    ((void* (*)(int*, unsigned char))(*(void***)pLinked)[0x1A8 / 4])(pLinked, *(unsigned char*)(pItem + 0x34));
+                Fun_Runtime::Vec3 vPos = pPoint->RetWorldPosition();
+                XMVECTOR vDelta = XMVectorSubtract(*(XMVECTOR*)&vPos, *(XMVECTOR*)pItem);
+                float fDistSq = XMVector3Dot(vDelta, vDelta).x;
+                float fScale = 1.0f;
+                if (fDistSq < g_flt8206F9AC)
+                    fScale = fDistSq * g_flt8206F3B4;
+                char* pEffect = *(char**)(pItem + 0x18);
+                *(float*)(pEffect + 0x7C) = fScale;
+                pEffect = *(char**)(pItem + 0x18);
+                *(float*)(pEffect + 0x80) = fScale;
+                pEffect = *(char**)(pItem + 0x18);
+                *(float*)(pEffect + 0x84) = fScale;
+            }
+            float* pRow = (float*)&mtx.m_Matrix.r[3];
+            const float* pPos = (const float*)pItem;
+            pRow[0] = pPos[0];
+            pRow[1] = pPos[1];
+            pRow[2] = pPos[2];
+            (*(VFX::cParticleEffectInstance**)(pItem + 0x18))->SetMatrix(&mtx);
+        }
+    }
 }

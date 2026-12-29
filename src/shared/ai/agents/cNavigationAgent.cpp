@@ -337,7 +337,25 @@ void cNavigationAgent_Slot1_821750A0(char* pThis)
     pFn(*(void**)(pThis + 0xC));
 }
 
+extern void cNavigationManager_RemoveEntry_821EA858(char* pThis, void* pEntry); // retail 821EA858
 extern void sub_821EB298(void* pVector, void* ppEntry); // retail 821EB298 (pointer vector push_back)
+
+// retail 8219FEA0: sibling table 8207E574 slot 2 (next to 8207E584) - stores pOther at +4 and pushes this onto the pointer
+// vector at pOther+0x40 (PROVISIONAL name)
+void cNavigationAgent_Slot2_8219FEA0(char* pThis, char* pOther)
+{
+    char* pSelf = pThis;
+    *(char**)(pThis + 4) = pOther;
+    sub_821EB298(pOther + 0x40, &pSelf);
+}
+
+// retail 8219FED8: sibling table 8207E574 slot 3 - leaves the navigation manager (+4) when asked and clears it (PROVISIONAL name)
+void cNavigationAgent_Slot3_8219FED8(char* pThis, bool bRemove)
+{
+    if (bRemove)
+        cNavigationManager_RemoveEntry_821EA858(*(char**)(pThis + 4), pThis);
+    *(char**)(pThis + 4) = 0;
+}
 
 // retail 8219FF20: vtable 8207E584 slot 2 - stores pOther at +4 and pushes this onto the pointer vector at pOther+0x50 (PROVISIONAL name)
 void cNavigationAgent_Slot2_8219FF20(char* pThis, char* pOther)

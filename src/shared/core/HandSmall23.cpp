@@ -137,14 +137,6 @@ int AssertThenGet28(int p) // retail 82838578
     return *(int*)(p + 0x28);
 }
 
-extern bool Fn_822DF3F0();
-void SetState1A(int p) // retail 822EC930
-{
-    if (*(char*)(p + 0x25) != 0 && Fn_822DF3F0() != 0) {
-        *(short*)(p + 0x1a) = 4;
-    }
-}
-
 extern int Fn_826B3748(int a);
 int StoreLookupOrErr(int a, int b, int* out) // retail 8270D018
 {

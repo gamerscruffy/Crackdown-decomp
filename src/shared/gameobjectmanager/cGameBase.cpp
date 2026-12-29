@@ -1093,3 +1093,40 @@ void* cGameBase_Slot0_8239D720(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82395100(pThis - 0x40, nFlags);
 }
+
+extern float g_afUnknown82C3E594[];      // retail 82C3E594 (+0x10 segment side offset, +0x14 load radius)
+extern float g_f82072F24;                // retail 82072F24 (1000.0f: segment length)
+extern int g_pManager_82DE4498;          // retail 82DE4498 (cWorldManager*)
+extern int TtcRayCast_CastSegment_82494600(const float* pFrom, const float* pTo, int nIgnore, int* pOut, int nOwner, int nUnused, int nArg9);
+extern bool sub_82605F08(void* pMgr, const float* pPos, float fRadius); // retail 82605F08 (cWorldManager::IsCollisionLoadedAt; f1 = radius)
+
+// retail 82397328 (PROVISIONAL name; virtual slot 29 of the cGameBase tables): casts a segment down to the object
+// and returns true when the world manager reports collision loaded around it.
+bool cGameBase_IsCollisionLoadedBelow_82397328(void* pThis)
+{
+    void* pFrame = (char*)pThis + 0x20;
+    typedef Fun_Runtime::Vec3 (*tGetPos)(void*);
+    __declspec(align(16)) float vStart[4];
+    __declspec(align(16)) float vEnd[4];
+    Fun_Runtime::Vec3 vPos = (*(tGetPos**)pFrame)[0xC / 4](pFrame);
+    vStart[0] = vPos.X() - g_afUnknown82C3E594[4];
+    vStart[1] = vPos.Y() - g_f82072F24;
+    vStart[2] = vPos.Z() - g_afUnknown82C3E594[4];
+    vPos = (*(tGetPos**)pFrame)[0xC / 4](pFrame);
+    vEnd[0] = vPos.X();
+    vEnd[1] = vPos.Y();
+    vEnd[2] = vPos.Z();
+    int hit[8] = { 0 };
+    TtcRayCast_CastSegment_82494600(vStart, vEnd, 0x68701, hit, 0, 0, 0);
+    if (g_pManager_82DE4498)
+    {
+        Fun_Runtime::Vec3 vAt = (*(tGetPos**)pFrame)[0xC / 4](pFrame);
+        __declspec(align(16)) float vCheck[4];
+        vCheck[0] = vAt.X();
+        vCheck[1] = vAt.Y();
+        vCheck[2] = vAt.Z();
+        if (sub_82605F08((void*)g_pManager_82DE4498, vCheck, g_afUnknown82C3E594[5]))
+            return true;
+    }
+    return false;
+}

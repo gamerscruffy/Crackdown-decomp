@@ -4,6 +4,8 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include <xtl.h>
+#include "gamerenderer/cLODClump.h"
+#include "gamerenderer/cLODClumpManager.h"
 
 class cBillboard
 {
@@ -401,3 +403,22 @@ void sub_8251FBD8(char* pDst, const std::wstring& sText)
     pDst[0x2C] = 1;
     *(float*)(pDst + 0x20) = (64.0f - fHeight) + 40.0f;
 }
+
+extern Fun_Runtime::RetVal g_Ret830A5C0C;                                     // retail 830A5C0C (Ret_OK)
+extern Fun_Runtime::RetVal g_Ret82C62BE4;                                     // retail 82C62BE4 (failure)
+extern unsigned char g_nUnknown82DE3F54;                                      // retail 82DE3F54 (LOD root node)
+
+// retail 82517728 - PROVISIONAL name (vtable 820BF578 slot 65): takes a pooled LOD clump and initialises it from the prototype's clump info.
+Fun_Runtime::RetVal cBillboard_InitClump_82517728(char* pThis)
+{
+    char* pPrototype = *(char**)(pThis + 0x98);
+    if (pPrototype && *(void**)(pPrototype + 0x80))
+    {
+        GameRenderer::cLODClump* pClump = GameRenderer::g_pLODClumpManager->RetLODClumpToUse();
+        *(GameRenderer::cLODClump**)(pThis + 0x170) = pClump;
+        if (pClump->InitLOD((cGameBase*)pThis, *(GameRenderer::cClumpInfo**)(pPrototype + 0x80), g_nUnknown82DE3F54, true).m_nCode != g_Ret830A5C0C.m_nCode)
+            return g_Ret82C62BE4;
+    }
+    return g_Ret830A5C0C;
+}
+

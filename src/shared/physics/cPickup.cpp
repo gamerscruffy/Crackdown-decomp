@@ -223,7 +223,7 @@ void cPickup_Slot0_824F2060(char* pThis, unsigned nFlags)
     sub_824EFE68(pThis - 0x40, nFlags);
 }
 
-extern char* sub_824EFA08(char* pThis, __int64* pPos, int* pX, int* pY); // retail 824EFA08
+extern char* cPickupManager_GetGridCell_824EFA08(void* pThis, const float* pPos, int* pX, int* pY); // retail 824EFA08
 extern void sub_824EF368(char* pThis, int x, int y);                     // retail 824EF368
 extern char* g_pUnknown82DE3F3C;                                         // retail 82DE3F3C
 
@@ -240,7 +240,7 @@ void cPickup_VisitNeighbourCells_824EF260(char* pThis)
     aPos[1] = *(__int64*)(pXform + 0x38);
     int x;
     int y;
-    sub_824EF368(sub_824EFA08(pThis, aPos, &x, &y), x, y);
+    sub_824EF368(cPickupManager_GetGridCell_824EFA08(pThis, (const float*)aPos, &x, &y), x, y);
     sub_824EF368(pThis, x + 1, y);
     sub_824EF368(pThis, x - 1, y);
     sub_824EF368(pThis, x, y + 1);

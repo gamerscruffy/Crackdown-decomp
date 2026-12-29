@@ -4018,3 +4018,11 @@ void cTransformingCar_Thunk_824F1E60(char* pThis)
 {
     sub_824B5530(pThis - 13872);
 }
+
+// retail 824BCD90 - PROVISIONAL name: copies the two vectors at +0x1970
+void cTransformingCar_CopyBounds_824BCD90(const char* pThis, __vector4* pOut)
+{
+    const __vector4* pSrc = (const __vector4*)(pThis + 0x1970);
+    pOut[0] = pSrc[0];
+    pOut[1] = pSrc[1];
+}

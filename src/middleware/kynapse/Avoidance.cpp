@@ -1288,3 +1288,25 @@ int CRepulsorDynamicAvoidance_SolveTimes_82A43608(void* pThis, const float* pVel
     *pfT2 = (-fB - fRoot) / fDen;
     return 1;
 }
+
+extern char* Glob_82D1FF2C; // retail 82D1FF2C (world unit settings; +0xC = scale)
+
+// retail 82A44948 (PROVISIONAL name): CPointLockManager constructor (vtable 820552E0).
+void* CPointLockManager_Ctor_82A44948(char* p)
+{
+    *(int*)(p + 4) = 0;
+    *(float*)(p + 0x10) = 0.25f;
+    *(int*)(p + 8) = 0;
+    *(unsigned*)p = 0x820552E0;
+    *(float*)(p + 0x14) = 0.5f;
+    *(int*)(p + 0xC) = 5;
+    float fA = Glob_82D1FF2C ? *(float*)(Glob_82D1FF2C + 0xC) : 0.0f;
+    float fB = Glob_82D1FF2C ? *(float*)(Glob_82D1FF2C + 0xC) : 0.0f;
+    *(float*)(p + 0x18) = (fB * fA) * 0.025f;
+    float fC = Glob_82D1FF2C ? *(float*)(Glob_82D1FF2C + 0xC) : 0.0f;
+    *(float*)(p + 0x1C) = fC * 5.0f;
+    *(float*)(p + 0x48) = 0.0f;
+    *(float*)(p + 0x4C) = 0.0f;
+    *(float*)(p + 0x50) = 0.0f;
+    return p;
+}

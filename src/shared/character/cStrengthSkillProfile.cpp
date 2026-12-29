@@ -305,7 +305,7 @@ void cStrengthSkillProfile::Unknown822C8AD0(char* pSubObject, unsigned* pQuery)
 
 // retail 822C8AF0 PROVISIONAL name. Finds the first of 6 break points (row nRow+0x18) that fValue does not exceed and
 // interpolates between the rows nRow+0xE and nRow+0x13 there; falls through to the 82BAE744 default.
-float cStrengthSkillProfile::Unknown822C8AF0(const float* pTable, float fValue, int nUnused, int nRow)
+float cStrengthSkillProfile::Unknown822C8AF0(const float* pTable, float fValue, int nRow)
 {
     float fDefault = g_afUnknown82BAE734[4];
     const float* pKeys = pTable + (nRow + 0x18) * 6;

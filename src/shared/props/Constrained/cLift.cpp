@@ -9,6 +9,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 
 class cLift
 {
@@ -334,6 +335,125 @@ void cLift_Slot139_82531590(char* pThis, char* pObj)
     }
 }
 
+extern void sub_82524028(void* pThis); // retail 82524028
+
+// retail 82530ED0 (PROVISIONAL name; vtable 820C48EC): adds the lift's state to the sync checksum (double at +0x38, count at +0x4A)
+void cLift_AccumulateSync_82530ED0(char* p)
+{
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x8D0) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x8D4) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x8D8) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x8DC) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x8E0) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x920) + *(double*)(p + 0x38);
+    sub_82524028(p);
+}
+
+extern void sub_8213C980(void* pDst, const void* pSrc); // retail 8213C980 (64-byte matrix copy)
+
+// copies the lift's world matrix (virtual +0x150) and puts the offset at pLift+nOffset in its translation row
+__forceinline void cLift_EffectMatrix(char* p, float* pMtx, int nOffset)
+{
+    typedef const void* (*tGetMatrix)(char*);
+    sub_8213C980(pMtx, ((*(tGetMatrix**)p)[0x150 / 4])(p));
+    pMtx[12] = *(float*)(p + nOffset);
+    pMtx[13] = *(float*)(p + nOffset + 4);
+    pMtx[14] = *(float*)(p + nOffset + 8);
+}
+
+// retail 82531228 (PROVISIONAL name): moves the lift's three particle effects with it, fading the first in or out
+void cLift_UpdateEffects_82531228(char* p)
+{
+    __declspec(align(16)) float mtxA[16];
+    __declspec(align(16)) float mtxB[16];
+    __declspec(align(16)) float mtxC[16];
+    cLift_EffectMatrix(p, mtxA, 0x950);
+    cLift_EffectMatrix(p, mtxB, 0x940);
+    cLift_EffectMatrix(p, mtxC, 0x930);
+
+    VFX::cParticleEffectInstance* pEffect = *(VFX::cParticleEffectInstance**)(p + 0x964);
+    if (pEffect != 0)
+    {
+        pEffect->SetMatrix((const Fun_Runtime::Mtx*)mtxA);
+        char* pFade = *(char**)(p + 0x964);
+        float f = *(float*)(pFade + 0x88);
+        if (p[0x918] != 0)
+        {
+            f -= 0.06666667f;
+            if (f < 0.0f)
+                f = 0.0f;
+        }
+        else
+        {
+            f += 0.06666667f;
+            if (f > 1.0f)
+                f = 1.0f;
+        }
+        *(float*)(pFade + 0x7C) = f;
+        *(float*)(pFade + 0x80) = f;
+        *(float*)(pFade + 0x84) = f;
+        *(float*)(pFade + 0x88) = f;
+    }
+    pEffect = *(VFX::cParticleEffectInstance**)(p + 0x968);
+    if (pEffect != 0)
+        pEffect->SetMatrix((const Fun_Runtime::Mtx*)mtxB);
+    pEffect = *(VFX::cParticleEffectInstance**)(p + 0x96C);
+    if (pEffect != 0)
+        pEffect->SetMatrix((const Fun_Runtime::Mtx*)mtxC);
+}
+
+extern int TtcRayCast_CastSegment_82494600(const float* pFrom, const float* pTo, int nIgnore, int* pOut, int nOwner,
+                                           int nUnused, int nArg9);
+
+// retail 82530FE0 (PROVISIONAL name): places the three effect offsets (+0x930/+0x940/+0x950) from the lift's axis
+// (virtual +0xB8) and how far above the ground it is
+void cLift_UpdateEffectOffsets_82530FE0(char* p)
+{
+    typedef const float* (*tGetAxis)(float*, char*);
+    typedef const float* (*tGetPos)(float*, char*);
+    char* pIf = p + 0x20;
+    const char* pData = *(const char**)(p + 0x98);
+    float fUnder = 0.0f;
+    float fData0 = *(const float*)(pData + 0x2B0);
+    float fData1 = *(const float*)(pData + 0x2B4);
+    __declspec(align(16)) float vFrom[4];
+    __declspec(align(16)) float vTmp[4];
+    __declspec(align(16)) float vHit[16];
+    vHit[4] = 0.0f;
+    vHit[5] = 0.0f;
+    vHit[6] = 0.0f;
+
+    (*(tGetPos**)pIf)[0xC / 4](vFrom, pIf);
+    vFrom[1] = (*(tGetAxis**)p)[0xB8 / 4](vTmp, p)[1];
+    const float* pTo = (*(tGetPos**)pIf)[0xC / 4](vTmp, pIf);
+    if ((char)TtcRayCast_CastSegment_82494600(vFrom, pTo, 0x4000, (int*)vHit, 0, 0, 0))
+        fUnder = (vFrom[1] - (*(tGetPos**)pIf)[0xC / 4](vTmp, pIf)[1]) * (1.0f - vHit[8]);
+    (*(tGetPos**)pIf)[0xC / 4](vTmp, pIf);
+
+    *(__vector4*)(p + 0x930) = *(const __vector4*)(*(tGetAxis**)p)[0xB8 / 4](vTmp, p);
+    *(float*)(p + 0x934) = *(float*)(p + 0x8C4) + fUnder + fData0;
+    const __vector4 vScale = XMVectorReplicate(10.0f);
+    *(__vector4*)(p + 0x930) = __vsubfp(*(const __vector4*)(p + 0x930), __vmulfp(*(const __vector4*)(p + 0x130), vScale));
+
+    *(__vector4*)(p + 0x940) = *(const __vector4*)(*(tGetAxis**)p)[0xB8 / 4](vTmp, p);
+    __declspec(align(16)) float vOffset[4];
+    vOffset[0] = 0.0f;
+    vOffset[1] = fUnder;
+    vOffset[2] = 0.0f;
+    vOffset[3] = 0.0f;
+    *(float*)(p + 0x944) = *(float*)(p + 0x8C4) + fUnder + fData1;
+    *(__vector4*)(p + 0x940) = __vsubfp(*(const __vector4*)(p + 0x940), __vmulfp(*(const __vector4*)(p + 0x130), vScale));
+
+    const float* pPos = (*(tGetPos**)pIf)[0xC / 4](vTmp, pIf);
+    *(__vector4*)(p + 0x950) = __vaddfp(*(const __vector4*)pPos, *(const __vector4*)vOffset);
+}
+
 // retail 82531390: cLift shutdown (PROVISIONAL name): releases 3 effect instances, then cPrismaticProp::Shutdown.
 extern char g_Obj_82DE4448[];  // retail 82DE4448 (list head)
 extern float g_f82BADDD8;      // retail 82BADDD8
@@ -454,8 +574,8 @@ extern int g_nUnknown82D94D78;               // retail 82D94D78 (action id)
 extern int g_nUnknown82DE3EA8;               // retail 82DE3EA8
 extern char* g_pUnknown82DE27E4;             // retail 82DE27E4
 extern float g_fUnknown820EDB14;             // retail 820EDB14
-extern float g_fUnknown820728DC;             // retail 8207092C + 0x19B0
-extern float g_fUnknown820728CC;             // retail 8207092C + 0x19A0
+extern float g_fUnknown820722DC;             // retail 8207092C + 0x19B0
+extern float g_fUnknown820722CC;             // retail 8207092C + 0x19A0
 extern float g_fUnknown8207092C;             // retail 8207092C
 struct __declspec(align(16)) sVec4_82531DA0 { float x, y, z, w; };
 
@@ -464,7 +584,7 @@ struct __declspec(align(16)) sVec4_82531DA0 { float x, y, z, w; };
 bool cLift_IsPlayerCalling_82531DA0(char* pThis)
 {
     float fNearest = g_fUnknown820EDB14;
-    float fScaleY = g_fUnknown820728DC;
+    float fScaleY = g_fUnknown820722DC;
     float fHeight = g_fUnknown8207092C;
     for (int i = 0; i < 2; i++)
     {
@@ -488,7 +608,55 @@ bool cLift_IsPlayerCalling_82531DA0(char* pThis)
         __vector4 vSq = __vmsum3fp(*(const __vector4*)&vFlat, *(const __vector4*)&vFlat);
         float fDistSq;
         XMStoreScalar(&fDistSq, vSq);
-        if (fDistSq < g_fUnknown820728CC && fabsf(vDelta.y) < fHeight)
+        if (fDistSq < g_fUnknown820722CC && fabsf(vDelta.y) < fHeight)
+        {
+            pThis[0x961 + i] = 1;
+            char* pInput;
+            if (g_nUnknown82DE3EA8 == 0)
+                pInput = (char*)sub_8240E880(g_pUnknown82D94DD8);
+            else
+                pInput = (char*)g_pUnknown82D94DD8
+                    + (*(char**)(*(char**)(g_pUnknown82DE27E4 + 0x418) + 0x1DC) == pPlayer ? 0x3C28 : 0x43B4);
+            if ((*(bool (**)(char*, int))(*(char**)pInput + 0xC))(pInput, g_nUnknown82D94D78))
+                return true;
+        }
+        if (fNearest > fDistSq)
+            fNearest = fDistSq;
+    }
+    return false;
+}
+
+// retail 82531F50 - PROVISIONAL name: as cLift_IsPlayerCalling_82531DA0, but measured from the given point.
+bool cLift_IsPlayerCallingAt_82531F50(char* pThis, const float* pPos)
+{
+    float fNearest = g_fUnknown820EDB14;
+    float fScaleY = g_fUnknown820722DC;
+    float fHeight = g_fUnknown8207092C;
+    for (int i = 0; i < 2; i++)
+    {
+        char* pPlayer;
+        if (i == 0)
+            pPlayer = sub_825042B0();
+        else if (i == 1)
+            pPlayer = sub_82130998();
+        if (pPlayer == 0)
+            continue;
+        sVec4_82531DA0 vPlayer;
+        sVec4_82531DA0 vPoint;
+        sVec4_82531DA0 vDelta;
+        char* pIf = pPlayer + 0x20;
+        (*(void (**)(sVec4_82531DA0*, char*))(*(char**)pIf + 0xC))(&vPlayer, pIf);
+        vPoint.x = pPos[0];
+        vPoint.y = pPos[1];
+        vPoint.z = pPos[2];
+        vPoint.w = 1.0f;
+        *(__vector4*)&vDelta = __vsubfp(*(const __vector4*)&vPlayer, *(const __vector4*)&vPoint);
+        sVec4_82531DA0 vFlat = vDelta;
+        vFlat.y = vDelta.y * fScaleY;
+        __vector4 vSq = __vmsum3fp(*(const __vector4*)&vFlat, *(const __vector4*)&vFlat);
+        float fDistSq;
+        XMStoreScalar(&fDistSq, vSq);
+        if (fDistSq < g_fUnknown820722CC && fabsf(vDelta.y) < fHeight)
         {
             pThis[0x961 + i] = 1;
             char* pInput;

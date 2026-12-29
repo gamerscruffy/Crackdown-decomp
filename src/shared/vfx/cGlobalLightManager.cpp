@@ -539,6 +539,47 @@ void sub_825B8BF8(int nLight, sPropLightHandle* pHandle, int nMatrix)
         pOut[i] = out[i];
 }
 
+extern void sub_8213C980(void* pOut, const void* pIn); // retail 8213C980 (64-byte matrix copy)
+
+// retail 825B8D80 (PROVISIONAL name): stores the light's scale and rebuilds the renderable's matrix from the scaled slot-object matrix
+// composed with the light's own matrix at +0x30.
+// ORIGINAL BUG: with the slot index out of range the slot object is 0 and the matrix is read from address 0x70.
+void cGlobalLight_SetScale_825B8D80(char* pLight, float fScale)
+{
+    char* pRend = *(char**)(pLight + 0x70);
+    *(float*)(pLight + 0x74) = fScale;
+    if (pRend == 0)
+        return;
+    char* pSlotObj = 0;
+    int nSlot = *(signed char*)(pLight + 0x7C);
+    if (nSlot >= 0)
+    {
+        char* pSlots = (char*)g_pLightSlots;
+        int nCount = 0;
+        if (*(int*)(pSlots + 0x130) != 0)
+            nCount = (*(int*)(pSlots + 0x134) - *(int*)(pSlots + 0x130)) >> 2;
+        if (nSlot < nCount)
+            pSlotObj = *(char**)(*(int*)(pSlots + 0x130) + nSlot * 4);
+    }
+    XMMATRIX mSlot;
+    sub_8213C980(&mSlot, pSlotObj + 0x70);
+    XMVECTOR vScale = XMVectorReplicate(fScale);
+    XMVECTOR aRow[3];
+    aRow[0] = XMVectorMultiply(mSlot.r[0], vScale);
+    aRow[1] = XMVectorMultiply(mSlot.r[1], vScale);
+    aRow[2] = XMVectorMultiply(mSlot.r[2], vScale);
+    const XMVECTOR* pOwn = (const XMVECTOR*)(pLight + 0x30);
+    XMVECTOR* pOut = (XMVECTOR*)(pRend + 0x20);
+    XMVECTOR vZero = XMVectorZero();
+    for (int i = 0; i < 4; ++i)
+    {
+        XMVECTOR vSrc = i < 3 ? aRow[i] : mSlot.r[3];
+        XMVECTOR v = XMVectorMultiplyAdd(XMVectorSplatX(vSrc), pOwn[0], i < 3 ? vZero : pOwn[3]);
+        v = XMVectorMultiplyAdd(XMVectorSplatY(vSrc), pOwn[1], v);
+        pOut[i] = XMVectorMultiplyAdd(XMVectorSplatZ(vSrc), pOwn[2], v);
+    }
+}
+
 // retail 825B8F30 - PROVISIONAL name
 void cGlobalLight::SetIntensity(float fScale)
 {
@@ -739,8 +780,116 @@ void Dtor_825B9948(void* pThisV)
 // retail 825BA280 PROVISIONAL name: releases the light object at *ppLight back to the pool chosen by the light definition's type
 // (+0x10C: 1 = 8259FE18 slot release, 2 = pool 8310D940 (0x80-byte items), 3 = pool 8310BD30 (0xE0-byte items, swap-with-last)); the first argument is unused.
 extern void sub_8259FE18(void* pSlot);                  // retail 8259FE18, declared only
-extern void sub_825F83C8(void* pDst, void* pSrc);       // retail 825F83C8 (pool item move)
-extern void sub_825F4A98(void* pPool, void* ppItem);    // retail 825F4A98 (pool item release)
+// Pool item layouts (PROVISIONAL names): +0x60 is the owner back-pointer.
+struct sFourWords { int n[4]; };
+struct sPoolLight80
+{
+    char m_Unknown00[0x10];
+    int m_n10, m_n14;
+    char m_Unknown18[8];
+    XMMATRIX m_Matrix;      // +0x20
+    void** m_ppOwner;       // +0x60
+    char m_Unknown64[0xC];
+    int m_n70, m_n74, m_n78;
+    float m_f7C;
+};
+struct sPoolLightE0
+{
+    char m_Unknown00[0x10];
+    int m_n10, m_n14;
+    char m_Unknown18[8];
+    XMMATRIX m_Matrix;      // +0x20
+    int m_n60;              // +0x60 (owner back-pointer)
+    char m_Unknown64[0xC];
+    float m_f70, m_f74;
+    char m_Unknown78[8];
+    XMVECTOR m_v80, m_v90;
+    float m_fA0;
+    char m_UnknownA4[0xC];
+    XMVECTOR m_vB0;
+    sFourWords m_C0, m_D0;
+};
+typedef char chk_sPoolLightE0[sizeof(sPoolLightE0) == 0xE0 ? 1 : -1];
+typedef char chk_sPoolLight80[sizeof(sPoolLight80) == 0x80 ? 1 : -1];
+
+// retail 825F83C8: pool item move.
+void cGlobalLightManager_CopyPoolLight_825F83C8(void* pDst, void* pSrc)
+{
+    sPoolLightE0& dst = *static_cast<sPoolLightE0*>(pDst);
+    const sPoolLightE0& src = *static_cast<const sPoolLightE0*>(pSrc);
+    dst.m_n10 = src.m_n10;
+    dst.m_n14 = src.m_n14;
+    dst.m_Matrix = src.m_Matrix;
+    dst.m_n60 = src.m_n60;
+    dst.m_f70 = src.m_f70;
+    dst.m_f74 = src.m_f74;
+    dst.m_v80 = src.m_v80;
+    dst.m_v90 = src.m_v90;
+    dst.m_fA0 = src.m_fA0;
+    dst.m_vB0 = src.m_vB0;
+    dst.m_C0 = src.m_C0;
+    dst.m_D0 = src.m_D0;
+}
+
+// retail 825F4A98: releases *ppItem from the 0x80-byte pool (count at +0, items from +0x10), moving the last item
+// into the freed slot.
+bool cGlobalLightManager_ReleasePoolLight_825F4A98(void* pPool, void* ppItem)
+{
+    char** ppLight = static_cast<char**>(ppItem);
+    if (*ppLight == 0)
+        return false;
+    char* pBase = static_cast<char*>(pPool);
+    unsigned int nIndex = static_cast<unsigned int>(*ppLight - pBase - 0x10) >> 7;
+    *ppLight = 0;
+    int nLast = *reinterpret_cast<int*>(pBase) - 1;
+    *reinterpret_cast<int*>(pBase) = nLast;
+    if (static_cast<int>(nIndex) != nLast)
+    {
+        sPoolLight80* pItems = reinterpret_cast<sPoolLight80*>(pBase + 0x10);
+        sPoolLight80& src = pItems[nLast];
+        sPoolLight80& dst = pItems[nIndex];
+        void** ppOwner = src.m_ppOwner;
+        dst.m_n10 = src.m_n10;
+        dst.m_n14 = src.m_n14;
+        dst.m_Matrix = src.m_Matrix;
+        dst.m_ppOwner = src.m_ppOwner;
+        dst.m_n70 = src.m_n70;
+        dst.m_n74 = src.m_n74;
+        dst.m_n78 = src.m_n78;
+        dst.m_f7C = src.m_f7C;
+        *ppOwner = &dst;
+    }
+    return true;
+}
+// retail 825F4BA0 - PROVISIONAL name: the same release for the 0x80-byte pool at 83173250 (first argument unused;
+// only +0x10, +0x14, the matrix, owner and +0x70/+0x74 move).
+extern char g_aLightPool_83173250[];
+bool cGlobalLightManager_ReleasePoolLight_825F4BA0(void* pUnused, void* ppItem)
+{
+    char** ppLight = static_cast<char**>(ppItem);
+    if (*ppLight == 0)
+        return false;
+    char* pBase = g_aLightPool_83173250;
+    unsigned int nIndex = static_cast<unsigned int>(*ppLight - pBase - 0x10) >> 7;
+    *ppLight = 0;
+    int nLast = *reinterpret_cast<int*>(pBase) - 1;
+    *reinterpret_cast<int*>(pBase) = nLast;
+    if (static_cast<int>(nIndex) != nLast)
+    {
+        sPoolLight80* pItems = reinterpret_cast<sPoolLight80*>(pBase + 0x10);
+        sPoolLight80& src = pItems[nLast];
+        sPoolLight80& dst = pItems[nIndex];
+        void** ppOwner = src.m_ppOwner;
+        dst.m_n10 = src.m_n10;
+        dst.m_n14 = src.m_n14;
+        dst.m_Matrix = src.m_Matrix;
+        dst.m_ppOwner = src.m_ppOwner;
+        *reinterpret_cast<float*>(&dst.m_n70) = *reinterpret_cast<float*>(&src.m_n70);
+        *reinterpret_cast<float*>(&dst.m_n74) = *reinterpret_cast<float*>(&src.m_n74);
+        *ppOwner = &dst;
+    }
+    return true;
+}
 extern char g_aLightPool_8310BD30[];                    // retail 8310BD30: +0 count, +0x10 items (stride 0xE0), +0x70 owner back-pointers
 extern char g_aLightPool_8310D940[];                    // retail 8310D940
 
@@ -753,7 +902,7 @@ void cGlobalLightManager_FreeLight_825BA280(void* pUnused, void** ppLight, char*
     }
     else if (nType == 2)
     {
-        sub_825F4A98(g_aLightPool_8310D940, ppLight);
+        cGlobalLightManager_ReleasePoolLight_825F4A98(g_aLightPool_8310D940, ppLight);
     }
     else if (nType == 3)
     {
@@ -769,7 +918,7 @@ void cGlobalLightManager_FreeLight_825BA280(void* pUnused, void** ppLight, char*
             {
                 char* pDst = pPool + 0x10 + nIndex * 0xE0;
                 void** pOwner = *(void***)(pPool + 0x70 + nLast * 0xE0);
-                sub_825F83C8(pDst, pPool + 0x10 + nLast * 0xE0);
+                cGlobalLightManager_CopyPoolLight_825F83C8(pDst, pPool + 0x10 + nLast * 0xE0);
                 *pOwner = pDst;
             }
         }

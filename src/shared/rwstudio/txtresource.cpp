@@ -1,5 +1,6 @@
 // \Rtw\Depts\Prog\Libraries\Shared\RWStudio\game_framework\source\framework\toolkits\txtresource\txtresource.cpp
 #include "rwlegacy/src/plcore/bastream.h"
+#include <string.h>
 
 extern void* sub_82380E50(unsigned nSize, int a, int nType, int b, int c, const char* pFile, int nLine); // FunMalloc
 
@@ -18,4 +19,10 @@ void* TxtResource_ReadBuffer(int, int, int, int, RwStream* pStream, unsigned int
     }
     *pOutSize = nSize;
     return pBuf;
+}
+
+// PROVISIONAL: accepts the TEXT and BIN resource types (same vtable 820C78F4 as the reader). retail 8254C4E8
+bool TxtResource_IsHandled(int, const char* pType)
+{
+    return strcmp(pType, "TEXT") == 0 || strcmp(pType, "BIN") == 0;
 }

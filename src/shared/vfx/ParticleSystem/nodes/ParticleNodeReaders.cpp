@@ -1065,13 +1065,13 @@ void* ParticleNode_Slot28_825F7F50(void* pThis, void* pArg, void* pMem)
 
 // retail 825F1E88 (vtable 820DB12C slot 19) - PROVISIONAL name: scalar deleting destructor; returns the node's
 // pooled item (this+0x18) to the pool at 8310D940 and restores the base vtable
-extern void sub_825F4A98(void* pPool, void* ppItem);
+extern bool cGlobalLightManager_ReleasePoolLight_825F4A98(void* pPool, void* ppItem);
 extern char g_aLightPool_8310D940[];
 void* ParticleNode_Slot19_825F1E88(void* pThis, unsigned nFlags)
 {
     char* p = (char*)pThis;
     *(char**)p = Vtbl_820DB178;
-    sub_825F4A98(g_aLightPool_8310D940, p + 0x18);
+    cGlobalLightManager_ReleasePoolLight_825F4A98(g_aLightPool_8310D940, p + 0x18);
     *(char**)p = Vtbl_820D9E08;
     if (nFlags & 1)
     {

@@ -1112,3 +1112,42 @@ void* HUD_cMap_FindNearestTarget_823EE0B8(char* pThis)
     }
     return pBest;
 }
+
+// retail 823EBB28 (PROVISIONAL name; vtable 820A8500 slot 15): as 823EA600, for a value passed in; also keeps the
+// value at +0xA0 and +0x38C when it is above 0.2.
+void HUD_cMap_Slot15_823EBB28(char* pThis, float f)
+{
+    pThis[0x21C] = 1;
+    float fSize = (f + 0.5f) * 24.0f;
+    *(float*)(pThis + 0x220) = fSize;
+    *(float*)(pThis + 0x224) = fSize;
+    float fOff = f * (f < 1.0f ? -12.0f : 12.0f) + 6.0f;
+    *(float*)(pThis + 0x1F8) = fOff;
+    *(float*)(pThis + 0x1FC) = fOff;
+    if (f > 0.2f)
+    {
+        *(float*)(pThis + 0xA0) = f;
+        *(float*)(pThis + 0x38C) = f;
+    }
+}
+
+// retail 823EBBA0 (PROVISIONAL name; vtable 820A8500 slot 10): refreshes through 823E9C30 and, while +0x358 is set,
+// posts HUD message 0x16 (+0x374 clear) or 0x15.
+bool HUD_cMap_Slot10_823EBBA0(char* pThis)
+{
+    bool bResult = sub_823E9C30(pThis);
+    if (pThis[0x358])
+    {
+        if (!*(int*)(pThis + 0x374))
+        {
+            sHudMessage message = { 0x16, 0 };
+            g_pHud_82DE40A8->PostMessage(message);
+        }
+        else
+        {
+            sHudMessage message = { 0x15, 0 };
+            g_pHud_82DE40A8->PostMessage(message);
+        }
+    }
+    return bResult;
+}

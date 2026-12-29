@@ -167,3 +167,77 @@ float cFollowPatrolAgent_ProjectOnSegment_8218F610(void* pThis, const XMVECTOR* 
     XMVECTOR vDot = XMVector3Dot(vRel, vDir);
     return fInv * vDot.x;
 }
+
+#include "ai/cCharacterEntityIF.h"
+
+extern void sub_82190908(char* pThis);
+
+typedef XMVECTOR* (*tGetPos)(XMVECTOR*, void*);
+typedef void (*tSetDest)(void*, const XMVECTOR*, int, int);
+
+__forceinline void PatrolPoint(XMVECTOR& v, const char* pNode)
+{
+    v.x = *(const float*)(pNode + 0xC);
+    v.y = *(const float*)(pNode + 0x10);
+    v.z = *(const float*)(pNode + 0x14);
+}
+
+// retail 8218F2C0 (vtable 8207D970 slot 7) - PROVISIONAL name: keeps level with the followed entity on the patrol
+// route: aims ahead on the current segment and sets the speed from the distance left.
+void cFollowPatrolAgent_Slot7_8218F2C0(char* pThis)
+{
+    char* pRoute = *(char**)(pThis + 0xEC);
+    if (pRoute && *(char**)(pThis + 0xDC) && *(char**)(pThis + 0xDC) - 0x20)
+    {
+        char* pEntity = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pVehicle = *(char**)(pEntity + 0x124) ? *(char**)(pEntity + 0x124) - 0x20 : 0;
+        XMVECTOR vAim = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+        float fSpeed;
+        if (*(int*)(pThis + 0xF4) >= 0)
+        {
+            char* pTarget = *(char**)(pThis + 0xDC) ? *(char**)(pThis + 0xDC) - 0x20 : 0;
+            char* pSegments = *(char**)(pRoute + 0x54);
+            XMVECTOR vFrom, vTo, vPos;
+            PatrolPoint(vTo, pSegments + *(int*)(pThis + 0xF4) * 0x5C);
+            PatrolPoint(vFrom, pSegments + *(int*)(pThis + 0xF8) * 0x5C);
+            XMVECTOR* pPos = (*(tGetPos**)pTarget)[0xB8 / 4](&vPos, pTarget);
+            float fTargetAt = cFollowPatrolAgent_ProjectOnSegment_8218F610(pThis, pPos, &vTo, &vFrom);
+
+            pSegments = *(char**)(*(char**)(pThis + 0xEC) + 0x54);
+            int nSub = *(int*)(pThis + 0xFC);
+            PatrolPoint(vFrom, *(char**)(pSegments + *(int*)(pThis + 0xF4) * 0x5C + 0x50) + nSub * 0x54);
+            PatrolPoint(vTo, *(char**)(pSegments + *(int*)(pThis + 0xF8) * 0x5C + 0x50) + nSub * 0x54);
+            pPos = (*(tGetPos**)pEntity)[0xB8 / 4](&vPos, pEntity);
+            float fSelfAt = cFollowPatrolAgent_ProjectOnSegment_8218F610(pThis, pPos, &vFrom, &vTo);
+
+            if (fTargetAt > fSelfAt)
+            {
+                XMVECTOR vGoal = XMVectorMultiplyAdd(XMVectorSubtract(vTo, vFrom), XMVectorReplicate(fTargetAt), vFrom);
+                vAim = vGoal;
+                (*(tSetDest**)pThis)[0x40 / 4](pThis, &vAim, 0, 0);
+                pPos = (*(tGetPos**)pEntity)[0xB8 / 4](&vPos, pEntity);
+                float fMax = *(float*)(*(char**)(pVehicle + 0x4D0) + 0x110) - 0.1f;
+                XMVECTOR vLeft = XMVectorSubtract(vAim, *pPos);
+                float fWanted = __fsqrts(XMVector3Dot(vLeft, vLeft).x) * *(float*)(pThis + 0xF0);
+                if (fWanted > fMax)
+                    fSpeed = fMax;
+                else
+                    fSpeed = fWanted < 0.0f ? 0.0f : fWanted;
+            }
+            else
+                fSpeed = 0.0f;
+        }
+        else
+        {
+            char* pSegments = *(char**)(pRoute + 0x54);
+            XMVECTOR vGoal;
+            PatrolPoint(vGoal, *(char**)(pSegments + *(int*)(pThis + 0xF8) * 0x5C + 0x50) +
+                                   *(int*)(pThis + 0xFC) * 0x54);
+            vAim = vGoal;
+            (*(tSetDest**)pThis)[0x40 / 4](pThis, &vAim, 0, 0);
+            fSpeed = *(float*)(*(char**)(pVehicle + 0x4D0) + 0x110) - 0.1f;
+        }
+        ((cCharacterEntityIF*)pEntity)->SetMovementSpeed(fSpeed);
+    }
+    sub_82190908(pThis);
+}

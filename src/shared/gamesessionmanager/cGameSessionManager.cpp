@@ -1196,7 +1196,29 @@ void* cGameSessionManager_Slot0_823C6718(char* pThis, unsigned int nFlags)
 extern int* CWNet_SelectAndOpen_82462678(int* pResult, int nUnused, unsigned int nIndex);
 extern int* CWNet_ResolveAndOpen_82462848(int* pResult, int nUnused1, int nUnused2, char* pA, char* pB);
 extern void sub_8245F998(int* pResult, char* pNet);             // retail 8245F998
-extern void sub_8245F8E8(int* pResult, char* pNet, bool bFlag); // retail 8245F8E8
+extern char Vtbl_820E5958[];                        // retail 820E5958 (cReplayIndentedOuptut vtable)
+extern const wchar_t g_w820AD328[];                 // retail 820AD328 (L"CONNEC..." replay line format)
+extern bool sub_825379E0(void* pWriter, const wchar_t* pFmt, ...); // retail 825379E0 (text replay writer)
+extern void sub_82537280(void* pWriter, bool* pFlag, int nCount);  // retail 82537280 (binary replay writer)
+
+// retail 8245F8E8 - PROVISIONAL name: static helper of the session calls; records the connect flag in the replay stream.
+static void sub_8245F8E8(int* pResult, char* pNet, bool bFlag)
+{
+    struct { int nStream; int nOwner; } binary;
+    struct { char* pVtbl; int n4; int nOwner; int nStream; } text;
+    int nStream = *(int*)(pNet + 4);
+    text.nStream = nStream;
+    binary.nStream = nStream;
+    text.pVtbl = Vtbl_820E5958;
+    text.nOwner = *(int*)((char*)g_pUnknown82DE3F94 + 0x18);
+    binary.nOwner = *(int*)((char*)g_pUnknown82DE3F94 + 0x20);
+    text.n4 = 0;
+    if (g_n82DE3F90 == 3)
+        sub_825379E0(&text, g_w820AD328, bFlag);
+    else
+        sub_82537280(&binary, &bFlag, 1);
+    *pResult = g_n8308C334;
+}
 extern void sub_8245F520(int* pResult, char* pNet);             // retail 8245F520
 
 // retail 8245F7C8: PROVISIONAL name; opens (by resolved id or by index) the session for the network block.

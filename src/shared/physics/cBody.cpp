@@ -756,3 +756,115 @@ void cBody_ForwardContact_8248D060(char* pThis, char** pEvent)
     typedef void (*tContact)(void*, void*, char*);
     (*(tContact**)pOwner)[0x22C / 4](pOwner, pOther, pEvent[3]);
 }
+
+// retail 82482AE8 (PROVISIONAL free-function form; shared vtable slot 154): copies the two points of the box at
+// (+0x98)+0x50 into pOut as two vectors with w = 0
+void sub_82482AE8(void* pThis, void* pOut)
+{
+    const float* pBox = (const float*)(*(char**)((char*)pThis + 0x98) + 0x50);
+    float afBox[8] = { pBox[0], pBox[1], pBox[2], 0.0f, pBox[4], pBox[5], pBox[6], 0.0f };
+    *(__vector4*)pOut = *(const __vector4*)afBox;
+    *(__vector4*)((char*)pOut + 0x10) = *(const __vector4*)(afBox + 4);
+}
+
+extern const float Glob_82BA1CCC;                                      // retail 82BA1CCC
+extern void hkMeshShape_Ctor_829587C0(void* pThis, float fRadius, int nBits); // retail 829587C0
+
+// retail 8247EE90 (PROVISIONAL name): constructor of the mesh shape with vtable 820B4A1C
+void* cBody_MeshShapeCtor_8247EE90(char* p)
+{
+    hkMeshShape_Ctor_829587C0(p, Glob_82BA1CCC, 0xC);
+    *reinterpret_cast<char**>(p) = Vtbl_820B4A1C;
+    for (int i = 0; i < 8; i++)
+        *reinterpret_cast<float*>(p + 0x40 + i * 4) = 4294967296.0f;
+    *reinterpret_cast<unsigned char*>(p + 0x60) = 0;
+    return p;
+}
+
+extern int Linear_8247ECF0(int pState);                                  // retail 8247ECF0 (state block constructor)
+extern void sub_82982A88(void* pThis, const void* pSrc, int nType);      // retail 82982A88 (Havok base constructor)
+extern void sub_82493900(char* pState, const char* pSrc);               // retail 82493900
+extern float g_afVec8306F480[4];                                        // retail 8306F480
+extern float g_afVec8309D6B0[4];                                        // retail 8309D6B0
+
+// retail 82493670 (PROVISIONAL name): constructs the body with vtable 820B4A14 from a description block
+void* cBody_Ctor_82493670(char* p, const char* pDesc)
+{
+    sub_82982A88(p, pDesc, 0x7595);
+    char* pState = p + 0x2B0;
+    *reinterpret_cast<char**>(p) = Vtbl_820B4A14;
+    Linear_8247ECF0(reinterpret_cast<int>(pState));
+    *reinterpret_cast<int*>(p + 0x380) = 0;
+    g_n82DE3EFC = g_n82DE3EFC + 1;
+    *reinterpret_cast<float*>(p + 0x384) = g_afUnknown82C626B0[4];
+    *reinterpret_cast<int*>(p + 0x388) = 0;
+    float* pBounds = reinterpret_cast<float*>(p + 0x390);
+    for (int i = 0; i < 8; i++)
+        pBounds[i] = 4294967296.0f;
+    *reinterpret_cast<float*>(p + 0x3B0) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x3B4) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x3B8) = 0.0f;
+    sub_82493900(pState, pDesc);
+    pState[0xA0] = pDesc[0xA0];
+    *reinterpret_cast<int*>(pState + 0xA4) = *reinterpret_cast<const int*>(pDesc + 0xA4);
+    *reinterpret_cast<float*>(pState + 0xA8) = *reinterpret_cast<const float*>(pDesc + 0xA8);
+    *reinterpret_cast<float*>(pState + 0xAC) = *reinterpret_cast<const float*>(pDesc + 0xAC);
+    *reinterpret_cast<float*>(pState + 0xB0) = *reinterpret_cast<const float*>(pDesc + 0xB0);
+    *reinterpret_cast<float*>(pState + 0xB4) = *reinterpret_cast<const float*>(pDesc + 0xB4);
+    for (int j = 0; j < 9; j++)
+        pState[0xB8 + j] = pDesc[0xB8 + j];
+
+    const float* pMin = reinterpret_cast<const float*>(pDesc + 0x30);
+    const float* pMax = reinterpret_cast<const float*>(pDesc + 0x40);
+    float* pCentre = reinterpret_cast<float*>(p + 0x3B0);
+    for (int k = 0; k < 4; k++)
+        pCentre[k] = g_afVec8306F480[k];
+    *reinterpret_cast<float*>(p + 0x3C0) = 100000.0f;
+    float fX = pMax[0] - pMin[0];
+    float fY = pMax[1] - pMin[1];
+    float fZ = pMax[2] - pMin[2];
+    for (int m = 0; m < 3; m++)
+        pCentre[m] = pMin[m] + (pMax[m] - pMin[m]) * 0.5f;
+    float fSmallest = fX > fY ? fY : fX;
+    if (fSmallest > fZ)
+        fSmallest = fZ;
+    *reinterpret_cast<float*>(p + 0x3C0) = fSmallest * 0.5f;
+    for (int n = 0; n < 4; n++)
+        pBounds[n] = pMin[n] + g_afVec8309D6B0[n];
+    for (int q = 0; q < 4; q++)
+        pBounds[4 + q] = pMax[q] - g_afVec8309D6B0[q];
+    return p;
+}
+
+// retail 82493900 (PROVISIONAL name): member-wise copy of the body state block
+void sub_82493900(char* pDst, const char* pSrc)
+{
+    *reinterpret_cast<unsigned short*>(pDst + 0x4) = *reinterpret_cast<const unsigned short*>(pSrc + 0x4);
+    *reinterpret_cast<unsigned short*>(pDst + 0x6) = *reinterpret_cast<const unsigned short*>(pSrc + 0x6);
+    memcpy(pDst + 0x10, pSrc + 0x10, 16);
+    *reinterpret_cast<int*>(pDst + 0x20) = *reinterpret_cast<const int*>(pSrc + 0x20);
+    *reinterpret_cast<float*>(pDst + 0x24) = *reinterpret_cast<const float*>(pSrc + 0x24);
+    *reinterpret_cast<char*>(pDst + 0x28) = *reinterpret_cast<const char*>(pSrc + 0x28);
+    memcpy(pDst + 0x30, pSrc + 0x30, 16);
+    memcpy(pDst + 0x40, pSrc + 0x40, 16);
+    *reinterpret_cast<float*>(pDst + 0x50) = *reinterpret_cast<const float*>(pSrc + 0x50);
+    *reinterpret_cast<int*>(pDst + 0x54) = *reinterpret_cast<const int*>(pSrc + 0x54);
+    *reinterpret_cast<float*>(pDst + 0x58) = *reinterpret_cast<const float*>(pSrc + 0x58);
+    *reinterpret_cast<float*>(pDst + 0x5C) = *reinterpret_cast<const float*>(pSrc + 0x5C);
+    *reinterpret_cast<int*>(pDst + 0x60) = *reinterpret_cast<const int*>(pSrc + 0x60);
+    *reinterpret_cast<int*>(pDst + 0x64) = *reinterpret_cast<const int*>(pSrc + 0x64);
+    *reinterpret_cast<char*>(pDst + 0x68) = *reinterpret_cast<const char*>(pSrc + 0x68);
+    *reinterpret_cast<float*>(pDst + 0x6C) = *reinterpret_cast<const float*>(pSrc + 0x6C);
+    *reinterpret_cast<float*>(pDst + 0x70) = *reinterpret_cast<const float*>(pSrc + 0x70);
+    *reinterpret_cast<int*>(pDst + 0x74) = *reinterpret_cast<const int*>(pSrc + 0x74);
+    *reinterpret_cast<int*>(pDst + 0x78) = *reinterpret_cast<const int*>(pSrc + 0x78);
+    *reinterpret_cast<float*>(pDst + 0x7C) = *reinterpret_cast<const float*>(pSrc + 0x7C);
+    *reinterpret_cast<int*>(pDst + 0x80) = *reinterpret_cast<const int*>(pSrc + 0x80);
+    *reinterpret_cast<float*>(pDst + 0x84) = *reinterpret_cast<const float*>(pSrc + 0x84);
+    *reinterpret_cast<float*>(pDst + 0x88) = *reinterpret_cast<const float*>(pSrc + 0x88);
+    *reinterpret_cast<char*>(pDst + 0x8C) = *reinterpret_cast<const char*>(pSrc + 0x8C);
+    *reinterpret_cast<float*>(pDst + 0x90) = *reinterpret_cast<const float*>(pSrc + 0x90);
+    *reinterpret_cast<char*>(pDst + 0x94) = *reinterpret_cast<const char*>(pSrc + 0x94);
+    *reinterpret_cast<char*>(pDst + 0x95) = *reinterpret_cast<const char*>(pSrc + 0x95);
+    *reinterpret_cast<char*>(pDst + 0x96) = *reinterpret_cast<const char*>(pSrc + 0x96);
+}

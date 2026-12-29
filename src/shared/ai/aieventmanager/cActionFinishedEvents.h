@@ -56,6 +56,28 @@ public:
     bool m_bFlag;       // +0x44
 };
 
+// AIE_STORE_ITEM_FINISHED, vtable 8207E390.
+class cStoreItemFinishedEvent : public cAIEvent
+{
+public:
+    // inlined at the only post site (PROVISIONAL)
+    cStoreItemFinishedEvent(cScriptHost* pSource, bool bFlag) : cAIEvent(AIE_STORE_ITEM_FINISHED, pSource)
+    {
+        const char* pObject = pSource != 0 ? (const char*)pSource - 0x20 : 0;
+        m_nActionState = *(int*)(*(char**)(pObject + 0x9D8) + 0x94);
+        m_bFlag = bFlag;
+    }
+
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
+
+    // PROVISIONAL name. Declared only.
+    static cScriptTypeRegistration ms_ScriptTypeRegistration;
+
+    int m_nActionState; // +0x40
+    bool m_bFlag;       // +0x44
+};
+
 // AIE_EQUIP_ITEM_FINISHED, vtable 8207E36C.
 class cEquipItemFinishedEvent : public cAIEvent
 {
@@ -86,6 +108,22 @@ public:
     virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD018 PROVISIONAL name. Declared only.
+    static cScriptTypeRegistration ms_ScriptTypeRegistration;
+
+    int m_nActionState; // +0x40
+    bool m_bFlag;       // +0x44
+};
+
+// AIE_PICKUP_FINISHED (ctor retail 8218A488).
+class cPickUpFinishedEvent : public cAIEvent
+{
+public:
+    cPickUpFinishedEvent(cScriptHost* pSource, bool bFlag); // retail 8218A488
+
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
+
+    // PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
 
     int m_nActionState; // +0x40

@@ -184,3 +184,54 @@ void cReloadAgent_PickRandom_8219A318(char* pThis)
     *(unsigned int*)(pG + 0x23C) = nSeed;
     *(float*)(pThis + 0x7C) = (float)((nSeed >> 16) & 0x7FFF) * g_f820EDE04;
 }
+
+extern void sub_8218DCD8(char* pThis);      // retail 8218DCD8, declared only
+extern float sub_8254C568();                 // retail 8254C568 (frame delta time), declared only
+extern float g_afReload_82BAB350[];          // retail 82BAB350 (tuning values)
+
+// retail 8219A370 - PROVISIONAL name: per-update: counts down +0x7C, then either publishes code 0xB or posts
+// cReloadFinishedEvent and sets done flag +0x78 when the weapon can no longer be used.
+void cReloadAgent_Update_8219A370(char* pThis)
+{
+    sub_8218DCD8(pThis);
+    if (pThis[0x78] != 0)
+        return;
+    float fTime = *(float*)(pThis + 0x7C);
+    if (fTime > g_afReload_82BAB350[0x10 / 4])
+    {
+        *(float*)(pThis + 0x7C) = fTime - sub_8254C568();
+        return;
+    }
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pVeh = *(char**)(pBrain + 0x124);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    char* pWeapon = *(char**)(pVeh + 0x18A0);
+    if (pWeapon != 0 &&
+        ((char(*)(void*, void*))VSLOT(pWeapon + 0x34, 4))(pWeapon + 0x34, g_pClass_8306BC78) != 0 &&
+        ((char(*)(void*))VSLOT(pWeapon, 0x4F4))(pWeapon) != 0 &&
+        sub_822B7408(pBrain) != 0)
+    {
+        char* pVeh1 = *(char**)(pBrain + 0x124);
+        pVeh1 = pVeh1 ? pVeh1 - 0x20 : 0;
+        char* pVeh2 = *(char**)(pBrain + 0x124);
+        pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+        if ((((unsigned char)pVeh2[0x18C4] >> 5 & 1 ^ 1) & ((unsigned char)pVeh1[0x1550] >> 4 & 1 ^ 1)) != 0)
+        {
+            char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC);
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 0xB;
+            pComp[4] = 1;
+        }
+        return;
+    }
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+        if (pEvt)
+            sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+        sub_82140A40(pMgr, pEvt);
+    }
+    pThis[0x78] = 1;
+}
+

@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cPedestrianWanderAgent.cpp (part)
+#include <vector>
 extern char* g_pUnknown82DE2368;     // retail 82DE2368 (cAiManager instance)
 extern float g_f82BAB364;            // retail 82BAB364
 extern void sub_82190688(void* pThis); // retail 82190688 (cMoveAgent common init)
@@ -116,6 +117,58 @@ Done:
 }
 
 
+extern unsigned sub_82186A98(char* pNode);                 // retail 82186A98, declared only
+extern int* sub_82186C88(char* pNode, unsigned nIndex);    // retail 82186C88 (link: {index, node})
+
+// retail 82198268 - PROVISIONAL name: picks a random link of pNode (up to 10 candidates), skipping already visited, flagged and type-2 ones
+int* AI_cPedestrianWanderAgent_PickLink_82198268(char* pThis, char* pNode, bool bFlaggedOnly, bool bAllowType2, bool bIgnoreVisited)
+{
+    unsigned n = 0;
+    unsigned nCount = sub_82186A98(pNode);
+    if (nCount != 0)
+    {
+        int* apLinks[10];
+        unsigned i = 0;
+        do
+        {
+            if (n >= 10)
+                break;
+            int* pLink = sub_82186C88(pNode, i);
+            bool bSkip = false;
+            if (!bIgnoreVisited)
+            {
+                char* pObj = (char*)pLink[1];
+                int nId = *(int*)(*(char**)(pObj + 0x18) + (*(int**)(pObj + 0x3C))[pLink[0]] * 20);
+                int* pIt = *(int**)(pThis + 0xD4);
+                int* pEnd = *(int**)(pThis + 0xD8);
+                while (pIt != pEnd && *pIt != nId)
+                    pIt++;
+                bSkip = pIt != pEnd;
+            }
+            if (!bSkip)
+            {
+                char* pTable = *(char**)(pThis + 0xE0);
+                int* pBegin = *(int**)(pTable + 0x1C);
+                char* pInfo = (pBegin && (unsigned)pLink[0] < (unsigned)(*(int**)(pTable + 0x20) - pBegin)) ? (char*)pBegin[pLink[0]] : 0;
+                unsigned nFlags = *(unsigned*)(pInfo + 4);   // ORIGINAL BUG: pInfo is dereferenced when the index is out of range
+                if (((nFlags & 0x10) || !bFlaggedOnly) && (bAllowType2 || (nFlags & 0xF) != 2))
+                    apLinks[n++] = pLink;
+            }
+            i++;
+        } while (i < nCount);
+        if (n != 0)
+        {
+            char* pMgr = g_pUnknown82DE2368;
+            unsigned nSeed = *(unsigned*)(pMgr + 0x23C);
+            *(int*)(pMgr + 0x240) = 0;
+            nSeed = nSeed * 0x41C64E6D + 0x3039;
+            *(unsigned*)(pMgr + 0x23C) = nSeed;
+            return apLinks[((nSeed >> 16) & 0x7FFF) % n];
+        }
+    }
+    return 0;
+}
+
 // retail 821992F8 - PROVISIONAL name: returns the brain's +0xB9C flag when +0x158 is set, brain+0xA89 is clear and the brain is a cAiPlayer; else 0.
 char AI_cPedestrianWanderAgent_GetPlayerFlag_821992F8(char* pThis)
 {
@@ -170,6 +223,73 @@ void AI_cPedestrianWanderAgent_SetTargetNode_82198750(char* pThis, char* pNode)
     Fun_Runtime::Vec3 vDest = Fun_Runtime::Vec3(*(float*)(pNode + 4), *(float*)(pNode + 8), *(float*)(pNode + 0xC)) + *(Fun_Runtime::Vec3*)(pThis + 0x140);
     ((VFuncSetDest)VSLOT(pThis, 0x40))(pThis, (float*)&vDest, 1, 0);
 }
+
+// retail 82197908 - PROVISIONAL name: vtable 8207DED8 slot17. Rebuilds the short wander path from the +0x130 block, then retargets.
+void AI_cPedestrianWanderAgent_Repath_82197908(char* pThis, bool bForce)
+{
+    if (!bForce && *(unsigned int*)(pThis + 0x150) < 2 && *(char**)(pThis + 0x120) != 0)
+    {
+        if (++*(unsigned int*)(pThis + 0x150) != 1)
+        {
+            AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, *(char**)(pThis + 0x120));
+            sub_82198598(pThis, 0);
+            return;
+        }
+        std::vector<int>& path = *(std::vector<int>*)(pThis + 0xD0);
+        path.clear();
+        char* pBlock = *(char**)(pThis + 0x130);
+        if (*(unsigned int*)(pBlock + 8) == 0 || *(unsigned int*)(pBlock + 0x1C) == 0)
+            return;
+        unsigned int nIndex = *(unsigned int*)(*(char**)(pThis + 0x68) + 0x138);
+        if (nIndex > *(unsigned int*)(pBlock + 8) || nIndex > *(unsigned int*)(pBlock + 0x1C))
+            return;
+        int nNode = (*(int**)(pBlock + 0xC))[nIndex];
+        if (nNode == -1)
+            return;
+        path.push_back(nNode);
+
+        unsigned int nNext = *(unsigned int*)(*(char**)(pThis + 0x68) + 0x138) + 1;
+        pBlock = *(char**)(pThis + 0x130);
+        if (nNext <= *(unsigned int*)(pBlock + 8) && nNext <= *(unsigned int*)(pBlock + 0x1C))
+        {
+            nNode = (*(int**)(pBlock + 0xC))[*(unsigned int*)(*(char**)(pThis + 0x68) + 0x138) + 1];
+            if (nNode != -1)
+                path.push_back(nNode);
+        }
+
+        char* pTarget = 0;
+        pBlock = *(char**)(pThis + 0x130);
+        if (*(unsigned int*)(pBlock + 8) > 1 && *(unsigned int*)(pBlock + 0x1C) > 1)
+        {
+            nIndex = *(unsigned int*)(*(char**)(pThis + 0x68) + 0x138);
+            if (nIndex - 1 <= *(unsigned int*)(pBlock + 8) && nIndex - 1 <= *(unsigned int*)(pBlock + 0x1C))
+            {
+                nNode = (*(int**)(pBlock + 0xC))[nIndex - 1];
+                if (nNode != -1)
+                {
+                    char* pGraph = *(char**)(pThis + 0xA0);
+                    if ((unsigned int)nNode < *(unsigned int*)(pGraph + 0xC))
+                    {
+                        char* pEntry = *(char**)(pGraph + 0x18) + nNode * 20;
+                        if (*(int*)pEntry != -1)
+                            pTarget = pEntry;
+                    }
+                }
+            }
+        }
+        *(char**)(pThis + 0x120) = pTarget;
+        char bKeep = pThis[0x15A];
+        pThis[0x15A] = 0;
+        ((void (*)(char*))VSLOT(pThis, 0x5C))(pThis);
+        pThis[0x15A] = bKeep;
+        return;
+    }
+    *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = *(int*)(*(char**)(pThis + 0x68) + 0x134);
+    pThis[0x15C] = bForce;
+    pThis[0x9A] = 1;
+    ((void (*)(char*))VSLOT(pThis, 0x48))(pThis);
+}
+
 
 extern char* sub_82197BD0(char* pThis);              // retail 82197BD0 (picks the first node)
 extern char* sub_82198C20(char* pThis);                                  // retail 82198C20
@@ -581,4 +701,66 @@ void cPedestrianWanderAgent_Slot3_82196C88(char* pThis)
         dRest += (double)(__int64)*(unsigned char*)(pThis + anBytes[k]);
     *pCount = *pCount + 12;
     *pSum = dRest + *(float*)(pThis + 0x160) + (double)(__int64)*(unsigned*)(pThis + 0x150) + *pSum;
+}
+
+#include <new>
+#include "ai/aieventmanager/cPedestrianCrossingRedEvent.h"
+
+extern void sub_8219FF58(void* pList, const int* pValue);  // retail 8219FF58 (push_back)
+extern void* sub_82140960(void* pPool, int nSize);         // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);        // cAIEventManager::Post
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+
+static inline int* PedestrianRoute(char* pRoutes, unsigned int nRoute)
+{
+    int* pEntry = 0;
+    if (nRoute < *(unsigned int*)(pRoutes + 0x28))
+    {
+        int* pCandidate = (int*)(*(char**)(pRoutes + 0x34) + nRoute * 8);
+        if (*pCandidate != -1)
+            pEntry = pCandidate;
+    }
+    return pEntry;
+}
+
+// retail 82197170 - PROVISIONAL name: cPedestrianWander: starts route nRoute: targets its first node, queues both
+// of its end points and, when the crossing is closed, posts the crossing-red event.
+void cPedestrianWanderAgent_StartRoute_82197170(char* pThis, unsigned int nRoute)
+{
+    char* pRoutes = **(char***)(*(char**)(g_pUnknown82DE2368 + 0x158) + 0x50);
+    *(int*)(pThis + 0x128) = -1;
+
+    // ORIGINAL BUG: an out-of-range route gives a null entry that is still dereferenced.
+    int* pEntry = PedestrianRoute(pRoutes, nRoute);
+    char* pGraph = (char*)pEntry[1];
+    int nNode = (*(int**)(pGraph + 0x3C))[pEntry[0]];
+    AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, *(char**)(pGraph + 0x18) + nNode * 20);
+    sub_821987E0(pThis, PedestrianRoute(pRoutes, nRoute));
+
+    pEntry = PedestrianRoute(pRoutes, nRoute);
+    pGraph = (char*)pEntry[1];
+    int nValue = *(int*)(*(char**)(pGraph + 0x18) + (*(int**)(pGraph + 0x38))[pEntry[0]] * 20);
+    sub_8219FF58(pThis + 0xD0, &nValue);
+
+    pEntry = PedestrianRoute(pRoutes, nRoute);
+    pGraph = (char*)pEntry[1];
+    nValue = *(int*)(*(char**)(pGraph + 0x18) + (*(int**)(pGraph + 0x3C))[pEntry[0]] * 20);
+    sub_8219FF58(pThis + 0xD0, &nValue);
+
+    char* pNode = *(char**)(pThis + 0x124);
+    if (pNode && AI_cPedestrianWanderAgent_GetFlag155_82199268(pThis) && sub_82199380(pNode))
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        char* pEntity = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned int*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pMemory = sub_82140960(g_AIEventPool_82BACF90, 0x40);
+            cPedestrianCrossingRedEvent* pEvent = 0;
+            if (pMemory)
+                pEvent = ::new (pMemory) cPedestrianCrossingRedEvent((cScriptHost*)(pEntity ? pEntity + 0x20 : 0));
+            sub_82140A40(pMgr, pEvent);
+        }
+    }
+    *(char*)(pThis + 0x9A) = 1;
 }

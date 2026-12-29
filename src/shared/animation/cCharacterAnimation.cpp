@@ -1,4 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\animation\cCharacterAnimation.cpp (path from the retail assert string referenced by 82219370; part)
+#include <xtl.h>
+#include <xboxmath.h>
 #include "animation/cAnimActions.h"
 
 extern float g_f82070428;           // retail 82070428
@@ -55,7 +57,18 @@ extern void sub_82222AC8(void* pChan, int nId, float fA, void* pAnim, void* pEnt
 extern void sub_82219008(void* pAnim, int nZero, void* pChan, int nId, void* pEntry, float fBlend, int nVariant, int nZero2); // retail 82219008
 extern void sub_82219198(void* pAnim, int nFlag);                                  // retail 82219198
 extern void sub_8221BE08(void* pAnim, int nFlag, void* pTarget, int nUnknownA, int bUnknownC); // retail 8221BE08
-extern void sub_82215278(void* pChan, void* pTarget);                              // retail 82215278
+// retail 82215278 - PROVISIONAL name: sets or clears the channel's override transform (+0x60, flag +0xAD bit 7).
+void cCharacterAnimation_SetChannelTransform_82215278(void* pChan, void* pTarget)
+{
+    char* p = (char*)pChan;
+    if (pTarget)
+    {
+        *(XMMATRIX*)(p + 0x60) = *(const XMMATRIX*)pTarget;
+        p[0xAD] |= 0x80;
+    }
+    else
+        p[0xAD] &= 0x7F;
+}
 extern void sub_82249090(sAnimStackPair* pPair, int nFlag);                        // retail 82249090
 extern void sub_8236AE88(void* pObj);                                              // retail 8236AE88
 
@@ -83,7 +96,7 @@ bool cCharacterAnimation::Play(int nId, unsigned char nVariant, void* pTarget, i
     {
         void* pEntry = ((sAnimEntryTable*)m_pRates)->Find(0, nId);
         sub_82222AC8(p + 0xB0, nId, fBlend, this, pEntry, nVariant, 0, g_f820722DC);
-        sub_82215278(p + 0xB0, pTarget);
+        cCharacterAnimation_SetChannelTransform_82215278(p + 0xB0, pTarget);
         *reinterpret_cast<short*>(p + 0x2B8) = -1;
         *reinterpret_cast<unsigned char*>(p + 0x2BD) &= 0xDF;
         *reinterpret_cast<short*>(p + 0x208) = -1;
@@ -242,4 +255,35 @@ float cCharacterAnimation::Query8221AEA8(int nId)
     if (pSource == 0)
         return -g_Table_82BADF4C[5];
     return *reinterpret_cast<float*>(pSlot + 0x48) / *pSource;
+}
+
+// retail 8221A7A8 (PROVISIONAL name): the time of whichever of the four channels is playing nId, 0.0 when none is
+float cCharacterAnimation_GetChannelTime_8221A7A8(const char* p, int nId)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        if (*(const short*)(p + 0x158 + i * 0xB0) == nId)
+            return *(const float*)(p + 0xF8 + i * 0xB0);
+    }
+    return g_Table_82BADF4C[4];
+}
+
+// retail 8221A848 (PROVISIONAL name): the current channel's time (+0xFC when bAlternate, else +0xF8) as a fraction of its length,
+// clamped to [0, 1]; 1.0 when the channel is empty, 0.0 when it has no length.
+float cCharacterAnimation_GetNormalisedTime_8221A848(const char* p, bool bAlternate)
+{
+    int nChannel = (*(const short*)(p + 0x208) > -1 && *(const int*)(p + 0x4D0) != 2) ? 1 : 0;
+    const char* pChannel = p + nChannel * 0xB0;
+    if (*(const short*)(pChannel + 0x158) <= -1)
+        return g_Table_82BADF4C[5];
+    float fTime = bAlternate ? *(const float*)(pChannel + 0xFC) : *(const float*)(pChannel + 0xF8);
+    const float* pLength = *(const float* const*)(pChannel + 0xB0);
+    float fZero = g_Table_82BADF4C[4];
+    float fLength = pLength == 0 ? fZero : *pLength;
+    if (!(fLength > fZero))
+        return fZero;
+    float fFraction = fTime / fLength;
+    if (fFraction > g_Table_82BADF4C[5])
+        return g_Table_82BADF4C[5];
+    return fFraction < fZero ? fZero : fFraction;
 }

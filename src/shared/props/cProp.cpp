@@ -1718,3 +1718,35 @@ Fun_Runtime::RetVal cProp::Init(cObjectPrototypeUnknown* pPrototype)
     result.m_nCode = g_nUnknown830A5C0C;
     return result;
 }
+
+extern void sub_8213C980(void* pDst, void* pSrc);      // retail 8213C980 (64-byte matrix copy)
+extern char g_mtxIdentity_82C3E430[];                  // retail 82C3E430
+
+// retail 82522F30 (PROVISIONAL name): prop virtual (slot 286 of 820BFA88): finds the model slot named pName and
+// returns the translation, +0x20 and +0x10 rows of its instance matrix; returns false if the slot is not present.
+int cProp_GetSlotRows_82522F30(void* pThis, const wchar_t* pName, float* pOutPos, float* pOutUp, float* pOutDir)
+{
+    char* p = (char*)pThis;
+    float mtxTmp[16];
+    sub_8213C980(mtxTmp, g_mtxIdentity_82C3E430);
+    typedef void (*tfGetEntry)(void*, void*, int);
+    unsigned __int64 qUnused;
+    (*(tfGetEntry**)p)[0x38C / 4](&qUnused, p, *(int*)(p + 0x170)); // result unused
+    sSlotLookupResult found = cGameBase_FindSlotByName_82396F38(p, pName, *(char**)(p + 0x170));
+    if (!found.m_pData)
+        return 0;
+    char* pEntry = found.m_pData + g_nUnknown82DE2708 * 0x340;
+    int nRel = (int)found.m_nIndex - *(unsigned char*)(pEntry + 0x330);
+    if (nRel < 0 || nRel >= *(unsigned char*)(pEntry + 0x331))
+        return 0;
+    const __vector4* pMtx = (unsigned int)nRel < *(unsigned char*)(pEntry + 0x331)
+                                ? *(const __vector4**)(pEntry + 0xF0 + nRel * 4)
+                                : 0;
+    __vector4 vRow1 = pMtx[1];
+    __vector4 vRow2 = pMtx[2];
+    __vector4 vRow3 = pMtx[3];
+    *(__vector4*)pOutUp = vRow2;
+    *(__vector4*)pOutPos = vRow3;
+    *(__vector4*)pOutDir = vRow1;
+    return 1;
+}

@@ -1,4 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cPrompt.cpp (raw-offset pass; class not modelled)
+#include <xtl.h>
+#include <xboxmath.h>
 #include <string>
 #include "fundamental/Memory.h"
 #include "hud/base/HUD_cTimer.h"
@@ -24,7 +26,20 @@ extern float g_f820ED728; // retail 820ED728
 extern float g_f820ED8D0; // retail 820ED8D0
 extern float g_f820EE270; // retail 820EE270
 extern float g_f820EE26C; // retail 820EE26C
-extern float* sub_823F51C0(void* pOut, const void* pIn);
+extern float g_Unknown82C433A0[]; // retail 82C433A0 PROVISIONAL name: view-projection matrix
+extern void sub_823E20A8(XMVECTOR* pOut, const void* pMatrix, const XMVECTOR* pIn); // retail 823E20A8, declared only
+
+// retail 823F51C0 (PROVISIONAL name): projects a world position to the screen.
+float* HUD_cPrompt_ProjectToScreen_823F51C0(void* pOut, const void* pIn)
+{
+    XMVECTOR v = XMLoadFloat3(static_cast<const XMFLOAT3*>(pIn));
+    XMVECTOR vProjected;
+    sub_823E20A8(&vProjected, g_Unknown82C433A0, &v);
+    v = vProjected;
+    float* pResult = static_cast<float*>(pOut);
+    XMStoreFloat3(reinterpret_cast<XMFLOAT3*>(pResult), v);
+    return pResult;
+}
 extern void sub_823DE7F8(char* pThis, float fArg);
 
 extern void HUDTimerInit_82405C10(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0);
@@ -99,7 +114,7 @@ void sub_823DE7F8(char* pThis, float fArg)
         vWorld[0] = *(float*)(pObj + 0x30);
         vWorld[1] = *(float*)(pObj + 0x34);
         vWorld[2] = *(float*)(pObj + 0x38);
-        float* pScr = sub_823F51C0(vOut, vWorld);
+        float* pScr = HUD_cPrompt_ProjectToScreen_823F51C0(vOut, vWorld);
         fX = pScr[0];
         fY = pScr[1];
         if (!(pScr[2] >= g_f820722DC))

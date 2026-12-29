@@ -29,4 +29,16 @@ void CAttributeCursor::Step(unsigned int nStep)
     }
 }
 
+// retail 821EBAB8 - PROVISIONAL name (see attributes.h): the entry's GUID at +0x08, each word byte-swapped.
+RWSGUID ReadEntryGuid(const CAttributePacket& entry)
+{
+    RWSGUID guid = *reinterpret_cast<const RWSGUID*>(reinterpret_cast<const char*>(&entry) + 8);
+    for (int i = 0; i < 4; ++i)
+    {
+        unsigned int n = guid.m_Data[i];
+        guid.m_Data[i] = (n >> 24) | ((n >> 8) & 0xFF00) | ((n << 8) & 0xFF0000) | (n << 24);
+    }
+    return guid;
+}
+
 } // namespace RWS

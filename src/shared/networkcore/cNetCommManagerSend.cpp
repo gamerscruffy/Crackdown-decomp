@@ -207,3 +207,74 @@ int* cNetCommManager_SendCallback_82468010(int* pResult, char* pManager, int nNe
     *pResult = g_nNetDefault_8308DEBC;
     return pResult;
 }
+
+extern char* g_p82DE25C0;      // retail 82DE25C0 (+0x10: current time)
+extern void* g_p82DE3EA8;      // retail 82DE3EA8
+
+#pragma pack(push, 1)
+struct sNetTextMsg82466AC0 // message 0x15
+{
+    BYTE m_nId;
+    DWORD m_nValue;
+    wchar_t m_wszText[200];
+    DWORD m_nTime;
+};
+#pragma pack(pop)
+
+// retail 82466AC0 (PROVISIONAL name): sends text (below 200 characters) and a value as message 0x15 to the NetComm at +0x32C.
+Fun_Runtime::RetVal cNetCommManager_SendText_82466AC0(cNetCommManager* pManager, const wchar_t* pText, DWORD nValue)
+{
+    char* pTarget = *reinterpret_cast<char**>(reinterpret_cast<char*>(pManager) + 0x32C);
+    if (pTarget != 0)
+    {
+        sNetTextMsg82466AC0 tMsg;
+        tMsg.m_nId = 0x15;
+        tMsg.m_nValue = nValue;
+        if (g_p82DE3EA8 != 0)
+            tMsg.m_nTime = *reinterpret_cast<DWORD*>(g_p82DE25C0 + 0x10) + 10;
+        if (wcslen(pText) < 200)
+        {
+            size_t nLen = wcslen(pText);
+            if (nLen != 0)
+            {
+                wcsncpy(tMsg.m_wszText, pText, nLen - 1);
+                tMsg.m_wszText[nLen - 1] = 0;
+            }
+            return pManager->SendMsgTo(tMsg.m_nId, 2, *reinterpret_cast<int*>(pTarget + 0x58), &tMsg, sizeof(tMsg));
+        }
+    }
+    return g_NetCommFailed;
+}
+
+#pragma pack(push, 1)
+struct sNetTextMsg82466BC8 // message 0x16
+{
+    BYTE m_nId;
+    DWORD m_nValue;
+    DWORD m_nValue2;
+    wchar_t m_wszText[200];
+};
+#pragma pack(pop)
+
+// retail 82466BC8 (PROVISIONAL name): sends text (below 200 characters) and two values as message 0x16 to the given NetComm.
+Fun_Runtime::RetVal cNetCommManager_SendText_82466BC8(cNetCommManager* pManager, const wchar_t* pText, DWORD nValue, DWORD nValue2, char* pTarget)
+{
+    if (pTarget != 0)
+    {
+        sNetTextMsg82466BC8 tMsg;
+        tMsg.m_nId = 0x16;
+        tMsg.m_nValue = nValue;
+        tMsg.m_nValue2 = nValue2;
+        if (wcslen(pText) < 200)
+        {
+            size_t nLen = wcslen(pText);
+            if (nLen != 0)
+            {
+                wcsncpy(tMsg.m_wszText, pText, nLen - 1);
+                tMsg.m_wszText[nLen - 1] = 0;
+            }
+            return pManager->SendMsgTo(tMsg.m_nId, 2, *reinterpret_cast<int*>(pTarget + 0x58), &tMsg, sizeof(tMsg));
+        }
+    }
+    return g_NetCommFailed;
+}

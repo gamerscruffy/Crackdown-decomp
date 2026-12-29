@@ -364,3 +364,17 @@ void* CFrustumFilter_Ctor_82A1F6B8(char* p, const char* pName)
     *(float*)(p + 0x28) = 45.0f;
     return p;
 }
+
+// retail 82A1FD10 (PROVISIONAL name): CDistanceFilter constructor (vtable 82054258).
+void* CDistanceFilter_Ctor_82A1FD10(char* p, const char* pName)
+{
+    sub_82A1CF58(p, pName);
+    *(unsigned*)p = 0x82054258;
+    *(int*)(p + 0xC) = 0;
+    *(unsigned char*)(p + 8) = 1;
+    *(float*)(p + 0x10) = Glob_82D224A8[0];
+    *(float*)(p + 0x14) = Glob_82D224A8[1];
+    *(float*)(p + 0x18) = Glob_82D224A8[2];
+    *(float*)(p + 0x1C) = 3.402823466e+38f;
+    return p;
+}

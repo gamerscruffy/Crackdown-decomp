@@ -73,17 +73,6 @@ void CallVirt460TwiceWithFlags(char* p) // retail 82519578
     ((VFn1)VSLOT(q, 0x460))(q, *(unsigned char*)(p + 0x3c5));
 }
 
-void ApplyStateToOwner(char* p) // retail 822EC868
-{
-    char* o = *(char**)(p + 0x10);
-    unsigned short v = *(unsigned short*)(p + 0x18);
-    *(char*)(o + 0x49e) = 0x21;
-    *(unsigned short*)(o + 0x114) = v;
-    void* t = *(void**)(*(char**)(p + 0x10) + 0x104);
-    ((VFn0)VSLOT(t, 0x170))(t);
-    *(char*)(p + 0x24) = 0;
-}
-
 extern void* VT_82046820[];
 extern void** gObj_82D1AF98;
 unsigned* CtorVT46820(unsigned* p) // retail 8294EF20

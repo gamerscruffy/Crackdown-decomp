@@ -79,7 +79,8 @@ bool cWorldManager::IsCollisionLoadedAt(sFloat3 vPosition)
     return IsCollisionLoadedAt(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
 }
 
-extern void sub_82136C90(void* pSpatial, float fRadius, int nArg, const Fun_Runtime::Vec3* pPosition, int nZero, void* pCallback, void* pFunctor, int nFlag); // retail 82136C90 (f1 = radius), declared only
+struct sOctreeQuery;
+extern void cOctree_ForEachInSphere_82136C90(char* pOctree, char* pRoot, const XMVECTOR* pPos, float fRadius, int nUnused, void* pUnused, const sOctreeQuery* pQuery, int nFlag); // retail 82136C90
 extern char Vtbl_82605EE0[];  // retail 82605EE0 (stack functor vtable)
 extern char Fn_82603518[];    // retail 82603518 (callback)
 struct sCollisionLoadedFunctor { void* m_pVtbl; unsigned char* m_pResult; void* m_pThis; };
@@ -93,7 +94,7 @@ bool cWorldManager::IsCollisionLoadedAt(const Fun_Runtime::Vec3& vPosition)
     functor.m_pVtbl = Vtbl_82605EE0;
     functor.m_pResult = &bResult;
     functor.m_pThis = pSpatial;
-    sub_82136C90(pSpatial, 0.0f /* PROVISIONAL: f1 not evidenced at this site */, *reinterpret_cast<int*>(pSpatial + 8), &vPosition, 0, Fn_82603518, &functor, 1);
+    cOctree_ForEachInSphere_82136C90(pSpatial, *reinterpret_cast<char**>(pSpatial + 8), (const XMVECTOR*)&vPosition, 0.0f /* PROVISIONAL: f1 not evidenced at this site */, 0, Fn_82603518, (const sOctreeQuery*)&functor, 1);
     return bResult != 0;
 }
 
@@ -445,8 +446,8 @@ void sub_82604438(void* pMgr, int n, void* pList, int nCount)
             ctx[1] = pThis + 0x110;
             ctx[2] = pThis + 0xA00;
             g_bUnknown82DE4483 = *(char*)(pEntry + 0x18);
-            sub_82136C90(pThis + 0xA00, *(float*)(pEntry + 0x10) * g_fTwo_82072F40, *(int*)(pThis + 0xA08),
-                         (const Fun_Runtime::Vec3*)pEntry, 0, (void*)0x82603518, ctx, 0);
+            cOctree_ForEachInSphere_82136C90(pThis + 0xA00, *(char**)(pThis + 0xA08), (const XMVECTOR*)pEntry,
+                         *(float*)(pEntry + 0x10) * g_fTwo_82072F40, 0, (void*)0x82603518, (const sOctreeQuery*)ctx, 0);
             pEntry += 0x20;
         } while (--n2 != 0);
     }

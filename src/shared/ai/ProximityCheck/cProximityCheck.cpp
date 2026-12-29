@@ -83,6 +83,18 @@ void cProximityCheck::Update()
     m_bInProximity = bInProximity;
 }
 
+cProximityCheck& cProximityCheck::operator=(const cProximityCheck& other)
+{
+    m_pHost = other.m_pHost;
+    m_pTarget = other.m_pTarget;
+    m_vecPosition = other.m_vecPosition;
+    m_fRadiusSq = other.m_fRadiusSq;
+    m_bInProximity = other.m_bInProximity;
+    m_nID = other.m_nID;
+    m_eType = other.m_eType;
+    return *this;
+}
+
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.
 void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
 extern char Vtbl_8207B5B4[]; // retail 8207B5B4

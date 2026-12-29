@@ -1,3 +1,5 @@
+#include <xtl.h>
+#include <xboxmath.h>
 #include <ppcintrinsics.h>
 #include <math.h>
 // z:\rtw\depts\prog\libraries\shared\physics\cWheelGroup.cpp (part: only the cClass accessor so far)
@@ -2244,7 +2246,28 @@ void cWheelGroup_Sub_824A5FA8(char* pThis, char* pArg, char* pOut)
 }
 
 extern void* sub_8294E750(void* pPool, int nBytes, int nAlign);
-extern void sub_824F1BF0(void* pDst, void* pSrc);
+// retail 824F1BF0 - PROVISIONAL name: copy-assignment of one 0xC0 wheel record.
+void cWheelGroup_CopyWheel_824F1BF0(void* pDstV, void* pSrcV)
+{
+    char* pDst = (char*)pDstV;
+    const char* pSrc = (const char*)pSrcV;
+    *(XMVECTOR*)(pDst + 0x00) = *(const XMVECTOR*)(pSrc + 0x00);
+    *(XMVECTOR*)(pDst + 0x10) = *(const XMVECTOR*)(pSrc + 0x10);
+    *(float*)(pDst + 0x20) = *(const float*)(pSrc + 0x20);
+    *(int*)(pDst + 0x24) = *(const int*)(pSrc + 0x24);
+    *(int*)(pDst + 0x28) = *(const int*)(pSrc + 0x28);
+    *(XMVECTOR*)(pDst + 0x30) = *(const XMVECTOR*)(pSrc + 0x30);
+    *(XMVECTOR*)(pDst + 0x40) = *(const XMVECTOR*)(pSrc + 0x40);
+    *(float*)(pDst + 0x50) = *(const float*)(pSrc + 0x50);
+    *(XMVECTOR*)(pDst + 0x60) = *(const XMVECTOR*)(pSrc + 0x60);
+    *(XMVECTOR*)(pDst + 0x70) = *(const XMVECTOR*)(pSrc + 0x70);
+    *(XMVECTOR*)(pDst + 0x80) = *(const XMVECTOR*)(pSrc + 0x80);
+    *(XMVECTOR*)(pDst + 0x90) = *(const XMVECTOR*)(pSrc + 0x90);
+    for (int off = 0xA0; off <= 0xB4; off += 4)
+        *(float*)(pDst + off) = *(const float*)(pSrc + off);
+    *(unsigned short*)(pDst + 0xB8) = *(const unsigned short*)(pSrc + 0xB8);
+    *(unsigned short*)(pDst + 0xBA) = *(const unsigned short*)(pSrc + 0xBA);
+}
 
 // inlined hkArray assignment prologue: reallocates dst from the pool when its capacity is below src's size, then sets the size
 static void WheelArrAssignAlloc(char* pDst, char* pSrc, int nElem)
@@ -2276,7 +2299,7 @@ char* cWheelGroup_Sub_824A4F88(char* pThis, char* pSrc)
         int n = *(int*)(pSrc + 0x50);
         int nDiff = *(char**)(pSrc + 0x4C) - pD;
         for (; n > 0; --n, pD += 0xC0)
-            sub_824F1BF0(pD, pD + nDiff);
+            cWheelGroup_CopyWheel_824F1BF0(pD, pD + nDiff);
     }
     memcpy(pThis + 0x58, pSrc + 0x58, 0x48);
     *(int*)(pThis + 0xA0) = *(int*)(pSrc + 0xA0);
@@ -2711,8 +2734,28 @@ void cWheelGroup_Sub_824A3EF8(char* pThis)
 extern double g_d820ED4C0;
 extern float g_f8204D990;
 extern float g_f820EE170;
-extern void sub_824A39C0(char*);
-extern void sub_824A3940(char*);
+// Havok array header as the local scratch sets hold it: data, size, capacity|flags (bit 31: not owned)
+__forceinline void WheelArrFree(char* pArr, int nElem)
+{
+    int nCapAndFlags = *(int*)(pArr + 8);
+    if ((nCapAndFlags & 0x80000000) == 0)
+        sub_8294E7F0(t_pWheelGroupPool, *(void**)pArr, (nCapAndFlags & 0x3FFFFFFF) * nElem, 0x14);
+}
+
+// retail 824A39C0 (PROVISIONAL name): frees the three arrays of a scratch set
+void cWheelGroup_FreeArraysB_824A39C0(char* pSet)
+{
+    WheelArrFree(pSet + 0x1C, 1);
+    WheelArrFree(pSet + 0xC, 1);
+    WheelArrFree(pSet, 4);
+}
+
+// retail 824A3940 (PROVISIONAL name): frees the two arrays of a scratch set
+void cWheelGroup_FreeArraysA_824A3940(char* pSet)
+{
+    WheelArrFree(pSet + 0x10, 4);
+    WheelArrFree(pSet + 4, 4);
+}
 void cWheelGroup_ResetBounds_824A3A70(float* p);
 extern void sub_8297F3F0(char*, char*, char*, char*);
 extern void cVehicle_SetMode(char* pVeh, int nMode);
@@ -3313,8 +3356,8 @@ void cWheelGroup_Sub_824A19A0(char* pThis, char* pArg)
         (*(void(**)(char*, char*))(*(char**)pA + 4))(pA, pTmp);
         (*(void(**)(char*, char*))(*(char**)pA + 4))(pA, pBufE0);
     }
-    sub_824A39C0(F + 0x150);
-    sub_824A3940(F + 0x110);
+    cWheelGroup_FreeArraysB_824A39C0(F + 0x150);
+    cWheelGroup_FreeArraysA_824A3940(F + 0x110);
 }
 }
 

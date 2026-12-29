@@ -5,6 +5,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "fundamental/Memory.h"
+#include "hud/cHud.h"
 #include "savegame/cLoadStream.h"
 #include "savegame/cSaveStream.h"
 #include "trigger/VoA/cVoAProfile.h"
@@ -848,3 +850,166 @@ fail:
     bOk = 0;
     return bOk;
 }
+
+extern unsigned char g_RandGen_830CCAB4[];  // retail 830CCAB4 (cRandGen state: seed, then a cached value)
+extern unsigned short g_nVoALast_835AA860;  // retail 835AA860
+
+static unsigned int VoARandNext()
+{
+    unsigned int* pState = (unsigned int*)g_RandGen_830CCAB4;
+    pState[1] = 0;
+    pState[0] = pState[0] * 0x41C64E6D + 0x3039;
+    return (pState[0] >> 16) & 0x7FFF;
+}
+
+// retail 82585210 (vtable 820D3160 slot 9) PROVISIONAL name: picks a line id, avoiding an immediate repeat
+unsigned short cVoAManager_PickLine_82585210(char* pThis, const char* pRequest)
+{
+    struct Entry { int nPad; unsigned short* pBegin; unsigned short* pEnd; int nPad2; };
+    Entry* pEntries = *(Entry**)(pThis + 0x50);
+    unsigned short nCount = 0;
+    if (pEntries != 0)
+        nCount = (unsigned short)(*(Entry**)(pThis + 0x54) - pEntries);
+    unsigned short nLine;
+    if (nCount > 1)
+    {
+        unsigned short nCategory = (unsigned short)*(int*)(pRequest + 4);
+        *(unsigned short*)(pThis + 0x48) = nCategory;
+        int nSize = 0;
+        if (pEntries[nCategory].pBegin != 0)
+            nSize = (int)(pEntries[nCategory].pEnd - pEntries[nCategory].pBegin);
+        unsigned short n = (unsigned short)nSize;
+        unsigned short nIndex = (unsigned short)(VoARandNext() % n);
+        if (nIndex == g_nVoALast_835AA860)
+        {
+            nIndex = (unsigned short)(nIndex + 1);
+            if (nIndex >= n)
+                nIndex = 0;
+        }
+        g_nVoALast_835AA860 = nIndex;
+        nLine = nIndex;
+    }
+    else
+    {
+        *(unsigned short*)(pThis + 0x48) = 0;
+        nLine = (unsigned short)*(int*)(pRequest + 4);
+    }
+    return pEntries[*(unsigned short*)(pThis + 0x48)].pBegin[nLine];
+}
+
+// retail 82585350 (vtable 820D3160 slot 11) PROVISIONAL name: picks a random entry that is not in use
+unsigned short cVoAManager_PickFreeLine_82585350(char* pThis)
+{
+    struct Entry { unsigned char bUsed; unsigned char nPad; unsigned short nId; };
+    Entry* pEntries = *(Entry**)(pThis + 0x4C);
+    int nSize = 0;
+    if (pEntries != 0)
+        nSize = (int)(*(Entry**)(pThis + 0x50) - pEntries);
+    unsigned short n = (unsigned short)nSize;
+    unsigned short nIndex = (unsigned short)(VoARandNext() % n);
+    unsigned short nTries = 0;
+    while (pEntries[nIndex].bUsed)
+    {
+        nIndex = (unsigned short)(nIndex + 1);
+        if (nIndex >= n)
+            nIndex = 0;
+        if (++nTries >= n)
+            break;
+    }
+    return pEntries[nIndex].nId;
+}
+
+// retail 82584598 - PROVISIONAL name: removes the given item from the playing list at +0x54B8 (head node +4, size +8; nodes are next/prev/value).
+struct sVoAListNode { sVoAListNode* pNext; sVoAListNode* pPrev; void* pValue; };
+void cVoAManager_RemovePlaying_82584598(char* pThis, void* pValue)
+{
+    char* pList = pThis + 0x54B8;
+    sVoAListNode* pHead = *(sVoAListNode**)(pList + 4);
+    sVoAListNode* pNode = pHead->pNext;
+    while (pNode != pHead)
+    {
+        if (pNode->pValue == pValue)
+        {
+            sVoAListNode* pNext = pNode->pNext;
+            if (pNode != *(sVoAListNode**)(pList + 4))
+            {
+                pNode->pPrev->pNext = pNext;
+                pNode->pNext->pPrev = pNode->pPrev;
+                Fun_Runtime::cMemoryBlock block(pNode, Fun_Runtime::eMemCtorType_None);
+                block.Deallocate();
+                --*(int*)(pList + 8);
+            }
+            pNode = pNext;
+        }
+        else
+            pNode = pNode->pNext;
+    }
+}
+
+extern void sub_82592330(void* pList, void* pCompare);                         // retail 82592330 (std::list::sort)
+extern void sub_82584410();                                                    // retail 82584410 (list ordering predicate)
+extern unsigned short g_nUnknown82DE4078;                                      // retail 82DE4078 (queue capacity)
+
+// retail 825844B0 - PROVISIONAL name: queues a line, sorted by priority. Items of priority 0 (virtual +0x28 result, +0x30) are refused while
+// the queue is busy. Returns false if the line was refused or was itself the one dropped on overflow.
+bool cVoAManager_Queue_825844B0(char* pThis, void* pItem)
+{
+    typedef char* (*tGetInfo)(void*);
+    if (*(int*)((*(tGetInfo**)pItem)[0x28 / 4](pItem) + 0x30) == 0)
+    {
+        if (*(unsigned int*)(pThis + 0x54C0) > 0 || *(int*)(pThis + 0x54D0) == 2)
+            return false;
+    }
+    char* pList = pThis + 0x54B8;
+    sub_8258E5B0(pList, *(void**)(pList + 4), &pItem);
+    sub_82592330(pList, (void*)sub_82584410);
+    if (*(unsigned int*)(pThis + 0x54C0) > g_nUnknown82DE4078)
+    {
+        void* pLast = (*(sVoAListNode**)(pThis + 0x54BC))->pPrev->pValue;
+        if (*(int*)((*(tGetInfo**)pLast)[0x28 / 4](pLast) + 0x30) == 2)
+        {
+            cVoAManager_RemovePlaying_82584598(pThis, pLast);
+            if (pItem == pLast)
+                return false;
+        }
+    }
+    return true;
+}
+
+extern void sub_82584850(void* pThis, bool b1, bool b2, bool b3, bool b4);    // retail 82584850
+
+// retail 82585140 - PROVISIONAL name: when active (+0x8), stops everything, resets the playback state, releases the 0x10E line buffers at
+// +0x4C48 and posts HUD message 0x1.
+void cVoAManager_Reset_82585140(char* pThis)
+{
+    if (pThis[8])
+    {
+        sub_82584850(pThis, true, true, true, true);
+        *(int*)(pThis + 0x54FC) = 0;
+        *(int*)(pThis + 0x5500) = 0;
+        *(int*)(pThis + 0x5504) = 0;
+        *(int*)(pThis + 0x5508) = 0x15;
+        *(int*)(pThis + 0x550C) = 0x15;
+        pThis[0x5510] = 0;
+        pThis[0x5511] = 0;
+        void** ppBuffer = (void**)(pThis + 0x4C48);
+        unsigned int n = 0x10E;
+        do
+        {
+            void* p = *ppBuffer;
+            (*(void (***)(void*))p)[0x10 / 4](p);
+            ++ppBuffer;
+        } while (--n != 0);
+        *(int*)(pThis + 0x54F4) = 0;
+        *(int*)(pThis + 0x54F8) = 0;
+        *(int*)(pThis + 0x54FC) = 0;
+        *(int*)(pThis + 0x5500) = 0;
+        *(int*)(pThis + 0x5504) = 0;
+        pThis[0x54D6] = 0;
+        sHudMessage msg;
+        msg.nID = 1;
+        msg.nParam = 0;
+        ((cHud*)g_pHud_82DE40A8)->PostMessage(msg);
+    }
+}
+

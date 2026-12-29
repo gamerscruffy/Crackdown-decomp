@@ -1328,6 +1328,119 @@ struct sNavDelta821CA948
     float x, y, z;
 };
 
+// retail 821CAA40 - PROVISIONAL name: the record the object's current node index selects in its path's table.
+char* sub_821CAA40(void* pThis)
+{
+    char* pPath = **reinterpret_cast<char***>(static_cast<char*>(pThis) + 8);
+    unsigned int nIndex = *reinterpret_cast<unsigned short*>(static_cast<char*>(pThis) + 4);
+    int* pEntry = 0;
+    if (nIndex < *reinterpret_cast<unsigned int*>(pPath + 0x28))
+    {
+        pEntry = reinterpret_cast<int*>(*reinterpret_cast<char**>(pPath + 0x34) + nIndex * 8);
+        if (pEntry[0] == -1)
+            pEntry = 0;
+    }
+    // ORIGINAL BUG: pEntry is dereferenced even when null
+    char* pTable = reinterpret_cast<char*>(pEntry[1]);
+    int nRecord = (*reinterpret_cast<int**>(pTable + 0x38))[pEntry[0]];
+    return *reinterpret_cast<char**>(pTable + 0x18) + nRecord * 20;
+}
+
+// retail 821CAAA0 - PROVISIONAL name: the record the object's current street index selects in its path's table.
+void* sub_821CAAA0(void* pThis)
+{
+    char* pPath = **reinterpret_cast<char***>(static_cast<char*>(pThis) + 8);
+    unsigned int nIndex = *reinterpret_cast<unsigned short*>(static_cast<char*>(pThis) + 4);
+    int* pEntry = 0;
+    if (nIndex < *reinterpret_cast<unsigned int*>(pPath + 0x28))
+    {
+        pEntry = reinterpret_cast<int*>(*reinterpret_cast<char**>(pPath + 0x34) + nIndex * 8);
+        if (pEntry[0] == -1)
+            pEntry = 0;
+    }
+    // ORIGINAL BUG: pEntry is dereferenced even when null
+    char* pTable = reinterpret_cast<char*>(pEntry[1]);
+    int nRecord = (*reinterpret_cast<int**>(pTable + 0x3C))[pEntry[0]];
+    return *reinterpret_cast<char**>(pTable + 0x18) + nRecord * 20;
+}
+
+// retail 821CAE58 - PROVISIONAL name: the flag byte (+0xE or +0x16) of the current node's link entry matching the side of the
+// street the object is on; 0 unless the entry's kind (+4 low bits) is 3.
+unsigned char cNavigationManager_QuerySide_821CAE58(char* pThis)
+{
+    int* pNode = reinterpret_cast<int*>(sub_821CAA40(pThis));
+    char* pEntry = (*reinterpret_cast<char***>(*reinterpret_cast<char**>(pThis + 8) + 0xC))[pNode[0]];
+    if ((*reinterpret_cast<unsigned int*>(pEntry + 4) & 7) != 3)
+        return 0;
+    const float* pFrom = reinterpret_cast<const float*>(sub_821CAA40(pThis));
+    const float* pTo = reinterpret_cast<const float*>(sub_821CAAA0(pThis));
+    sNavDelta821CA948 vDelta;
+    vDelta.x = pTo[1] - pFrom[1];
+    vDelta.y = pTo[2] - pFrom[2];
+    vDelta.z = pTo[3] - pFrom[3];
+    return sub_82141268(sub_821CAA40(pThis), &vDelta) ? pEntry[0xE] : pEntry[0x16];
+}
+
+// retail 821CAF38 - PROVISIONAL name: the flag byte (+0xE or +0x16) of the current street's link entry matching the side of the
+// street the object is on; 0 unless the entry's kind (+4 low bits) is 3.
+unsigned char cNavigationManager_QueryStreetSide_821CAF38(char* pThis)
+{
+    int* pStreet = reinterpret_cast<int*>(sub_821CAAA0(pThis));
+    char* pEntry = (*reinterpret_cast<char***>(*reinterpret_cast<char**>(pThis + 8) + 0xC))[pStreet[0]];
+    if ((*reinterpret_cast<unsigned int*>(pEntry + 4) & 7) != 3)
+        return 0;
+    const float* pFrom = reinterpret_cast<const float*>(sub_821CAA40(pThis));
+    const float* pTo = reinterpret_cast<const float*>(sub_821CAAA0(pThis));
+    sNavDelta821CA948 vDelta;
+    vDelta.x = pTo[1] - pFrom[1];
+    vDelta.y = pTo[2] - pFrom[2];
+    vDelta.z = pTo[3] - pFrom[3];
+    return sub_82141268(sub_821CAA40(pThis), &vDelta) ? pEntry[0xE] : pEntry[0x16];
+}
+
+extern const float g_f82BA9090; // retail 82BA9090
+
+// retail 821CB018 - PROVISIONAL name: the nIndex'th point of the current link's side list (negative counts on the far side);
+// without a kind-3 link or past the end it returns the node's own position and 0. VMX store in retail.
+unsigned char cNavigationManager_GetSidePoint_821CB018(char* pThis, int nIndex, float* pOut)
+{
+    int* pNode = reinterpret_cast<int*>(sub_821CAA40(pThis));
+    char* pPath = *reinterpret_cast<char**>(pThis + 8);
+    char* pEntry = (*reinterpret_cast<char***>(pPath + 0xC))[pNode[0]];
+    if ((*reinterpret_cast<unsigned int*>(pEntry + 4) & 7) == 3)
+    {
+        const float* pFrom = reinterpret_cast<const float*>(sub_821CAA40(pThis));
+        const float* pTo = reinterpret_cast<const float*>(sub_821CAAA0(pThis));
+        sNavDelta821CA948 vDelta;
+        vDelta.x = pTo[1] - pFrom[1];
+        vDelta.y = pTo[2] - pFrom[2];
+        vDelta.z = pTo[3] - pFrom[3];
+        if (nIndex < 0)
+        {
+            nIndex = -1 - nIndex;
+            vDelta.x *= g_f82BA9090;
+            vDelta.y *= g_f82BA9090;
+            vDelta.z *= g_f82BA9090;
+        }
+        unsigned char bSide = sub_82141268(sub_821CAA40(pThis), &vDelta);
+        int nCount = static_cast<unsigned char>(bSide ? pEntry[0xE] : pEntry[0x16]);
+        if (nIndex < nCount)
+        {
+            int nSlot = static_cast<unsigned char>(nIndex) + (bSide ? 4 : 8);
+            const float* pPoint = reinterpret_cast<const float*>(*reinterpret_cast<char**>(pPath + 0x3C) + reinterpret_cast<unsigned short*>(pEntry)[nSlot] * 16);
+            pOut[0] = pPoint[1];
+            pOut[1] = pPoint[2];
+            pOut[2] = pPoint[3];
+            return 1;
+        }
+    }
+    const float* pPos = reinterpret_cast<const float*>(sub_821CAA40(pThis));
+    pOut[0] = pPos[1];
+    pOut[1] = pPos[2];
+    pOut[2] = pPos[3];
+    return 0;
+}
+
 // retail 821CA948 (PROVISIONAL name): picks the flag byte (+0xE or +0x16 of the node's link entry) that matches the side of the
 // street record the object is on, and stores it at +0x20
 void cNavigationManager_UpdateSide_821CA948(char* pThis)

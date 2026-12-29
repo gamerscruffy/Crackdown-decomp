@@ -1506,6 +1506,44 @@ int AI_MAO_AdvanceSlot_82AA8A18(char* pThis)
     return *pCur;
 }
 
+// retail 82AA9270 - PROVISIONAL name: CMAO vtable 82061FB4 slot 8; advance the cycling iterator (+0x4C count, +0x50 list, +0x64 current, +0x68 index)
+int AI_MAO_AdvanceSlot_82AA9270(char* pThis)
+{
+    if (*(unsigned short*)(pThis + 0x4C) == 0)
+        return 0;
+    char* pList = pThis + 0x50;
+    sub_82A9B290(pList);
+    if (*(int*)(pThis + 0x64) != 0 && *(unsigned short*)(pThis + 0x4C) >= 2)
+    {
+        unsigned nIdx = 1;
+        for (;;)
+        {
+            if (*(int*)(pThis + 0x58) == 0 || nIdx >= *(unsigned short*)(pThis + 0x4C))
+            {
+                sub_82A9B290(pList);
+                break;
+            }
+            nIdx = (unsigned short)(nIdx + 1);
+            if (*(int*)sub_82A9B2C8(pList) == *(int*)(pThis + 0x64))
+            {
+                sub_82A9B2A0(pList);
+                if ((++*(short*)(pThis + 0x68), *(int*)(pThis + 0x58)) == 0)
+                {
+                    sub_82A9B290(pList);
+                    *(short*)(pThis + 0x68) = 0;
+                }
+                break;
+            }
+            sub_82A9B2A0(pList);
+        }
+    }
+    else if (*(int*)(pThis + 0x5C) == 0)
+        return 0;
+    int* pCur = (int*)sub_82A9B2C8(pList);
+    *(int*)(pThis + 0x64) = *pCur;
+    return *pCur;
+}
+
 // retail 82A9ABB0 - PROVISIONAL name: CMassiveAdObjectSubscriber constructor (vtable 8205FEC0); registers with the MAO or the session's zone manager
 extern int AI_CZone_FindMAO_82A9E0B8(char* pThis, const char* pName);
 extern long long AI_CZone_AddSubscriber_82A9DFB0(char* pThis, unsigned pSubscriber);
